@@ -91,6 +91,32 @@ def main():
         restored = vm()
         restored.execute(register)
         restored.execute('assert(h:get("Visible") and h:get("Mode")=="far" and h:get("Size")==18)')
+        revision = consumer.eval('settings.catalogRevision()')
+        value_revision = consumer.eval('settings.revision("Demo")')
+        reloaded = vm()
+        reloaded.execute('h=settings.register("Demo", {Size={kind="integer", min=0, max=12, default=7}}, {label="Reloaded"})')
+        assert consumer.eval('settings.catalogRevision()') == revision + 1
+        assert consumer.eval('settings.revision("Demo")') == value_revision + 1
+        consumer.execute('''
+            assert(#settings.list()==1 and settings.list()[1].label=="Reloaded")
+            assert(#settings.describe("Demo")==1 and settings.read("Demo","Size")==7)
+            assert(settings.read("Demo","Mode")==nil and not settings.write("Demo",{Mode="near"}))
+        ''')
+        restored.execute('''
+            assert(not h:isRegistered() and h:get("Size")==nil and not h:set("Size",11))
+            assert(not cmd("",{"Size","11"},{Log=function() error("retired command") end}))
+            h:unregister();h:unregister()
+        ''')
+        reloaded.execute('''
+            assert(h:isRegistered() and h:get("Size")==7)
+            h:unregister();h:unregister()
+            assert(not h:isRegistered() and #settings.list()==0 and settings.describe("Demo")==nil)
+            assert(settings.read("Demo","Size")==nil and not settings.write("Demo",{Size=9}))
+            local nextPage=settings.register("Demo",{NewFlag={kind="boolean",default=false}})
+            assert(nextPage:isRegistered() and nextPage:get("NewFlag")==false)
+            assert(cmd("",{"NewFlag","true"},{Log=function(_,msg) assert(msg=="NewFlag = true") end}))
+            assert(not h:isRegistered() and nextPage:get("NewFlag"))
+        ''')
     print("Independent mod states, bounds, console edits, restart, write failure and backup recovery passed.")
 
 

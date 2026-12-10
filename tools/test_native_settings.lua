@@ -9,13 +9,15 @@ local defs = {
 }
 local values = {Visible=false, Distance=100, Scale=1.0, Style="Dot"}
 local received, changes, revision = {}, 0, 0
-local stopped, available, schema, tick = 0, true
+local stopped, closed, available, schema, tick = 0, 0, true
+local failuresLeft, attempts = 1, 0
 package.loaded["TrollheimAPI.settings"] = {
     revision = function() return revision end,
     register = function(id, rows, page)
         assert(id == "NativeDemo" and page.label == "Native Demo" and page.file == "options.ini")
         schema = rows
-        return {get=function(_, key) return values[key] end}
+        return {get=function(_, key) return values[key] end, isRegistered=function() return true end,
+                unregister=function() closed=closed+1 end}
     end
 }
 package.loadlib = function(path, name)
@@ -29,6 +31,13 @@ package.loadlib = function(path, name)
     assert(name == "TrollheimApplyV1")
     return function(key, value)
         if not available then return false end
+        if key == "Scale" then
+            attempts = attempts + 1
+            if failuresLeft > 0 then
+                failuresLeft = failuresLeft - 1
+                return nil, "test callback exception"
+            end
+        end
         received[key], changes = value, changes + 1
         return true
     end
@@ -40,13 +49,27 @@ assert(schema.Visible.default == false and schema.Visible.order == 1)
 assert(schema.Scale.min == .5 and schema.Scale.max == 2 and schema.Scale.step == .05)
 assert(schema.Distance.suffix == " m" and schema.Style.options[3] == "Ring")
 tick(); tick()
+assert(received.Visible == false and received.Scale == nil and changes == 3 and attempts == 1)
+tick()
 assert(received.Visible == false and received.Style == "Dot" and changes == 4)
+assert(received.Scale == 1.0 and attempts == 2)
 values.Visible, values.Scale, revision = true, 1.25, 1
 tick(); tick()
 assert(received.Visible == true and received.Scale == 1.25 and changes == 6)
-available, values.Scale, revision = false, 1.5, 2
+failuresLeft, values.Scale, revision = 10, 1.5, 2
+for _ = 1, 30 do tick() end
+assert(attempts == 7 and changes == 6)
+values.Distance, revision = 75, 3
+tick()
+assert(attempts == 7 and received.Distance == 75)
+failuresLeft, values.Scale, revision = 0, 1.75, 4
+tick()
+assert(attempts == 8 and received.Scale == 1.75 and changes == 8)
+available, values.Scale, revision = false, 1.8, 5
 tick(); stop()
-assert(stopped == 1 and changes == 6)
+available, revision = true, 6
+tick()
+assert(stopped == 1 and closed == 1 and changes == 8)
 local real = dofile(shared .. "TrollheimAPI/settings.lua")
 package.loaded["TrollheimAPI.settings"] = real
 defs[4][6] = "Compass Compass Ring"

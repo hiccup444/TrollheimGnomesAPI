@@ -75,6 +75,8 @@ Numeric arguments are **default, minimum, maximum, step**, in that order. The sa
 
 The callback receives each initial value on the game thread, including `false` and values restored from disk. It then receives changes after a successful save from the menu, console or another mod. Edits within the same 100 ms update can arrive as one final value per key. Copy any value you need to keep. The initial callback can run in the main menu before a world or player exists.
 
+Write the callback so it can apply the same value again. If it throws, the runtime retries that setting after two, four and eight update ticks. After the third retry it logs the failure and waits for the setting to change. Other settings continue to receive edits.
+
 ## Build and ship
 
 The complete example has a [UE4SS entry point](../Developer/native/trail_mod.cpp) and a [four-control settings page](../Developer/native/trail_settings.cpp). Configure the kit's CMake project using the [C++ toolchain instructions](cpp.md). Then run these commands from `Developer/native`.

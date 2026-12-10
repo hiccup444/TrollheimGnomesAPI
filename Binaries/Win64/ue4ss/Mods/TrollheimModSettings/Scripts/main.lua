@@ -50,7 +50,12 @@ local function update(state)
     local tabs = screen.TopSettingsTabs
     if not valid(tabs) or tabs:GetTabCount() == 0 or not valid(screen:GetOwningPlayer()) then return true end
     if state.menu and not state.menu:attached(tabs) then detach(state) end
-    if not state.menu and not state.failed and #Settings.list() > 0 then
+    local revision = Settings.catalogRevision()
+    if state.catalogRevision ~= revision then
+        state.catalogRevision, state.hasPages = revision, #Settings.list() > 0
+    end
+    if not state.hasPages then detach(state); return true end
+    if not state.menu and not state.failed then
         local menu = Menu.new(screen, tabs, tabId, Settings, owners)
         state.menu = menu
         menu:attach()
@@ -62,11 +67,11 @@ local function update(state)
         local entered = active and not state.menu.active
         state.menu:setActive(active)
         local now = os.clock()
-        if input then state.menu:navigate(input, now) end
-        if active and (entered or now >= (state.nextRefresh or 0)) then
+        if active and (entered or revision ~= state.menu.catalogRevision or now >= (state.nextRefresh or 0)) then
             state.menu:refresh()
             state.nextRefresh = now + 0.25
         end
+        if input then state.menu:navigate(input, now) end
     end
     return true
 end
@@ -74,7 +79,7 @@ end
 local function control(context)
     if not next(owners) then return end
     local binding = owners[context:get():GetAddress()]
-    if binding and not binding.entry.programmatic then
+    if binding and not binding.entry.programmatic and binding.entry.menu.catalogRevision == Settings.catalogRevision() then
         local entry = binding.entry
         entry.menu:highlight(nil)
         entry.menu.selected = entry.index

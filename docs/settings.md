@@ -52,12 +52,18 @@ Mod IDs, keys and choice options start with an ASCII letter and can contain lett
 | `prefs:get(key)` | Current value of a key in your schema. |
 | `prefs:set(key, value)` | Validate and save one setting. |
 | `prefs:setMany({Scale = 1.25, Visible = true})` | Validate and save a group together. |
-| `api.settings.list()` | Registered mods, each with an `id` and `label`. |
+| `api.settings.list()` | Registered pages, each with an `id`, display `label` and registration `generation`. A replacement page has a new generation. |
+| `api.settings.catalogRevision()` | Increases when a page is registered, replaced or removed. Use it to refresh a cached list of pages or schemas. |
 | `api.settings.describe(modId)` | Ordered schema rows, or `nil` before registration. Numeric rows include bounds and step. Choice rows include their options. |
+| `api.settings.revision(modId)` | Increases when the page is registered, removed or a write changes one or more values. Returns zero for a mod that has never registered. |
+| `prefs:isRegistered()` | Whether this handle still owns the live page for its mod ID. |
+| `prefs:unregister()` | Remove this handle's page and keep the INI file. Safe to call again after a reload. |
 | `api.settings.read(modId, key)` | Current value across UE4SS Lua states, or `nil` for an unpublished key. |
 | `api.settings.write(modId, changes)` | Submit a group of edits from another mod. |
 
 Make writes on the game thread. Each setter returns `true` on success or `false, reason` if validation or saving fails. A failed group leaves the previous values in place.
+
+Use a unique installed mod folder ID. A fresh Lua state registering the same ID takes over the page. The old handle then returns `nil` from `get` and rejects writes. To remove the page when disabling your Lua mod, call `prefs:unregister()` in your `ModRef.OnUnload` callback. Native settings pages close with their settings bridge.
 
 ## Console and saved settings
 

@@ -142,14 +142,14 @@ function Menu:attach()
 end
 
 function Menu:build()
+    local selected = self.rows[self.selected]
     for _, row in ipairs(self.rows) do
         for _, address in ipairs(row.addresses) do self.owners[address] = nil end
     end
     self.rows = {}
+    self.highlighted = nil
     self.list:ClearChildren()
-    local ids = {}
     for _, mod in ipairs(self.settings.list()) do
-        ids[#ids + 1] = mod.id
         local header = self.factory:Create(self.pc, self.headerType, self.pc)
         assert(valid(header) and valid(header.Text_SettingName), "native settings header bindings have changed")
         self.list:AddChild(header)
@@ -162,8 +162,12 @@ function Menu:build()
             self.types[asset] = self.types[asset] or entryClass("WBP_GameListSettingEntry_" .. asset)
             local row = self.factory:Create(self.pc, self.types[asset], self.pc)
             assert(valid(row) and valid(row.Text_SettingName), "missing native settings row")
-            local entry = {menu=self, index=#self.rows+1, row=row, rule=rule, mod=mod.id, addresses={}}
+            local entry = {menu=self, index=#self.rows+1, row=row, rule=rule, mod=mod.id,
+                           generation=mod.generation, addresses={}}
             self.rows[entry.index] = entry
+            if selected and mod.id == selected.mod and rule.key == selected.rule.key then
+                self.selected = entry.index
+            end
             local function own(widget, action)
                 local address = widget:GetAddress()
                 entry.addresses[#entry.addresses+1] = address
@@ -212,7 +216,11 @@ function Menu:build()
         if i > 1 then entry.focus:SetNavigationRuleExplicit(2, self.rows[i-1].focus) end
         if i < #self.rows then entry.focus:SetNavigationRuleExplicit(3, self.rows[i+1].focus) end
     end
-    self.catalog = table.concat(ids, " ")
+    self.catalogRevision = self.settings.catalogRevision()
+    if self.active and #self.rows > 0 then
+        self.selected = math.min(self.selected or 1, #self.rows)
+        self.rows[self.selected].focus:SetUserFocus(self.pc)
+    end
 end
 
 function Menu:attached(tabs)
@@ -300,12 +308,19 @@ end
 function Menu:flush()
     self.dirty = false
     local batches = {}
+    local generations
+    if self.settings.catalogRevision() ~= self.catalogRevision then
+        generations = {}
+        for _, mod in ipairs(self.settings.list()) do generations[mod.id] = mod.generation end
+    end
     for _, entry in ipairs(self.rows) do
         if entry.pending ~= nil then
             local value = entry.pending
             entry.pending = nil
-            batches[entry.mod] = batches[entry.mod] or {}
-            batches[entry.mod][entry.rule.key] = value
+            if not generations or generations[entry.mod] == entry.generation then
+                batches[entry.mod] = batches[entry.mod] or {}
+                batches[entry.mod][entry.rule.key] = value
+            end
         end
     end
     for mod, changes in pairs(batches) do
@@ -320,9 +335,7 @@ function Menu:flush()
 end
 
 function Menu:refresh()
-    local ids = {}
-    for _, mod in ipairs(self.settings.list()) do ids[#ids+1] = mod.id end
-    if table.concat(ids, " ") ~= self.catalog then self:build() end
+    if self.settings.catalogRevision() ~= self.catalogRevision then self:build() end
     for _, entry in ipairs(self.rows) do
         local value = self.settings.read(entry.mod, entry.rule.key)
         if value ~= entry.value then render(entry, value) end

@@ -1,5 +1,5 @@
 local Settings = {}
-local registered = {}
+local registered, commands = {}, {}
 local source = debug.getinfo(1, "S").source:gsub("\\", "/")
 local mods = assert(source:match("^@(.*/)[^/]+/TrollheimAPI/settings%.lua$"), "Cannot locate UE4SS Mods folder")
 local function id(value)
@@ -121,6 +121,7 @@ function Settings.read(modId, key)
 end
 
 local catalogKey = "TrollheimAPI/registry/ids"
+local catalogRevisionKey = "TrollheimAPI/registry/revision"
 local function prefix(modId)
     assert(id(modId), "invalid mod ID")
     return "TrollheimAPI/schema/" .. modId .. "/"
@@ -129,9 +130,34 @@ end
 function Settings.list()
     local result = {}
     for modId in (ModRef:GetSharedVariable(catalogKey) or ""):gmatch("%S+") do
-        result[#result + 1] = {id = modId, label = ModRef:GetSharedVariable(prefix(modId) .. "title") or modId}
+        local base = prefix(modId)
+        result[#result + 1] = {id=modId, label=ModRef:GetSharedVariable(base .. "title") or modId,
+                                generation=ModRef:GetSharedVariable(base .. "owner")}
     end
     return result
+end
+
+function Settings.catalogRevision()
+    return ModRef:GetSharedVariable(catalogRevisionKey) or 0
+end
+
+local function publishCatalog(modId, include)
+    local ids = {}
+    for existing in (ModRef:GetSharedVariable(catalogKey) or ""):gmatch("%S+") do
+        if existing ~= modId then ids[#ids + 1] = existing end
+    end
+    if include then ids[#ids + 1] = modId end
+    table.sort(ids)
+    ModRef:SetSharedVariable(catalogKey, table.concat(ids, " "))
+    ModRef:SetSharedVariable(catalogRevisionKey, Settings.catalogRevision() + 1)
+end
+
+local function removeKey(modId, base, key)
+    ModRef:SetSharedVariable(sharedKey(modId, key), nil)
+    local entry = base .. key .. "/"
+    for _, field in ipairs({"label","kind","default","allowed","suffix","min","max","step","options"}) do
+        ModRef:SetSharedVariable(entry .. field, nil)
+    end
 end
 
 function Settings.describe(modId)
@@ -191,7 +217,9 @@ end
 
 function Settings.register(modId, schema, options)
     assert(id(modId) and type(schema) == "table" and next(schema), "expected a mod ID and settings")
-    assert(not registered[modId], "settings already registered for " .. modId)
+    local base = prefix(modId)
+    assert(not registered[modId] or registered[modId] ~= ModRef:GetSharedVariable(base .. "owner"),
+        "settings already registered for " .. modId)
     options = options or {}
     local file, title = options.file or "TrollheimSettings.ini", options.label or modId
     assert(type(file) == "string" and file:match("^[%w_%-]+%.ini$"), "expected an ini filename")
@@ -211,7 +239,18 @@ function Settings.register(modId, schema, options)
         return x < y
     end)
     local values = readSaved(mods .. modId .. "/" .. file)
-    local base = prefix(modId)
+    if commands[modId] == nil then
+        RegisterConsoleCommandHandler("tg." .. modId, function(...)
+            local run = commands[modId]
+            return run and run(...) or false
+        end)
+        commands[modId] = false
+    end
+    -- UE4SS retains shared variables across Lua reloads. Keys removed by the
+    -- owner disappear from the live page; the on-disk INI remains theirs.
+    for old in (ModRef:GetSharedVariable(base .. "keys") or ""):gmatch("%S+") do
+        if not schema[old] then removeKey(modId, base, old) end
+    end
     for _, key in ipairs(keys) do
         local entry, rule = base .. key .. "/", schema[key]
         local function field(k, v) ModRef:SetSharedVariable(entry .. k, v) end
@@ -234,24 +273,38 @@ function Settings.register(modId, schema, options)
     ModRef:SetSharedVariable(base .. "keys", table.concat(keys, " "))
     ModRef:SetSharedVariable(base .. "title", title)
     ModRef:SetSharedVariable(base .. "file", file)
-    local ids = {}
-    for _, mod in ipairs(Settings.list()) do
-        if mod.id ~= modId then ids[#ids + 1] = mod.id end
+    local generation = Settings.catalogRevision() + 1
+    ModRef:SetSharedVariable(base .. "owner", generation)
+    ModRef:SetSharedVariable(base .. "revision", Settings.revision(modId) + 1)
+    publishCatalog(modId, true)
+    registered[modId] = generation
+    local function ownsPage()
+        return registered[modId] == generation and ModRef:GetSharedVariable(base .. "owner") == generation
     end
-    ids[#ids + 1] = modId
-    table.sort(ids)
-    ModRef:SetSharedVariable(catalogKey, table.concat(ids, " "))
     local settings = {}
+    function settings:isRegistered() return ownsPage() end
     function settings:get(key)
         assert(schema[key], "unknown setting")
-        return Settings.read(modId, key)
+        if ownsPage() then return Settings.read(modId, key) end
     end
     function settings:set(key, raw)
         if not schema[key] or raw == nil then return false, "Invalid setting or value" end
-        return Settings.write(modId, {[key] = raw})
+        return self:setMany({[key] = raw})
     end
-    function settings:setMany(changes) return Settings.write(modId, changes) end
-    RegisterConsoleCommandHandler("tg." .. modId, function(_, args, output)
+    function settings:setMany(changes)
+        if not ownsPage() then return false, "Settings page is no longer registered" end
+        return Settings.write(modId, changes)
+    end
+    function settings:unregister()
+        if not ownsPage() then return end
+        for _, key in ipairs(keys) do removeKey(modId, base, key) end
+        for _, key in ipairs({"owner","keys","title","file"}) do ModRef:SetSharedVariable(base .. key, nil) end
+        registered[modId], commands[modId] = nil, false
+        ModRef:SetSharedVariable(base .. "revision", Settings.revision(modId) + 1)
+        publishCatalog(modId, false)
+    end
+    commands[modId] = function(_, args, output)
+        if not ownsPage() then return false end
         local function report(key)
             output:Log(key .. " = " .. tostring(settings:get(key)))
         end
@@ -268,8 +321,7 @@ function Settings.register(modId, schema, options)
             output:Log("Usage: tg." .. modId .. " [key [value]]")
         end
         return true
-    end)
-    registered[modId] = true
+    end
     return settings
 end
 

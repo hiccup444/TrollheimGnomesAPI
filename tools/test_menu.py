@@ -129,9 +129,31 @@ def verify(minimap):
             pressController("Open"); tick()
             pressController(nil); tick()
             assert(tabs.selected=="Video")
-            ModRef.OnUnload(); assert(not tabs.button and #tabs.switcher.children==0)
         """)
         owner.execute('assert(demo:get("mode")=="far" and demo:get("show")==false and demo:get("depth")==10)')
+        ui.execute('''
+            tabs.selected="Mods"; tick()
+            local rows=tabs.page.WidgetTree.RootWidget.children
+            staleButton=rows[3].CheckBox_Button
+            staleButton:click()
+        ''')
+        reloaded = vm()
+        reloaded.execute('replacement=settings.register("Demo",{color={kind="choice",options={"red","blue"},default="blue"},show={kind="boolean",default=false}},{label="Reloaded"})')
+        ui.execute("""
+            staleButton:click(); tick()
+            local rows=tabs.page.WidgetTree.RootWidget.children
+            assert(rows[1].Text_SettingName.text=="Reloaded (Demo)" and rows[2].Rotator_SettingValue.value=="blue")
+            assert(settings.read("Demo","mode")==nil and pc.focus==rows[3].CheckBox_Button)
+            assert(settings.read("Demo","show")==false)
+        """)
+        owner.execute('demo:unregister()')
+        reloaded.execute('assert(replacement:isRegistered()); replacement:unregister()')
+        ui.execute('tick()')
+        if minimap:
+            ui.execute('assert(tabs.button and tabs.page.WidgetTree.RootWidget.children[1].Text_SettingName.text=="Trollheim Minimap (TrollheimMinimap)")')
+        else:
+            ui.execute('assert(not tabs.button and #tabs.switcher.children==0)')
+        ui.execute('ModRef.OnUnload(); assert(not tabs.button and #tabs.switcher.children==0)')
     print("Native tab adapter, input callback, focus navigation, persistence and teardown passed.")
     if minimap:
         print("Minimap legacy INI, native sliders and checkbox, F6 merge and fresh mod state passed.")
