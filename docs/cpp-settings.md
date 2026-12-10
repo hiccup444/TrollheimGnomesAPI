@@ -14,7 +14,7 @@ I included **Native Trail Markers** as a small UE4SS mod you can run or use as a
 
 ## Register your DLL
 
-For a settings-only mod, derive from `trollheim::settings::SettingsMod` and pass the installed folder name to its constructor. This registers your page when Trollheim starts its settings service. To attach a registration later, call `registration.attach(name, main)` on the game thread with the active TrollheimModSettings Lua state. Its page registers immediately. Startup registrations wait for the settings service to initialize. Ship the usual `dlls/main.dll` and `enabled.txt`.
+For a settings-only mod, derive from `trollheim::settings::SettingsMod` and pass the installed folder name to its constructor. This registers your page when Trollheim starts its settings service. To attach a registration later, call `registration.attach(name, main)` on the game thread with the active TrollheimModSettings Lua state. Its page registers immediately. If a replacement fails to register or schedule updates, the previous page keeps its values, handlers and settings binding. Startup registrations wait for the settings service to initialize. Ship the usual `dlls/main.dll` and `enabled.txt`.
 
 ```cpp
 #include <trollheim/settings_start.hpp>

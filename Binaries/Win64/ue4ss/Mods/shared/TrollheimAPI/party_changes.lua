@@ -29,8 +29,13 @@ local function compareMembers(previous, order, members, rows)
 end
 
 return function(wantDeltas)
+    local lastWorld, lastMembers, lastState, lastDetails
     local activeWorld, previous, gameState, previousDetails
-    return function(world)
+    local function commit()
+        lastWorld, lastMembers, lastState, lastDetails = activeWorld, previous, gameState, previousDetails
+    end
+    local function sample(world)
+        activeWorld, previous, gameState, previousDetails = lastWorld, lastMembers, lastState, lastDetails
         if not core.weakMatches(activeWorld, world) then
             activeWorld, previous, gameState, previousDetails = nil, nil, nil, nil
             if not core.live(world) then return end
@@ -79,4 +84,5 @@ return function(wantDeltas)
         end
         return rows, changed, delta
     end
+    return sample, commit
 end

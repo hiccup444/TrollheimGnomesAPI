@@ -18,18 +18,22 @@ local native = require("TrollheimAPI.native")
 TrollheimNativeSettingsV1 = native.access
 local closed = false
 local function registerPage(id, generation)
-    if closed then return end
+    if closed then return nil, "Settings service has stopped" end
     local key = type(id) == "string" and id:lower()
     local previous = key and nativePages[key]
-    if previous and previous.generation == generation then return end
+    if previous and previous.generation == generation then return true end
     local ok, stop = pcall(native.register, id, generation)
-    if ok then nativePages[key] = {generation=generation, stop=stop}
-    else print("[TrollheimModSettings] " .. id .. ": " .. tostring(stop) .. "\n") end
+    if not ok then return nil, tostring(stop) end
+    nativePages[key] = {generation=generation, stop=stop}
+    return true
 end
 TrollheimRegisterSettingsV1 = registerPage
 local pending = TrollheimNativePages
 TrollheimNativePages = nil
-for id, generation in pairs(pending or {}) do registerPage(id, generation) end
+for id, generation in pairs(pending or {}) do
+    local ok, reason = registerPage(id, generation)
+    if not ok then print("[TrollheimModSettings] " .. id .. ": " .. reason .. "\n") end
+end
 local screens, owners = {}, {}
 local tabId = FName("Mods")
 local screenClass = "/Script/Angelscript.GameSettingScreen_AS"

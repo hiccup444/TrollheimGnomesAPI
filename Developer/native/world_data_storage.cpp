@@ -13,6 +13,9 @@ using Lua = RC::LuaMadeSimple::Lua;
 namespace files = trollheim::world_files;
 struct Job {
     HMODULE module{};
+    HANDLE retirement{};
+    ~Job() { if (retirement) CloseHandle(retirement); }
+    bool retired() const { return retirement && WaitForSingleObject(retirement, 0) != WAIT_TIMEOUT; }
     std::filesystem::path root;
     std::string id, document;
     std::optional<std::string> expected;
@@ -82,6 +85,11 @@ extern "C" __declspec(dllexport) int PrepareWorldDataV1(lua_State* state) {
         else throw std::invalid_argument("Invalid prior world data");
         if (!lua.is_string()) throw std::invalid_argument("Missing world data");
         job->document = lua.get_string();
+        if (lua.get_stack_size() > 0 && lua.is_integer()) {
+            const auto handle = reinterpret_cast<HANDLE>(static_cast<std::intptr_t>(lua.get_integer()));
+            if (!DuplicateHandle(GetCurrentProcess(), handle, GetCurrentProcess(), &job->retirement, SYNCHRONIZE, FALSE, 0))
+                throw std::runtime_error("World data owner is unavailable");
+        }
         if (job->document.size() > files::max_bytes) throw std::length_error("World data exceeds 256 KiB");
         auto argument = std::make_unique<std::shared_ptr<Job>>(job);
         std::lock_guard lock(jobs_mutex);
@@ -118,11 +126,12 @@ extern "C" __declspec(dllexport) int FinishWorldDataV1(lua_State* state) {
             std::lock_guard lock(jobs_mutex);
             auto it = jobs.find(ticket);
             if (it == jobs.end()) throw std::runtime_error("World data ticket expired");
-            if (publish && !it->second->done.load(std::memory_order_acquire)) { lua.set_bool(false); return 1; }
+            if (publish && !it->second->retired() && !it->second->done.load(std::memory_order_acquire)) { lua.set_bool(false); return 1; }
             job = std::move(it->second);
             jobs.erase(it);
         }
         if (publish) {
+            if (job->retired()) throw std::runtime_error("World data write owner has stopped");
             if (!job->error.empty()) throw std::runtime_error(job->error);
             files::publish(job->root, job->id, job->expected, *job->prepared);
         }

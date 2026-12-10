@@ -44,7 +44,10 @@ local function observe(options, sample)
     local wantAlive, wantTime = options.alive, options.timeOfDay
     local wantQuests = options.quests
     local wantParty = options.party or wantMap
-    local trackParty = (options.partyChanges or options.partyDeltas) and require("TrollheimAPI.party_changes")(options.partyDeltas)
+    local trackParty, commitParty
+    if options.partyChanges or options.partyDeltas then
+        trackParty, commitParty = require("TrollheimAPI.party_changes")(options.partyDeltas)
+    end
     local components = {}
     for _, name in ipairs(options.components or {}) do
         components[name] = assert(api.components[name], "unknown player component: " .. tostring(name))
@@ -54,7 +57,7 @@ local function observe(options, sample)
     local function stop()
         if stopped then return end
         stopped = true
-        trackParty = nil
+        trackParty, commitParty = nil, nil
         CancelDelayedAction(timer)
     end
     timer = LoopInGameThreadWithDelay(interval, function()
@@ -95,6 +98,7 @@ local function observe(options, sample)
                     end
                 end
             end
+            if commitParty then commitParty() end
             lastWorld, lastController, lastPawn, lastPhase = world, controller, pawn, s.phase
             return frame
         end)

@@ -74,6 +74,8 @@ With `partyDeltas = true`, read `frame.partyDeltas.joined` and `frame.partyDelta
 
 The first complete roster establishes the baseline. Both lists are empty on later unchanged samples. A world or game-state replacement starts a fresh baseline. Read `partyDeltas` directly on each frame. While a local controller is waiting for its player state, `partyChanged` can report a change before deltas are available. When all local states and array entries are available again, deltas compare against the previous complete roster, even if `partyChanged` is now false.
 
+Membership changes compare against the last delivered sample. If map projection fails during a join or departure, the next successful frame still reports the difference.
+
 Use the host's observer for multiplayer join and leave announcements. Guests see the player states that have replicated to their machine. An existing party member whose state arrives late appears in `joined` when the guest first sees them. A member who appears and disappears entirely between samples produces no delta.
 
 Use `partyChanges` to rebuild the rows of a party display on a join or departure. Movement, a name or ID arriving later, and a respawn of the same player state leave membership unchanged. Read positions and labels from the current sample when updating those parts of the display.

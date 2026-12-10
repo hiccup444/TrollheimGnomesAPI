@@ -139,9 +139,14 @@ end)
 if not accepted then print("[Trail] Could not start checkpoint: " .. reason .. "\n") end
 ```
 
-The callback runs on the game thread. It can run before `flushAsync` returns when the values already match. Keep using a buffer after completion. Edits, clears and extra flushes on that buffer return an error while a write is in flight. On failure its pending values remain available.
+The callback runs on the game thread. It can run before `flushAsync` returns when the values already match. Keep using a buffer after completion. Edits, clears and extra flushes on that buffer return an error while a write is in flight. On failure its pending values remain available. Call `pending:cancel()` during unload to discard an outstanding publication and keep its buffered edits. Cancellation returns true only for a pending write and calls its completion immediately with `nil, reason`. A second cancellation returns false. Register the cancellation with your existing mod scope when you create the buffer.
 
-In C++, call `pending.flush_async()` and check `pending.finish()` on a later game-thread tick. It returns false while pending, returns true and clears the buffer on success, and throws on failure with pending edits retained. A mod that already builds batches can call `store.update_async(writes, removals)` directly and pass its receipt to `store.write_finished(receipt)`. A runtime keeps all pending native receipts and the latest 128 completions. Checking an older completion throws an expired-receipt error. If a receipt expires, read the stored values before deciding whether to retry.
+```lua
+scope:defer(function() pending:cancel() end)
+```
+
+
+In C++, call `pending.flush_async()` and check `pending.finish()` on a later game-thread tick. It returns false while pending, returns true and clears the buffer on success, and throws on failure with pending edits retained. A mod that already builds batches can call `store.update_async(writes, removals)` directly and pass its receipt to `store.write_finished(receipt)`. A runtime keeps all pending native receipts and the latest 128 completions. Checking an older completion throws an expired-receipt error. Call `pending.cancel()` or `store.cancel_write(receipt)` on the game thread to cancel explicitly. Detaching or destroying the owning native client retires its pending writes, even when the runtime stays loaded. Cancellation cannot undo a replacement that has already begun publishing. If a receipt expires, read the stored values before deciding whether to retry.
 
 The runtime accepts up to eight background writes across mods. A worker writes and flushes a private temporary file outside the slots copied by Trollheim. Back on the game thread the runtime checks the world and compares the saved bytes before publishing the replacement. Travel or a conflict abandons the prepared file. A game save started before completion may capture the previous value. Reading the source, JSON processing, the final comparison and file replacement still run on the game thread. Buffer fast-changing values and keep documents small, especially on slow disks.
 

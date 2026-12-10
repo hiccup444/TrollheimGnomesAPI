@@ -138,4 +138,7 @@ end)
 local pendingWorldData = TrollheimNativeWorldData
 TrollheimNativeWorldData = nil
 for id, generation in pairs(pendingWorldData or {}) do registerWorldData(id, generation) end
-ModRef.OnUnload = function() scope:close() end
+ModRef.OnUnload = function()
+    if worldBridge.stop then worldBridge.stop() end
+    scope:close()
+end

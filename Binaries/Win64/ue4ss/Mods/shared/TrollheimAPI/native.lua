@@ -54,10 +54,8 @@ function native.register(id, generation)
         keys[i], schema[key] = key, row
     end
     local prior = pages[identity]
-    if prior then prior.stop() end
-    local handle = settings.register(id, schema, {label=title, file=file})
-    local page = {handle=handle, schema=schema, generation=generation}
-    pages[identity] = page
+    local page = {schema=schema, generation=generation}
+    local handle
     local applied, failures = {}, {}
     local revision, nextRetry, timer
     local active, tick = true, 0
@@ -71,10 +69,10 @@ function native.register(id, generation)
             local ok, message = pcall(CancelDelayedAction, old)
             if not ok then print("[" .. id .. "] Could not cancel settings updates: " .. tostring(message) .. "\n") end
         end
-        handle:unregister()
+        if handle then handle:unregister() end
     end
     local function poll()
-        if not active then return end
+        if not active or not handle then return end
         tick = tick + 1
         if tick % 10 == 0 then
             local called, running, message = pcall(alive, generation)
@@ -123,6 +121,21 @@ function native.register(id, generation)
     local scheduled, result = pcall(LoopInGameThreadWithDelay, 100, poll)
     if not scheduled or not result then stop(); error(result or "Could not schedule native settings", 0) end
     timer = result
+    local options = {label=title, file=file}
+    local ok
+    if prior and prior.handle:isRegistered() then
+        ok, handle = pcall(prior.handle._replace, prior.handle, schema, options)
+    else
+        ok, handle = pcall(settings.register, id, schema, options)
+    end
+    if not ok then
+        local reason = handle
+        handle = nil
+        stop()
+        error(reason, 0)
+    end
+    page.handle, pages[identity] = handle, page
+    if prior then prior.stop() end
     return stop
 end
 

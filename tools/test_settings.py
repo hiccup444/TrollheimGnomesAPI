@@ -259,6 +259,42 @@ def main():
             ok,err = native.access("NativeLocal",gen,"get","Unknown"); assert(not ok and err)
             assert(settings.revision("NativeLocal")==before and native.access("NativeLocal",gen,"get","Count")==3)
         """)
+        first.execute("""
+            local originalGen, committedPoll = gen, poll
+            local schedule = LoopInGameThreadWithDelay
+            local revision = settings.revision("NativeLocal")
+            local function preserved()
+                gen = originalGen
+                assert(native.access("NativeLocal",gen,"get","Count")==3)
+                assert(settings.revision("NativeLocal")==revision)
+                assert(not native.access("NativeLocal",gen+1,"get","Count"))
+                committedPoll()
+            end
+            gen=originalGen+1
+            LoopInGameThreadWithDelay=function() return nil end
+            assert(not pcall(native.register,"NativeLocal",gen))
+            LoopInGameThreadWithDelay=schedule
+            preserved()
+            gen=originalGen+1
+            local save=ModRef.SetSharedVariable
+            local fault=false
+            ModRef.SetSharedVariable=function(self,k,v)
+                if not fault and k:find("/schema/nativelocal/Scale/default",1,true) then
+                    fault=true
+                    error("fixture publish error")
+                end
+                return save(self,k,v)
+            end
+            assert(not pcall(native.register,"NativeLocal",gen) and fault)
+            ModRef.SetSharedVariable=save
+            preserved()
+            gen=originalGen+2
+            local oldStop=stop
+            stop=native.register("NativeLocal",gen)
+            oldStop(); committedPoll()
+            assert(native.access("NativeLocal",gen,"get","Count")==3)
+            assert(not native.access("NativeLocal",originalGen,"get","Count"))
+        """)
         ini = native_dir / "local.ini"
         original = ini.read_bytes()
         assert b"Count=3" in original and b"Enabled=false" in original and b"Style=Two" in original

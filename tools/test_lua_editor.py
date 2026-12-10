@@ -101,6 +101,8 @@ def check(binary, root, scratch):
 
         cases = (
             ("api.|", "try checkRequirements"),
+            ("---@type TrollheimFunctionRequirement\nlocal signature = {}\nsignature.|", "path parameters returns flags withoutFlags"),
+            ("---@type TrollheimPropertyRequirement\nlocal prop = {}\nprop.|", "path type flags withoutFlags arrayDim"),
             ("api.events.|", "onCrafted onInventoryChanged onTrackedQuestChanged onLifeChanged"),
             ("api.events.onLifeChanged(function(p, wasAlive, isAlive) p:| end)", "GetIsDead"),
             ("api.events.onTrackedQuestChanged(function(old, new) new.tracked.| end)", "tag title readyForTurnIn"),

@@ -171,6 +171,10 @@ do
     local status,why
     local function done(success,reason) status,why=success,reason end
     assert(buf:flushAsync(done))
+    assert(buf:cancel() and not buf:cancel())
+    assert(status==nil and why=="World data write cancelled" and not callback and not next(prepared))
+    why=nil
+    assert(buf:flushAsync(done))
     local prev=files.CampNotes
     callback();assert(files.CampNotes==prev and status==nil and why==nil)
     fails("in progress",buf.flush,buf);fails("in progress",buf.write,buf,"later",1)
@@ -184,6 +188,15 @@ do
     local token=assert(bridge.call("open","CampNotes"))
     local receipt=assert(bridge.call("updateAsyncJson","CampNotes",token,{checkpoint="21"},{}))
     assert(bridge.call("writeStatus","CampNotes",token,receipt)=="pending")
+    assert(bridge.call("cancelWrite","CampNotes",token,receipt)=="cancelled")
+    assert(bridge.call("cancelWrite","CampNotes",token,receipt)=="finished")
+    assert(bridge.call("writeStatus","CampNotes",token,receipt)=="failed: World data write cancelled")
+    assert(not callback and not next(prepared))
+    receipt=assert(bridge.call("updateAsyncJson","CampNotes",token,{checkpoint="21"},{}))
+    bridge.stop()
+    assert(not callback and not next(prepared))
+    assert(bridge.call("writeStatus","CampNotes",token,receipt)=="failed: World data write cancelled")
+    receipt=assert(bridge.call("updateAsyncJson","CampNotes",token,{checkpoint="21"},{}))
     for i=1,145 do
         assert(bridge.call("updateAsyncJson","CampNotes",token,{},{}))
         assert(not bridge.call("updateAsyncJson","CampNotes",token,{bad="invalid"},{}))

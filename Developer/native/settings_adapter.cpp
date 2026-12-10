@@ -17,7 +17,7 @@ std::recursive_mutex lifetime;
 const Registration* owner{};
 std::string mod_id;
 Lua* service{};
-std::int64_t generation{};
+std::int64_t sequence{}, generation{};
 thread_local const Lua* applying{};
 
 bool matches(const Lua& lua) {
@@ -181,14 +181,20 @@ void Registration::attach(RC::CStringView name, Lua& main) {
     if (!menu(name)) return;
     std::lock_guard lock(lifetime);
     if (owner != this) return;
-    const auto next = ++generation;
+    const auto old_generation = generation;
+    auto* old_service = service;
+    const auto next = ++sequence;
+    generation = next;
     service = &main;
     try {
-        main.execute_string("if TrollheimRegisterSettingsV1 then TrollheimRegisterSettingsV1('"
-            + id_ + "', " + std::to_string(next) + ") else TrollheimNativePages = TrollheimNativePages or {}; "
+        main.execute_string("if TrollheimRegisterSettingsV1 then assert(TrollheimRegisterSettingsV1('"
+            + id_ + "', " + std::to_string(next) + ")) else TrollheimNativePages = TrollheimNativePages or {}; "
             "TrollheimNativePages['" + id_ + "'] = " + std::to_string(next) + " end");
     } catch (...) {
-        if (owner == this && generation == next) service = nullptr;
+        if (owner == this && generation == next) {
+            generation = old_generation;
+            service = old_service;
+        }
         throw;
     }
 }

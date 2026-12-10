@@ -182,13 +182,13 @@ local function discard(job)
     end
 end
 local jobType = {__gc=discard}
-local function startAsync(handle, values, removes, encoded, done)
+local function startAsync(handle, values, removes, encoded, done, owner)
     assert(type(done) == "function", "Expected world data completion callback")
     local function complete(ok, reason)
         local called, err = pcall(done, ok, reason)
         if not called then print("[TrollheimAPI] World data completion failed: " .. tostring(err) .. "\n") end
     end
-    local queued = false
+    local cancel
     update(handle, values, removes, encoded, function(store, before, text)
         if not startWrite then
             local dll = assert(folder) .. "TrollheimRuntime/Scripts/WorldData.dll"
@@ -196,7 +196,7 @@ local function startAsync(handle, values, removes, encoded, done)
             startWrite = assert(package.loadlib(dll, "PrepareWorldDataV1"))
         end
         local job = setmetatable({}, jobType)
-        local ticket, err = startWrite(store.context.root, store.id, before, text)
+        local ticket, err = startWrite(store.context.root, store.id, before, text, owner)
         if not ticket then error(err, 0) end
         job.ticket = ticket
         local timer
@@ -217,11 +217,18 @@ local function startAsync(handle, values, removes, encoded, done)
         end
         local ok, result = pcall(LoopInGameThreadWithDelay, 50, poll)
         if not ok or not result then discard(job); error(result or "Cannot schedule world data completion", 0) end
-        timer, queued = result, true
+        timer = result
+        cancel = function()
+            if not job.ticket then return false end
+            discard(job)
+            CancelDelayedAction(timer)
+            complete(nil, "World data write cancelled")
+            return true
+        end
         return true
     end)
-    if not queued then complete(true) end
-    return true
+    if not cancel then complete(true) end
+    return cancel
 end
 
 ---@class TrollheimWriteBuffer
@@ -230,8 +237,9 @@ end
 ---@field flush fun(self: TrollheimWriteBuffer): boolean?, string?
 ---@field flushAsync fun(self: TrollheimWriteBuffer, done: fun(ok:boolean?, reason:string?)): boolean?, string?
 ---@field clear fun(self: TrollheimWriteBuffer): boolean?, string?
+---@field cancel fun(self: TrollheimWriteBuffer): boolean
 local function buffer(handle)
-    local pending, bytes, busy = {}, 0, false
+    local pending, bytes, busy, cancel = {}, 0, false, nil
     local function stage(key, text)
         if busy then error("World data buffer flush already in progress", 0) end
         checkKey(key)
@@ -254,11 +262,13 @@ local function buffer(handle)
         if done then
             assert(type(done) == "function", "Expected world data completion callback")
             busy = true
-            return startAsync(handle, writes, removes, true, function(ok, err)
-                busy = false
+            local stop = startAsync(handle, writes, removes, true, function(ok, err)
+                busy, cancel = false, nil
                 if ok then pending, bytes = {}, 0 end
                 done(ok, err)
             end)
+            if stop then cancel = stop end
+            return true
         end
         update(handle, writes, removes, true)
         pending, bytes = {}, 0
@@ -275,6 +285,7 @@ local function buffer(handle)
             if not ok then busy = false end
             return ok, reason
         end,
+        cancel=function() return cancel and cancel() or false end,
         clear=function()
             if busy then return nil, "World data buffer flush already in progress" end
             pending, bytes = {}, 0
@@ -330,15 +341,16 @@ local function nativeToken(handle)
     end
     return entry.token
 end
-function bridge.call(op, id, token, key, payload)
+function bridge.call(op, id, token, key, payload, owner)
     if op == "open" then
         local store, reason = worldData.open(id)
         if not store then return nil, reason end
         return nativeToken(store)
     end
-    if op == "writeStatus" then
+    if op == "writeStatus" or op == "cancelWrite" then
         local result = outcomes[tonumber(key)]
         if not result or type(id) ~= "string" or result.id ~= id:lower() or result.token ~= token then return "expired" end
+        if op == "cancelWrite" then return result.cancel and result.cancel() and "cancelled" or "finished" end
         if result.value == "failed" then return "failed: " .. tostring(result.reason) end
         return result.value or "pending"
     end
@@ -348,14 +360,16 @@ function bridge.call(op, id, token, key, payload)
         nextWrite = nextWrite + 1
         local sequence = nextWrite
         local result = {id=id:lower(), token=token}
-        local ok, reason = guarded(startAsync, entry.store, key, payload, true, function(success, why)
+        local ok, stop = pcall(startAsync, entry.store, key, payload, true, function(success, why)
+            result.cancel = nil
             result.value, result.reason = success and "committed" or "failed", why
             cursor = cursor % 128 + 1
             if completed[cursor] then outcomes[completed[cursor]] = nil end
             completed[cursor] = sequence
             if not success then print("[TrollheimAPI] " .. id .. " world data write failed: " .. tostring(why) .. "\n") end
-        end)
-        if not ok then return nil, reason end
+        end, owner)
+        if not ok then return nil, tostring(stop) end
+        result.cancel = stop
         outcomes[sequence] = result
         return tostring(sequence)
     end
@@ -372,6 +386,14 @@ function bridge.call(op, id, token, key, payload)
         return nil, reason
     end
     return nil, "Unknown world data operation"
+end
+
+function bridge.stop()
+    local pending = {}
+    for _, result in pairs(outcomes) do
+        if result.cancel then pending[#pending+1] = result.cancel end
+    end
+    for _, stop in ipairs(pending) do stop() end
 end
 
 local subscribe = require("TrollheimAPI.world_ready")(snapshot, storeFor)

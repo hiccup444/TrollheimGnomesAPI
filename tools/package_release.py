@@ -56,6 +56,7 @@ if __name__ == "__main__":
         *mods.rglob("enabled.txt"),
         mods / "TrollheimModSettings/Scripts/MenuInput.dll",
         mods / "TrollheimRuntime/Scripts/CraftEvents.dll",
+        mods / "TrollheimRuntime/Scripts/ReflectedTypes.dll",
         mods / "TrollheimRuntime/Scripts/WorldData.dll",
     ]
     kit = ROOT / "Developer"

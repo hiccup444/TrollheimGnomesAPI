@@ -89,4 +89,24 @@ if (!requirements.check("1.0.0",
 }
 ```
 
+For typed checks, pass descriptors to `check_signatures`. An omitted parameter list accepts any arguments. An empty vector requires zero arguments. Set `returns_void` to require no result. Function masks and field masks follow the [same rules as Lua](lua-api.md#check-runtime-requirements).
+
+```cpp
+using namespace trollheim::requirements;
+Function add{
+    .path = "/Script/VallhundGame.OL_InventoryComponent:AddEntryToIndex",
+    .parameters = std::vector<Field>{{.type="int32", .name="Index"}, {.type="FOL_InventoryEntry", .name="Entry"}},
+    .returns = Field{.type="bool"},
+    .flags = 0x400,
+    .without_flags = 0x40
+};
+Property defaults{"/Script/VallhundGame.OL_InventoryComponent:DefaultItems",
+                  {.type="TArray<FOL_DefaultInventoryItem>", .array_dim=1}};
+std::string reason;
+if (!requirements.check_signatures("1.0.0", {add}, {defaults}, reason)) {
+    // Report reason before installing hooks for this feature.
+    return;
+}
+```
+
 [Guide contents](../README.md)

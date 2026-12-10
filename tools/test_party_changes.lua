@@ -108,7 +108,17 @@ local statics = classes["/Script/Engine.Default__GameplayStatics"]
 statics.GetNumLocalPlayerControllers = function() return 1 end
 statics.GetPlayerController = function() return pc end
 function CancelDelayedAction(id) assert(id == 2); cancellations = cancellations + 1 end
-local stopDeltas = api.observe({partyDeltas=true}, function(f) frame=f end)
+local breakMap = false
+host.pawn = object(29, {K2_GetActorLocation=function() return {X=1,Y=2,Z=3} end})
+local manager = {
+    IsGenerated=function() return true end,
+    GetUVPositionFromWorldLocation=function()
+        if breakMap then error("map is rebuilding") end
+        return {X=0.25,Y=0.5}
+    end
+}
+api.map.manager = function() return manager end
+local stopDeltas = api.observe({partyDeltas=true,map=true}, function(f) frame=f end)
 local function read()
     local beforeScan = scans
     tick()
@@ -147,9 +157,15 @@ assert(#restored.joined == 0 and #restored.left == 0)
 local replacement = player(21,7)
 replacement.label = "Birch"
 members={host,replacement,two}
+local delivered = frame
+breakMap = true; tick(); tick()
+assert(frame == delivered, "failed projection delivered an incomplete frame")
+breakMap = false
 local replaced = read()
 assert(#replaced.joined==1 and #replaced.left==1 and replaced.joined[1].name=="Birch")
 assert(replaced.left[1].name=="Birch" and replaced.left[1].id==7 and replaced.left[1].isLocal==false)
+local nextDelta=read()
+assert(not frame.partyChanged and #nextDelta.joined==0 and #nextDelta.left==0)
 members={host}; local both = read()
 assert(#both.joined==0 and #both.left==2 and both.left[2].id==78)
 room.GameState = gameState(25)

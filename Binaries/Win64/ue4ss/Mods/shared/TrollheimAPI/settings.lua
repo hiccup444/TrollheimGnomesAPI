@@ -194,22 +194,24 @@ function Settings.catalogRevision()
     return get(catalogRevisionKey) or 0
 end
 
-local function publishCatalog(modId, include)
+local function publishCatalog(modId, include, write)
+    write = write or put
     local ids = {}
     for existing in (get(catalogKey) or ""):gmatch("%S+") do
         if existing:lower() ~= modId:lower() then ids[#ids + 1] = existing end
     end
     if include then ids[#ids + 1] = modId end
     table.sort(ids)
-    put(catalogKey, table.concat(ids, " "))
-    put(catalogRevisionKey, Settings.catalogRevision() + 1)
+    write(catalogKey, table.concat(ids, " "))
+    write(catalogRevisionKey, Settings.catalogRevision() + 1)
 end
 
-local function removeKey(modId, base, key)
-    put(sharedKey(modId, key), nil)
+local function removeKey(modId, base, key, write)
+    write = write or put
+    write(sharedKey(modId, key), nil)
     local entry = base .. key .. "/"
     for _, field in ipairs({"label","kind","default","allowed","suffix","min","max","step","options","labels"}) do
-        put(entry .. field, nil)
+        write(entry .. field, nil)
     end
 end
 
@@ -289,14 +291,11 @@ function Settings.write(modId, changes)
     return true
 end
 
----@param modId string
----@param schema table<string,TrollheimSettingRule>
----@param options? {file?:string, label?:string}
-function Settings.register(modId, schema, options)
+local function register(modId, schema, options, previous)
     assert(id(modId) and type(schema) == "table" and next(schema), "expected a mod ID and settings")
     local base = prefix(modId)
     local identity = modId:lower()
-    assert(not registered[identity] or registered[identity] ~= get(base .. "owner"),
+    assert((previous and previous == registered[identity]) or not registered[identity] or registered[identity] ~= get(base .. "owner"),
         "settings already registered for " .. modId)
     options = options or {}
     local file, title = options.file or "TrollheimSettings.ini", options.label or modId
@@ -324,14 +323,18 @@ function Settings.register(modId, schema, options)
         end)
         commands[identity] = false
     end
+    local changes = {}
+    local function write(key, value)
+        changes[#changes+1] = {key=key, value=value}
+    end
     -- UE4SS retains shared variables across Lua reloads. Keys removed by the
     -- owner disappear from the live page; the on-disk INI remains theirs.
     for old in (get(base .. "keys") or ""):gmatch("%S+") do
-        if not schema[old] then removeKey(modId, base, old) end
+        if not schema[old] then removeKey(modId, base, old, write) end
     end
     for _, key in ipairs(keys) do
         local entry, rule = base .. key .. "/", schema[key]
-        local function field(k, v) put(entry .. k, v) end
+        local function field(k, v) write(entry .. k, v) end
         field("label", rule.label or key)
         field("kind", rule.kind)
         field("default", rule.default)
@@ -355,21 +358,37 @@ function Settings.register(modId, schema, options)
         field("labels", labels)
         local value = convert(rule, values[key])
         if value == nil then value = convert(rule, rule.default) end
-        put(sharedKey(modId, key), value)
+        write(sharedKey(modId, key), value)
     end
-    put(base .. "keys", table.concat(keys, " "))
-    put(base .. "title", title)
-    put(base .. "file", file)
-    put(base .. "folder", modId)
+    write(base .. "keys", table.concat(keys, " "))
+    write(base .. "title", title)
+    write(base .. "file", file)
+    write(base .. "folder", modId)
     local generation = Settings.catalogRevision() + 1
-    put(base .. "owner", generation)
-    put(base .. "revision", Settings.revision(modId) + 1)
-    publishCatalog(modId, true)
+    write(base .. "owner", generation)
+    write(base .. "revision", Settings.revision(modId) + 1)
+    publishCatalog(modId, true, write)
+    local applied = 0
+    local ok, reason = pcall(function()
+        for i, change in ipairs(changes) do
+            change.before = get(change.key)
+            put(change.key, change.value)
+            applied = i
+        end
+    end)
+    if not ok then
+        for i = applied, 1, -1 do put(changes[i].key, changes[i].before) end
+        error(reason, 0)
+    end
     registered[identity] = generation
     local function ownsPage()
         return registered[identity] == generation and get(base .. "owner") == generation
     end
     local settings = {}
+    function settings:_replace(nextSchema, nextOptions)
+        assert(ownsPage(), "Settings page is no longer registered")
+        return register(modId, nextSchema, nextOptions, generation)
+    end
     function settings:isRegistered() return ownsPage() end
     function settings:get(key)
         assert(schema[key], "unknown setting")
@@ -411,6 +430,13 @@ function Settings.register(modId, schema, options)
         return true
     end
     return settings
+end
+
+---@param modId string
+---@param schema table<string,TrollheimSettingRule>
+---@param options? {file?:string, label?:string}
+function Settings.register(modId, schema, options)
+    return register(modId, schema, options)
 end
 
 return Settings

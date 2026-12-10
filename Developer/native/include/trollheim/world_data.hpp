@@ -29,6 +29,7 @@ public:
     void write_json(std::string_view key, std::string_view json) const;
     void remove(std::string_view key) const;
     std::string update_async(const std::vector<JsonWrite>& values, const std::vector<std::string>& remove_keys = {}) const;
+    bool cancel_write(std::string_view receipt) const;
     bool write_finished(std::string_view receipt) const;
     void update(const std::vector<JsonWrite>& values, const std::vector<std::string>& remove_keys = {}) const;
 private:
@@ -50,6 +51,7 @@ public:
     void flush();
     void flush_async();
     bool finish();
+    bool cancel();
     void clear();
 private:
     friend class Store;

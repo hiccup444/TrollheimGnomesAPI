@@ -1,4 +1,5 @@
 #include <Mod/CppUserModBase.hpp>
+#include <windows.h>
 #include <LuaMadeSimple/LuaMadeSimple.hpp>
 #include <DynamicOutput/Output.hpp>
 #include <trollheim/world_data.hpp>
@@ -14,6 +15,13 @@ using Lua = RC::LuaMadeSimple::Lua;
 struct Binding {
     std::recursive_mutex mutex;
     Lua* main{};
+    HANDLE retirement{};
+    HANDLE write_owner() {
+        if (!retirement) retirement = CreateEventW(nullptr, TRUE, FALSE, nullptr);
+        if (!retirement) throw std::runtime_error("Cannot create world data owner");
+        return retirement;
+    }
+    ~Binding() { if (retirement) CloseHandle(retirement); }
 };
 struct Watch {
     std::recursive_mutex mutex;
@@ -74,6 +82,7 @@ struct Connection {
         }
         if (previous) {
             std::lock_guard lock(previous->mutex);
+            if (previous->retirement) SetEvent(previous->retirement);
             previous->main = nullptr;
         }
         return true;
@@ -127,7 +136,10 @@ auto request(const std::weak_ptr<Binding>& token, std::string_view operation,
     lua.prepare_function_call("TrollheimWorldDataV1");
     lua.set_string(operation); lua.set_string(id); lua.set_string(store);
     arguments(lua);
-    lua.call_function(5, 2);
+    if (operation == "updateAsyncJson") {
+        lua.set_integer(reinterpret_cast<std::intptr_t>(binding->write_owner()));
+        lua.call_function(6, 2);
+    } else lua.call_function(5, 2);
     detail::check_lua_error(lua);
     return result(lua);
 }
@@ -246,6 +258,12 @@ void WriteBuffer::clear() {
 }
 void WriteBuffer::flush() { submit(false); }
 void WriteBuffer::flush_async() { receipt_ = submit(true); }
+bool WriteBuffer::cancel() {
+    if (receipt_.empty()) return false;
+    const bool stopped = store_.cancel_write(receipt_);
+    if (stopped) receipt_.clear();
+    return stopped;
+}
 bool WriteBuffer::finish() {
     if (receipt_.empty()) throw std::logic_error("No world data flush in progress");
     try {
@@ -320,6 +338,10 @@ std::string Store::update_async(const std::vector<JsonWrite>& values, const std:
     auto receipt = request(binding_, "updateAsyncJson", id_, token_, [&](const Lua& lua) { push_update(lua, values, remove_keys); });
     if (!receipt) throw std::runtime_error("World data write was not scheduled");
     return *receipt;
+}
+bool Store::cancel_write(std::string_view receipt) const {
+    auto result = call(binding_, "cancelWrite", id_, token_, receipt);
+    return result && *result == "cancelled";
 }
 bool Store::write_finished(std::string_view receipt) const {
     auto value = call(binding_, "writeStatus", id_, token_, receipt);

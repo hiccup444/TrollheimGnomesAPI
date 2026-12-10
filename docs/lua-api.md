@@ -6,7 +6,7 @@ For periodic work, use `api.observe` or `LoopInGameThreadWithDelay`. This keeps 
 
 ## Check runtime requirements
 
-Call `api.checkRequirements(minimum, functions, properties)` before enabling a feature that depends on those members. It returns `true` on success or `nil, reason` on failure. The minimum uses three decimal components. A version-only check can run at startup. Run reflected checks on the game thread when the owning class is loaded. The check looks for actual functions and properties, including inherited properties. It checks their presence; a change to a function signature or a property's type needs its own check.
+Call `api.checkRequirements(minimum, functions, properties)` before enabling a feature that depends on those members. It returns `true` on success or `nil, reason` on failure. The minimum uses three decimal components. A version-only check can run at startup. Run reflected checks on the game thread when the owning class is loaded. A path checks for an actual function or property, including inherited properties. Use a descriptor to check its type or signature.
 
 ```lua
 local loaded, api = pcall(require, "TrollheimAPI")
@@ -26,6 +26,27 @@ ExecuteInGameThread(function()
     -- Register the backpack feature here.
 end)
 ```
+
+To pin a function signature, declare its ordered parameters and return value. The same call can also check a container's element type.
+
+```lua
+local bag = "/Script/VallhundGame.OL_InventoryComponent"
+local ok, reason = api.checkRequirements("1.0.0", {{
+    path = bag .. ":AddEntryToIndex",
+    parameters = {{name="Index", type="int32"}, {name="Entry", type="FOL_InventoryEntry"}},
+    returns = {type="bool"},
+    flags = 0x400,       -- FUNC_Native
+    withoutFlags = 0x40  -- FUNC_Net
+}}, {{
+    path = bag .. ":DefaultItems",
+    type = "TArray<FOL_DefaultInventoryItem>"
+}})
+```
+
+- Omit `parameters` to accept any arguments. Use `{}` for exactly zero arguments. The list excludes the return value. Use `returns="void"` to require no result, or a field descriptor for a result.
+- Field descriptors accept `name`, `type`, `arrayDim`, `flags` and `withoutFlags`. All are optional. `arrayDim` checks a fixed-size Unreal array's dimension. A dynamic `TArray` has dimension 1 regardless of its current length.
+- Use Unreal's exported C++ spelling for `type`. For example, `UOL_InventoryItemInstance*` requires that pointer type and `TArray<FOL_DefaultInventoryItem>` checks the inner type. The mismatch message includes the actual spelling. Two types with identical exported names in different packages cannot be distinguished by this check.
+- Flags are bit masks. All bits in `flags` must be set and all bits in `withoutFlags` must be clear. Function descriptors use Unreal's `EFunctionFlags`. Fields, arguments and results use `EPropertyFlags`, such as `0x2` for a const parameter, `0x100` for an out parameter and `0x8000000` for a reference parameter.
 
 An unloaded Blueprint can become available after entering a world. Check its requirements from the feature's player-ready callback. `api.referenceBuild` identifies the build used to generate the reference.
 
