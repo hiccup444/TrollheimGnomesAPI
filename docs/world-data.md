@@ -39,6 +39,7 @@ end
 | `api.worldData.onReady(modId, enter)` | A stop function, or `nil, reason`. The setup callback may return a cleanup function. |
 | `api.worldData.open(modId)` | A world-bound store, or `nil, reason` |
 | `store:read(key)` | A Lua value, `nil, nil` for a missing key, or `nil, reason` on error |
+| `store:readMany(keys)` | Reads several keys from one snapshot. Returns a table indexed by key, or `nil, reason` on error. |
 | `store:write(key, value)` | `true` on success, or `nil, reason` |
 | `store:remove(key)` | `true` when removed or already absent, or `nil, reason` |
 | `store:update(values, removeKeys?)` | Sets and removes related keys in one change. Returns `true` on success or `nil, reason` on failure. |
@@ -60,11 +61,21 @@ local ok, err = store:update({
 if not ok then print("[CampJournal] " .. err .. "\n") end
 ```
 
+To restore several fields together, pass their names in a list. The call reads and parses the file once. Missing keys are absent, saved `false` remains `false`, and JSON null returns `api.worldData.null`. Each key can appear once.
+
+```lua
+local checkpoint, err = store:readMany({"lastCamp", "needsRescue"})
+if not checkpoint then error(err) end
+if checkpoint.needsRescue == true then
+    print("[CampJournal] Rescue at " .. (checkpoint.lastCamp or "unknown camp") .. "\n")
+end
+```
+
 Every change succeeds together. A repeated removal key, a key in both lists, an invalid value or an oversized document fails the whole update. Use `api.worldData.null` to store JSON null. Listing a missing key for removal is safe. An empty update still checks that the host world is active. If the values already match, the save file stays untouched. If another writer changes the document before commit, the API returns an error and preserves that writer's changes. Read the latest values before deciding whether to try again.
 
 ## C++
 
-Link your DLL to [Trollheim::WorldData](cpp.md#link-the-kit-to-your-own-mod) and include [world_data.hpp](../Developer/native/include/trollheim/world_data.hpp). The `Client` constructor takes a mod ID, an optional ready callback and an optional leave callback. Keep the client in your `CppUserModBase` class. Attach it at Lua start and detach it at Lua stop.
+Link your DLL to [Trollheim::WorldData](cpp.md#link-the-kit-to-your-own-mod) and include [world_data.hpp](../Developer/native/include/trollheim/world_data.hpp). The `Client` constructor takes a mod ID, an optional ready callback and an optional leave callback. Keep the client in your `CppUserModBase` class. Pass the name and main Lua instance from each UE4SS start and stop callback. If an older runtime stops after a replacement has attached, the replacement keeps its world store and watcher.
 
 ```cpp
 #include <Mod/CppUserModBase.hpp>
@@ -83,8 +94,8 @@ public:
             static_cast<CampJournal*>(mod)->data.attach(name, main);
         });
         register_on_lua_stop([](RC::CppUserModBase* mod, RC::CStringView name,
-                auto&, auto&, auto&, RC::LuaMadeSimple::Lua*) {
-            static_cast<CampJournal*>(mod)->data.detach(name);
+                auto&, auto& main, auto&, RC::LuaMadeSimple::Lua*) {
+            static_cast<CampJournal*>(mod)->data.detach(name, main);
         });
     }
 
@@ -102,6 +113,8 @@ public:
 One client per mod DLL can register ready and leave callbacks. Ready runs on the game thread. Calling `data.stop_watching()` ends the subscription. During native stop, detach or destruction, leave can run synchronously on the caller's thread. Limit it to releasing your own state and synchronize that state if other threads use it. Stop the watcher before destroying any members its callbacks capture. For one-off access without a subscription, construct a client with only its ID and call `data.open()` from a game-thread callback.
 
 `Store::read_json(key)` returns `std::optional<std::string>`. An absent value returns `std::nullopt`. JSON null returns the text `"null"`. Use `write_json(key, text)` to replace a value and `remove(key)` to clear it. Operations throw on failure, including calls from the wrong thread, after travel or after TrollheimRuntime stops. Catch errors in your own callbacks and keep existing progress if a read fails.
+
+`Store::read_many` reads one snapshot and returns one optional JSON string for each requested key, in the same order. Missing keys keep their positions as `std::nullopt`. For example, `auto values = store.read_many({"lastCamp", "needsRescue"});` puts the camp value in `values[0]` and the rescue flag in `values[1]`.
 
 `Store::update` takes a vector of `trollheim::world_data::JsonWrite` entries and an optional vector of keys to remove. Each entry contains a key and its complete JSON value as text. Supply `"null"`, `"false"` or `"[]"` to preserve those JSON types. Duplicate write keys also throw. The C++ and Lua calls use the same atomic file update.
 

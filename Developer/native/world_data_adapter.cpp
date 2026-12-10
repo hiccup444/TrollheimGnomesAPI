@@ -40,7 +40,6 @@ struct Watch {
         }
     }
     void disconnect() {
-        std::lock_guard lock(mutex);
         binding.reset();
         release();
     }
@@ -56,23 +55,28 @@ struct Watch {
         catch (...) { entering = false; release(); throw; }
         entering = false;
         if (leave_pending) leave_world();
-        return enabled && !binding.expired();
+        return enabled && !binding.expired() && source == generation;
     }
 };
 struct Connection {
     std::mutex mutex;
     std::shared_ptr<Binding> binding;
     std::shared_ptr<Watch> watch;
-    void replace(std::shared_ptr<Binding> next) {
+    auto lock_watch() const {
+        return watch ? std::unique_lock(watch->mutex) : std::unique_lock<std::recursive_mutex>{};
+    }
+    bool replace(std::shared_ptr<Binding> next, Lua* expected = nullptr) {
         std::shared_ptr<Binding> previous;
         {
             std::lock_guard lock(mutex);
+            if (expected && (!binding || binding->main != expected)) return false;
             previous = std::exchange(binding, std::move(next));
         }
         if (previous) {
             std::lock_guard lock(previous->mutex);
             previous->main = nullptr;
         }
+        return true;
     }
 };
 namespace {
@@ -87,9 +91,24 @@ std::shared_ptr<Watch> current_watch() {
 bool runtime(RC::CStringView name) {
     return RC::StringViewType(name.data, name.size) == STR("TrollheimRuntime");
 }
-template<class Arguments>
-std::optional<std::string> request(const std::weak_ptr<Binding>& token, std::string_view operation,
-                                   const std::string& id, std::string_view store, Arguments arguments) {
+std::optional<std::string> read_text(const Lua& lua) {
+    if (lua.is_nil(-1)) return {};
+    if (!lua.is_string(-1)) throw std::runtime_error("Unexpected world data result");
+    return std::string(lua.get_string(-1));
+}
+void push_keys(const Lua& lua, const std::vector<std::string>& keys) {
+    auto table = lua.prepare_new_table();
+    std::int64_t index = 0;
+    for (const auto& key : keys) {
+        lua.set_integer(++index);
+        lua.set_string(key);
+        table.fuse_pair();
+    }
+    table.make_local();
+}
+template<class Arguments, class Result = decltype(&read_text)>
+auto request(const std::weak_ptr<Binding>& token, std::string_view operation,
+             const std::string& id, std::string_view store, Arguments arguments, Result result = read_text) {
     detail::require_game_thread("World data");
     auto binding = token.lock();
     if (!binding) throw std::runtime_error("TrollheimRuntime is unavailable or has reloaded");
@@ -102,9 +121,7 @@ std::optional<std::string> request(const std::weak_ptr<Binding>& token, std::str
     arguments(lua);
     lua.call_function(5, 2);
     detail::check_lua_error(lua);
-    if (lua.is_nil(-1)) return {};
-    if (!lua.is_string(-1)) throw std::runtime_error("Unexpected world data result");
-    return std::string(lua.get_string(-1));
+    return result(lua);
 }
 std::optional<std::string> call(const std::weak_ptr<Binding>& token, std::string_view operation,
                                 const std::string& id, std::string_view store = {},
@@ -142,11 +159,12 @@ void Client::attach(RC::CStringView name, Lua& main) {
     if (!runtime(name)) return;
     auto binding = std::make_shared<Binding>();
     binding->main = &main;
+    auto lock = connection_->lock_watch();
     connection_->replace(binding);
     if (auto watch = connection_->watch) {
         watch->disconnect();
-        std::lock_guard lock(watch->mutex);
-        if (watch->enabled) {
+        // A leave callback can detach or attach another runtime.
+        if (watch->enabled && connection_->binding == binding) {
             watch->binding = binding;
             watch->generation = ++next_generation;
             main.execute_string("TrollheimNativeWorldData = TrollheimNativeWorldData or {}; TrollheimNativeWorldData['"
@@ -154,9 +172,10 @@ void Client::attach(RC::CStringView name, Lua& main) {
         }
     }
 }
-void Client::detach(RC::CStringView name) {
+void Client::detach(RC::CStringView name, Lua& main) {
     if (!runtime(name)) return;
-    connection_->replace({});
+    auto lock = connection_->lock_watch();
+    if (!connection_->replace({}, &main)) return;
     if (auto watch = connection_->watch) watch->disconnect();
 }
 void Client::stop_watching() {
@@ -181,6 +200,27 @@ Store::Store(std::weak_ptr<Binding> binding, std::string id, std::string token)
 std::optional<std::string> Store::read_json(std::string_view key) const {
     return call(binding_, "readJson", id_, token_, key);
 }
+std::vector<std::optional<std::string>> Store::read_many(const std::vector<std::string>& keys) const {
+    return request(binding_, "readManyJson", id_, token_, [&](const Lua& lua) {
+        push_keys(lua, keys);
+        lua.set_nil();
+    }, [&](const Lua& lua) {
+        if (!lua.is_table(-1)) throw std::runtime_error("Unexpected world data values");
+        std::vector<std::optional<std::string>> values;
+        values.reserve(keys.size());
+        for (std::size_t i = 0; i < keys.size(); ++i) {
+            lua.rawgeti(-1, static_cast<std::int64_t>(i + 1));
+            if (lua.is_nil(-1)) {
+                values.emplace_back();
+                lua.discard_value(-1);
+            } else {
+                if (!lua.is_string(-1)) throw std::runtime_error("Unexpected world data value");
+                values.emplace_back(lua.get_string(-1));
+            }
+        }
+        return values;
+    });
+}
 void Store::write_json(std::string_view key, std::string_view json) const {
     if (!call(binding_, "writeJson", id_, token_, key, json))
         throw std::runtime_error("World data write failed");
@@ -199,14 +239,7 @@ void Store::update(const std::vector<JsonWrite>& values, const std::vector<std::
             writes.fuse_pair();
         }
         writes.make_local();
-        auto removals = lua.prepare_new_table();
-        std::int64_t index = 0;
-        for (const auto& key : remove_keys) {
-            lua.set_integer(++index);
-            lua.set_string(key);
-            removals.fuse_pair();
-        }
-        removals.make_local();
+        push_keys(lua, remove_keys);
     });
     if (!result) throw std::runtime_error("World data update failed");
 }

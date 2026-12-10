@@ -30,8 +30,8 @@ public:
         register_on_lua_start([](RC::CppUserModBase* self, RC::CStringView name, auto&, auto& main, auto&, RC::LuaMadeSimple::Lua*) {
             static_cast<NativeWorldNotes*>(self)->data.attach(name, main);
         });
-        register_on_lua_stop([](RC::CppUserModBase* self, RC::CStringView name, auto&, auto&, auto&, RC::LuaMadeSimple::Lua*) {
-            static_cast<NativeWorldNotes*>(self)->data.detach(name);
+        register_on_lua_stop([](RC::CppUserModBase* self, RC::CStringView name, auto&, auto& main, auto&, RC::LuaMadeSimple::Lua*) {
+            static_cast<NativeWorldNotes*>(self)->data.detach(name, main);
         });
     }
 };

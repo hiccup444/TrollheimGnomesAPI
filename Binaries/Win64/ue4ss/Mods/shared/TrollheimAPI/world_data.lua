@@ -1,13 +1,6 @@
 local core = require("TrollheimAPI.core")
 local api = core.api
 local json = require("TrollheimAPI.world_json")
----@class TrollheimWorldStore
----@field read fun(self: TrollheimWorldStore, key: string): any?, string?
----@field readJson fun(self: TrollheimWorldStore, key: string): string?, string?
----@field write fun(self: TrollheimWorldStore, key: string, value: any): boolean?, string?
----@field writeJson fun(self: TrollheimWorldStore, key: string, text: string): boolean?, string?
----@field remove fun(self: TrollheimWorldStore, key: string): boolean?, string?
----@field update fun(self: TrollheimWorldStore, values: table<string, any>, removeKeys?: string[]): boolean?, string?
 local worldData = {null=json.null, array=json.array}
 local bridge = {}
 local stores = setmetatable({}, {__mode="k"})
@@ -124,14 +117,41 @@ local function sameValue(old, new)
     return true
 end
 
+local function checkKeyList(keys, action)
+    if type(keys) ~= "table" or getmetatable(keys) ~= nil or rawequal(keys, json.null) then
+        error("Expected a list of world data keys to " .. action, 0)
+    end
+    local seen, count, last = {}, 0, 0
+    for index, key in next, keys do
+        if math.type(index) ~= "integer" or index < 1 then error("Expected a dense list of keys to " .. action, 0) end
+        checkKey(key)
+        if seen[key] then error("Duplicate key to " .. action .. ": " .. key, 0) end
+        seen[key], count, last = true, count + 1, math.max(index, last)
+    end
+    if count ~= last then error("Expected a dense list of keys to " .. action, 0) end
+    return count
+end
+
+local function readMany(handle, keys, encoded)
+    local store = activeStore(handle)
+    local result = {}
+    if checkKeyList(keys, "read") == 0 then return result end
+    local doc = readDocument(store)
+    for index, key in ipairs(keys) do
+        local value = doc.entries[key]
+        if value ~= nil then
+            if encoded then result[index] = json.encode(value) else result[key] = value end
+        end
+    end
+    return result
+end
+
 local function update(handle, values, removeKeys, encoded)
     local store = activeStore(handle)
     if type(values) ~= "table" or getmetatable(values) ~= nil or not json.isObject(values) then
         error("Expected a table of world data keys and values", 0)
     end
-    if removeKeys ~= nil and (type(removeKeys) ~= "table" or getmetatable(removeKeys) ~= nil or rawequal(removeKeys, json.null)) then
-        error("Expected a list of world data keys to remove", 0)
-    end
+    if removeKeys ~= nil then checkKeyList(removeKeys, "remove") end
     if next(values) == nil and (not removeKeys or next(removeKeys) == nil) then return true end
     local doc, before = readDocument(store)
     local changed = false
@@ -142,16 +162,10 @@ local function update(handle, values, removeKeys, encoded)
         doc.entries[key] = value
     end
     if removeKeys ~= nil then
-        local seen, count, last = {}, 0, 0
-        for index, key in next, removeKeys do
-            if math.type(index) ~= "integer" or index < 1 then error("Expected a dense list of keys to remove", 0) end
-            checkKey(key)
-            if seen[key] then error("Duplicate key to remove: " .. key, 0) end
+        for _, key in ipairs(removeKeys) do
             if rawget(values, key) ~= nil then error("Cannot set and remove the same key: " .. key, 0) end
-            seen[key], count, last = true, count + 1, math.max(index, last)
             if doc.entries[key] ~= nil then changed = true; doc.entries[key] = nil end
         end
-        if count ~= last then error("Expected a dense list of keys to remove", 0) end
     end
     if not changed and next(values) == nil then return true end
     -- Validate all submitted values even when they appear equal to stored data.
@@ -160,10 +174,19 @@ local function update(handle, values, removeKeys, encoded)
     return commit(store, before, text)
 end
 
+---@class TrollheimWorldStore
+---@field read fun(self: TrollheimWorldStore, key: string): any?, string?
+---@field readMany fun(self: TrollheimWorldStore, keys: string[]): table<string,any>?, string?
+---@field readJson fun(self: TrollheimWorldStore, key: string): string?, string?
+---@field write fun(self: TrollheimWorldStore, key: string, value: any): boolean?, string?
+---@field writeJson fun(self: TrollheimWorldStore, key: string, text: string): boolean?, string?
+---@field remove fun(self: TrollheimWorldStore, key: string): boolean?, string?
+---@field update fun(self: TrollheimWorldStore, values: table<string, any>, removeKeys?: string[]): boolean?, string?
 local methods = {}
 for _, op in ipairs({"read", "readJson", "write", "writeJson", "remove"}) do
     methods[op] = function(self, key, value) return guarded(access, self, op, key, value) end
 end
+function methods:readMany(keys) return guarded(readMany, self, keys, false) end
 function methods:update(values, removeKeys) return guarded(update, self, values, removeKeys) end
 local storeType = {__index=methods, __metatable="TrollheimWorldStore"}
 local function storeFor(id, state)
@@ -205,6 +228,7 @@ function bridge.call(op, id, token, key, payload)
     local entry = sessions[id]
     if not entry or entry.token ~= token then return nil, "This world data handle has expired" end
     if op == "readJson" then return entry.store:readJson(key) end
+    if op == "readManyJson" then return guarded(readMany, entry.store, key, true) end
     if op == "updateJson" then
         local ok, reason = guarded(update, entry.store, key, payload, true)
         if ok then return "ok" end

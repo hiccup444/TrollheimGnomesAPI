@@ -136,11 +136,29 @@ assert(reads == beforeReads + 1)
 assert(batch:update({keep="unchanged", drop=false, nested={1,{x=5}}, empty={}, blank=db.array()}))
 assert(writes == beforeWrites + 1 and reads == beforeReads + 2)
 local savedBytes = files.Batch
+do
+    local readCount = reads
+    local picked = assert(batch:readMany({"missing", "drop", "nested", "blank", "keep"}))
+    assert(reads == readCount + 1 and picked.missing == nil and picked.drop == false and picked.keep == "unchanged")
+    assert(picked.nested[2].x == 5 and next(picked.blank) == nil and picked.empty == nil)
+    picked.nested[2].x = 11
+    assert(batch:read("nested")[2].x == 5)
+    assert(not next(assert(batch:readMany({}))) and reads == readCount + 2)
+    local encoded = assert(bridge.call("readManyJson", "Batch", batchToken, {"drop","missing","blank"}))
+    assert(encoded[1] == "false" and encoded[2] == nil and encoded[3] == "[]")
+    for _,case in ipairs({{"list", false}, {"list", db.null}, {"list", setmetatable({}, {})},
+        {"dense list", {[4]="keep"}}, {"Duplicate", {"keep","keep"}}, {"key", {""}}}) do
+        fails(case[1], batch.readMany, batch, case[2])
+    end
+    assert(reads == readCount + 3)
+end
 assert(batch:update({nested={1,{x=5}}, empty={}, blank=db.array()}, {"missing"}))
 assert(writes == beforeWrites + 1 and files.Batch == savedBytes)
 assert(batch:update({empty=db.array(), blank={}, flag=false, nothing=db.null}, {"drop"}))
 assert(writes == beforeWrites + 2 and batch:readJson("blank") == "{}" and batch:readJson("empty") == "[]")
 assert(batch:read("flag") == false and batch:read("nothing") == db.null and batch:read("drop") == nil)
+local flags = assert(batch:readMany({"flag","nothing","drop"}))
+assert(flags.flag == false and flags.nothing == db.null and flags.drop == nil)
 assert(batch:read("keep") == "unchanged")
 savedBytes = files.Batch
 local savedWrites = writes
@@ -173,6 +191,7 @@ fails("concurrent update",batch.update,batch,{partial="attempt"},{"keep"})
 injected = nil
 assert(batch:read("anotherWriter") and batch:read("partial") == nil)
 host=false
+fails("host",batch.readMany,batch,{})
 fails("host",batch.update,batch,{})
 fails("host",bridge.call,"updateJson","Batch",batchToken,{}, {})
 host=true
@@ -184,6 +203,7 @@ inMainLevel=false; fails("gameplay world",db.open,"CampNotes"); inMainLevel=true
 current = nil; fails("gameplay world",a.write,a,"bad",1)
 newWorld(); fails("expired",a.read,a,"none")
 fails("expired",batch.update,batch,{})
+fails("expired",batch.readMany,batch,{"flag"})
 fails("expired",bridge.call,"updateJson","Batch",batchToken,{},{})
 local newToken = assert(bridge.call("open","CampNotes"))
 assert(newToken ~= token)
