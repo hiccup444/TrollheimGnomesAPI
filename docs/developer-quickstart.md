@@ -10,6 +10,8 @@ Start with the **Developer Kit** ZIP and the Trollheim build of **UE4SS 4.0.0**.
 4. Copy the kit's `Binaries` folder into the game's inner `TrollheimGnomes` folder. Let the folders merge. Under `Binaries/Win64/ue4ss/Mods`, check for `shared/TrollheimAPI`, `TrollheimRuntime` and `TrollheimModSettings`.
 5. Start the game once. Check the modification time of `Binaries/Win64/ue4ss/UE4SS.log` and look for the two runtime mod names. Close the game before installing an example.
 
+If an installed module fails to load and the Steam library path includes non-ASCII characters, see [Steam library paths with non-ASCII characters](installation.md#steam-library-paths-with-non-ascii-characters).
+
 Open `Developer/Reference.html` from the kit and search for `GetItemCountById`. Select `OL_InventoryComponent` to see its game path. This lookup works offline for both languages.
 
 ![Offline kit reference showing the inventory component returned by GetItemCountById](images/kit-reference.png)

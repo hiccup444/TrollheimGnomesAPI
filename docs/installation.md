@@ -19,3 +19,22 @@ With an XInput controller, press **View** (Back on Xbox 360) while Settings is o
 If the tab is missing, check that a mod with settings is enabled. Look in `Binaries/Win64/ue4ss/UE4SS.log` for its name and `TrollheimModSettings`. If you see `module 'TrollheimAPI' not found`, check the extraction path in step 3.
 
 To uninstall, close the game and remove `Mods/TrollheimRuntime`, `Mods/TrollheimModSettings` and `Mods/shared/TrollheimAPI` from the UE4SS folder. Mods that require the API also need to be removed or disabled. Each mod keeps its own saved settings in its mod folder.
+
+### Steam library paths with non-ASCII characters
+
+If `UE4SS.log` reports `module 'TrollheimAPI.gameplay' not found` even though the file is installed, check the full path to `Mods`. UE4SS 4.0.0 can have trouble loading Lua modules and DLLs from paths containing accented letters or other non-ASCII characters. You can give the existing folder a second path using a Windows directory junction.
+
+1. Close the game and open PowerShell in `Binaries\Win64\ue4ss`, beside the `Mods` folder.
+2. Create the junction. Choose an unused name in a writable directory. The entire new path should use ASCII characters. Spaces are fine.
+
+   ```powershell
+   New-Item -ItemType Junction -Path 'C:\Users\Public\Documents\TrollheimMods' -Target (Get-Item -LiteralPath '.\Mods').FullName
+   ```
+
+3. Open `UE4SS-settings.ini` in the same `ue4ss` folder. Under `[Overrides]`, set the existing `ModsFolderPath` entry to the junction you created.
+
+   ```ini
+   ModsFolderPath = C:/Users/Public/Documents/TrollheimMods
+   ```
+
+4. Start the game and check the `mods directories` entry in `UE4SS.log` for the new path. Keep installing mods in the original `Mods` folder. Both paths lead to the same files.
