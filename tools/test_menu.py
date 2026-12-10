@@ -2,17 +2,17 @@
 import argparse
 from pathlib import Path
 import shutil
-import tempfile
 
 from lupa.lua54 import LuaRuntime
+from lua_fixture import mod_workspace
 
 ROOT = Path(__file__).resolve().parents[1]
 RUNTIME = ROOT / "Binaries/Win64/ue4ss/Mods"
 
 
 def verify(minimap):
-    with tempfile.TemporaryDirectory() as temp:
-        mods = Path(temp) / "Mods"
+    minimap = minimap.resolve() if minimap else None
+    with mod_workspace() as mods:
         shutil.copytree(RUNTIME, mods)
         shared = {}
 
@@ -31,7 +31,8 @@ def verify(minimap):
             return lua
 
         ui, owner = vm(), vm()
-        ui.eval("dofile")((ROOT / "tools/menu_fixture.lua").as_posix())
+        shutil.copyfile(ROOT / "tools/menu_fixture.lua", "menu_fixture.lua")
+        ui.eval("dofile")("menu_fixture.lua")
         ui.eval("dofile")((mods / "TrollheimModSettings/Scripts/main.lua").as_posix())
         ui.execute("""
             assert(timerDelay==32); tick(); assert(not tick and scans==1)
@@ -41,9 +42,12 @@ def verify(minimap):
         if minimap:
             directory = mods / "TrollheimMinimap"
             directory.mkdir()
+            prefs = directory / "Scripts/preferences.lua"
+            prefs.parent.mkdir()
+            shutil.copyfile(minimap, prefs)
             config = directory / "settings.ini"
             config.write_text("size=90\nzoom=2\nx=85\ny=10\n")
-            owner.globals().prefs = owner.eval("dofile")(minimap.resolve().as_posix())
+            owner.globals().prefs = owner.eval("dofile")(prefs.as_posix())
             owner.globals().config = config.as_posix()
             owner.execute("""
                 assert(not prefs.connect(nil) and not prefs.connect({settings={}}))
@@ -88,7 +92,7 @@ def verify(minimap):
                 screen.dead=true; tick(); assert(not timerDelay)
             """)
             separate = vm()
-            separate.globals().prefs = separate.eval("dofile")(minimap.resolve().as_posix())
+            separate.globals().prefs = separate.eval("dofile")(prefs.as_posix())
             separate.execute('assert(prefs.connect({settings=settings}):get("size")==125)')
         else:
             ui.execute("screen.dead=true; tick()")

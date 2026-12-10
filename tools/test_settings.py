@@ -1,16 +1,15 @@
 """Optional integration check: python -m pip install lupa, then run this script."""
 from pathlib import Path
 import shutil
-import tempfile
 from lupa.lua54 import LuaRuntime
+from lua_fixture import mod_workspace
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "Binaries/Win64/ue4ss/Mods/shared/TrollheimAPI/settings.lua"
 
 
 def main():
-    with tempfile.TemporaryDirectory() as temp:
-        mods = Path(temp) / "Mods"
+    with mod_workspace() as mods:
         source = mods / "shared/TrollheimAPI/settings.lua"
         source.parent.mkdir(parents=True)
         shutil.copyfile(SOURCE, source)
