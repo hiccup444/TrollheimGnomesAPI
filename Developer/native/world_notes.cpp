@@ -2,6 +2,7 @@
 #include <DynamicOutput/Output.hpp>
 #include <trollheim/world_data.hpp>
 #include <charconv>
+#include <chrono>
 #include <limits>
 #include <stdexcept>
 
@@ -13,7 +14,9 @@ void count_visit(const trollheim::world_data::Store& store) {
     if (error != std::errc{} || next != text.data() + text.size() ||
         visits == std::numeric_limits<unsigned>::max())
         throw std::runtime_error("Invalid saved visit count");
-    store.write_json("visits", std::to_string(++visits));
+    const auto now = std::chrono::system_clock::now().time_since_epoch();
+    const auto seconds = std::chrono::duration_cast<std::chrono::seconds>(now).count();
+    store.update({{"visits", std::to_string(++visits)}, {"lastVisitUnix", std::to_string(seconds)}});
     RC::Output::send(std::wstring_view(L"[NativeWorldNotes] Host visit " + std::to_wstring(visits) + L"\n"));
 }
 

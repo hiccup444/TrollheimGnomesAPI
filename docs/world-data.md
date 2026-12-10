@@ -41,12 +41,26 @@ end
 | `store:read(key)` | A Lua value, `nil, nil` for a missing key, or `nil, reason` on error |
 | `store:write(key, value)` | `true` on success, or `nil, reason` |
 | `store:remove(key)` | `true` when removed or already absent, or `nil, reason` |
+| `store:update(values, removeKeys?)` | Sets and removes related keys in one change. Returns `true` on success or `nil, reason` on failure. |
 | `store:readJson(key)` | The value as JSON text, with the same missing/error results as `read` |
 | `store:writeJson(key, text)` | Validates and stores JSON text and returns the same results as `write` |
 
 Readiness is checked every 500 ms while a subscription is active. Travel, loss of the restored host context, or calling `stop()` runs your cleanup once. Use cleanup to release subscriptions or in-memory data. Write changes while the world is active, since its store can already be expired during cleanup. The API logs setup and cleanup errors in `UE4SS.log` and continues running the other subscribers.
 
 Use `open` from a game-thread gameplay callback for one-off access. Lua accepts finite numbers, booleans, UTF-8 strings, plain tables and `api.worldData.null`. Use consecutive integer indices starting at 1 for arrays and string keys for objects. An empty table writes as `{}`. Use `api.worldData.array()` to start an empty JSON array. Arrays you read back keep their shape when emptied. Use `remove` to delete a key.
+
+Use `update` when two keys should always describe the same checkpoint. Pass a table of values to set and an optional list of keys to remove.
+
+```lua
+local ok, err = store:update({
+    lastCamp = "Birch Hollow",
+    needsRescue = false,
+    pendingStops = api.worldData.array()
+}, {"previousCamp"})
+if not ok then print("[CampJournal] " .. err .. "\n") end
+```
+
+Every change succeeds together. A repeated removal key, a key in both lists, an invalid value or an oversized document fails the whole update. Use `api.worldData.null` to store JSON null. Listing a missing key for removal is safe. An empty update still checks that the host world is active. If the values already match, the save file stays untouched. If another writer changes the document before commit, the API returns an error and preserves that writer's changes. Read the latest values before deciding whether to try again.
 
 ## C++
 
@@ -76,7 +90,11 @@ public:
 
     // Call from a game-thread callback in the host's world.
     void recordCamp() {
-        if (camp) camp->write_json("lastCamp", R"({"name":"Birch Hollow","visits":1})");
+        if (camp) camp->update({
+            {"lastCamp", R"("Birch Hollow")"},
+            {"needsRescue", "false"},
+            {"pendingStops", "[]"}
+        }, {"previousCamp"});
     }
 };
 ```
@@ -84,6 +102,8 @@ public:
 One client per mod DLL can register ready and leave callbacks. Ready runs on the game thread. Calling `data.stop_watching()` ends the subscription. During native stop, detach or destruction, leave can run synchronously on the caller's thread. Limit it to releasing your own state and synchronize that state if other threads use it. Stop the watcher before destroying any members its callbacks capture. For one-off access without a subscription, construct a client with only its ID and call `data.open()` from a game-thread callback.
 
 `Store::read_json(key)` returns `std::optional<std::string>`. An absent value returns `std::nullopt`. JSON null returns the text `"null"`. Use `write_json(key, text)` to replace a value and `remove(key)` to clear it. Operations throw on failure, including calls from the wrong thread, after travel or after TrollheimRuntime stops. Catch errors in your own callbacks and keep existing progress if a read fails.
+
+`Store::update` takes a vector of `trollheim::world_data::JsonWrite` entries and an optional vector of keys to remove. Each entry contains a key and its complete JSON value as text. Supply `"null"`, `"false"` or `"[]"` to preserve those JSON types. Duplicate write keys also throw. The C++ and Lua calls use the same atomic file update.
 
 [NativeWorldNotes](../Developer/native/world_notes.cpp) increments a visit counter once per host world entry. Install the Trollheim API Runtime ZIP and copy [the compiled example](../Developer/examples/NativeWorldNotes) into `ue4ss/Mods`. Search `UE4SS.log` for `[NativeWorldNotes] Host visit`. Save, leave and reload the slot to advance its counter. After configuring the build in the [Developer Quickstart](developer-quickstart.md), run these commands from `Developer/native`.
 

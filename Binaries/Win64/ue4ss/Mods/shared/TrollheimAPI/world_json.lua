@@ -25,7 +25,7 @@ local function convert(value, decoding)
         local kind = type(v)
         if kind == "string" then checkString(v); return v end
         spend(1)
-        if v == json.null or kind == "boolean" then return v end
+        if rawequal(v, json.null) or kind == "boolean" then return v end
         if kind == "number" then
             if v ~= v or v == math.huge or v == -math.huge then error("World data requires finite numbers", 0) end
             return v
@@ -71,7 +71,7 @@ function json.encode(value)
 end
 
 function json.isObject(v)
-    return type(v) == "table" and v ~= json.null and not arrays[v]
+    return type(v) == "table" and not rawequal(v, json.null) and not arrays[v]
 end
 
 return json

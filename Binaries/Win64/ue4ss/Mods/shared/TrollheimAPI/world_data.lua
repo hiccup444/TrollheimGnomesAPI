@@ -7,6 +7,7 @@ local json = require("TrollheimAPI.world_json")
 ---@field write fun(self: TrollheimWorldStore, key: string, value: any): boolean?, string?
 ---@field writeJson fun(self: TrollheimWorldStore, key: string, text: string): boolean?, string?
 ---@field remove fun(self: TrollheimWorldStore, key: string): boolean?, string?
+---@field update fun(self: TrollheimWorldStore, values: table<string, any>, removeKeys?: string[]): boolean?, string?
 local worldData = {null=json.null, array=json.array}
 local bridge = {}
 local stores = setmetatable({}, {__mode="k"})
@@ -70,11 +71,15 @@ local function guarded(fn, ...)
     if ok then return result end
     return nil, tostring(result)
 end
-local function readDocument(store)
+local function activeStore(handle)
+    local store = assert(stores[handle], "Invalid world data store")
     local active, reason = snapshot()
     if not active then error(reason, 0) end
     if active ~= store.context then error("This world data handle has expired", 0) end
-    local bytes, reason = reader(active.root, store.id)
+    return store
+end
+local function readDocument(store)
+    local bytes, reason = reader(store.context.root, store.id)
     if reason then error(reason, 0) end
     if not bytes then return {format=1, entries={}}, nil end
     local doc = json.decode(bytes)
@@ -84,9 +89,14 @@ local function readDocument(store)
     for key in pairs(doc.entries) do checkKey(key) end
     return doc, bytes
 end
+local function commit(store, before, text)
+    local ok, reason = writer(store.context.root, store.id, before, text)
+    if not ok then error(reason or "Could not write world data", 0) end
+    return true
+end
 local function access(handle, op, key, value)
     checkKey(key)
-    local store = assert(stores[handle], "Invalid world data store")
+    local store = activeStore(handle)
     local doc, before = readDocument(store)
     if op == "read" then return doc.entries[key] end
     if op == "readJson" then
@@ -98,15 +108,63 @@ local function access(handle, op, key, value)
     if op == "remove" then value = nil end
     if op ~= "remove" and value == nil then error("Use remove to delete a key or worldData.null for JSON null", 0) end
     doc.entries[key] = value
-    local ok, reason = writer(store.context.root, store.id, before, json.encode(doc))
-    if not ok then error(reason or "Could not write world data", 0) end
+    return commit(store, before, json.encode(doc))
+end
+
+local function sameValue(old, new)
+    if rawequal(old, new) then return true end
+    if type(old) ~= "table" or type(new) ~= "table" or old == json.null or rawequal(new, json.null) then return false end
+    if next(old) == nil and next(new) == nil then return json.isObject(old) == json.isObject(new) end
+    for key, value in next, old do
+        if not sameValue(value, rawget(new, key)) then return false end
+    end
+    for key in next, new do
+        if rawget(old, key) == nil then return false end
+    end
     return true
+end
+
+local function update(handle, values, removeKeys, encoded)
+    local store = activeStore(handle)
+    if type(values) ~= "table" or getmetatable(values) ~= nil or not json.isObject(values) then
+        error("Expected a table of world data keys and values", 0)
+    end
+    if removeKeys ~= nil and (type(removeKeys) ~= "table" or getmetatable(removeKeys) ~= nil or rawequal(removeKeys, json.null)) then
+        error("Expected a list of world data keys to remove", 0)
+    end
+    if next(values) == nil and (not removeKeys or next(removeKeys) == nil) then return true end
+    local doc, before = readDocument(store)
+    local changed = false
+    for key, value in next, values do
+        checkKey(key)
+        if encoded then value = json.decode(value) end
+        if not changed then changed = not sameValue(doc.entries[key], value) end
+        doc.entries[key] = value
+    end
+    if removeKeys ~= nil then
+        local seen, count, last = {}, 0, 0
+        for index, key in next, removeKeys do
+            if math.type(index) ~= "integer" or index < 1 then error("Expected a dense list of keys to remove", 0) end
+            checkKey(key)
+            if seen[key] then error("Duplicate key to remove: " .. key, 0) end
+            if rawget(values, key) ~= nil then error("Cannot set and remove the same key: " .. key, 0) end
+            seen[key], count, last = true, count + 1, math.max(index, last)
+            if doc.entries[key] ~= nil then changed = true; doc.entries[key] = nil end
+        end
+        if count ~= last then error("Expected a dense list of keys to remove", 0) end
+    end
+    if not changed and next(values) == nil then return true end
+    -- Validate all submitted values even when they appear equal to stored data.
+    local text = json.encode(doc)
+    if not changed then return true end
+    return commit(store, before, text)
 end
 
 local methods = {}
 for _, op in ipairs({"read", "readJson", "write", "writeJson", "remove"}) do
     methods[op] = function(self, key, value) return guarded(access, self, op, key, value) end
 end
+function methods:update(values, removeKeys) return guarded(update, self, values, removeKeys) end
 local storeType = {__index=methods, __metatable="TrollheimWorldStore"}
 local function storeFor(id, state)
     local handle = setmetatable({}, storeType)
@@ -147,6 +205,11 @@ function bridge.call(op, id, token, key, payload)
     local entry = sessions[id]
     if not entry or entry.token ~= token then return nil, "This world data handle has expired" end
     if op == "readJson" then return entry.store:readJson(key) end
+    if op == "updateJson" then
+        local ok, reason = guarded(update, entry.store, key, payload, true)
+        if ok then return "ok" end
+        return nil, reason
+    end
     if op == "writeJson" or op == "remove" then
         local ok, reason = entry.store[op](entry.store, key, payload)
         if ok then return "ok" end

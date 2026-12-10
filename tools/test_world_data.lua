@@ -50,6 +50,7 @@ package.loadlib = function(path, export)
     assert(export == "CommitWorldDataV1")
     return function(_, id, expected, data)
         if injected == "write" then return nil, "write failure" end
+        if injected == "competing writer" then files[id] = '{"format":1,"entries":{"anotherWriter":true}}' end
         if injected == "race" or files[id] ~= expected then return nil, "concurrent update" end
         writes = writes + 1
         files[id] = data
@@ -127,6 +128,54 @@ local token = assert(bridge.call("open","CampNotes"))
 assert(token == bridge.call("open","CampNotes") and bridge.call("writeJson","CampNotes",token,"native","false") == "ok")
 assert(a:read("native") == false and bridge.call("readJson","CampNotes",token,"native") == "false")
 assert(bridge.call("remove","CampNotes",token,"native") == "ok" and a:read("native") == nil)
+local batch = assert(db.open("Batch"))
+local batchToken = assert(bridge.call("open","Batch"))
+local beforeWrites, beforeReads = writes, reads
+assert(batch:update({}) and batch:update({}, {"absent"}) and files.Batch == nil and writes == beforeWrites)
+assert(reads == beforeReads + 1)
+assert(batch:update({keep="unchanged", drop=false, nested={1,{x=5}}, empty={}, blank=db.array()}))
+assert(writes == beforeWrites + 1 and reads == beforeReads + 2)
+local savedBytes = files.Batch
+assert(batch:update({nested={1,{x=5}}, empty={}, blank=db.array()}, {"missing"}))
+assert(writes == beforeWrites + 1 and files.Batch == savedBytes)
+assert(batch:update({empty=db.array(), blank={}, flag=false, nothing=db.null}, {"drop"}))
+assert(writes == beforeWrites + 2 and batch:readJson("blank") == "{}" and batch:readJson("empty") == "[]")
+assert(batch:read("flag") == false and batch:read("nothing") == db.null and batch:read("drop") == nil)
+assert(batch:read("keep") == "unchanged")
+savedBytes = files.Batch
+local savedWrites = writes
+for _,case in ipairs({
+    {"table of world",false}, {"table of world",db.null}, {"table of world",db.array()},
+    {"key",{[1]="x"}}, {"key",{["bad\n"]=7}}, {"list",{},false}, {"list",{},db.null},
+    {"dense list",{good=5},{[3]="missing"}}, {"dense list",{}, {x="keep"}},
+    {"Duplicate",{},{"keep","keep"}}, {"set and remove",{flag=false},{"flag"}},
+    {"set and remove",{nothing=db.null},{"nothing"}}, {"key",{ok=3},{""}},
+    {"plain JSON",{ok=3,broken=setmetatable({},{})},{"keep"}}, {"cycle",{ok=2,broken=cycle}},
+    {"plain JSON",{blank=setmetatable({}, {__eq=function() error("unexpected metamethod") end})}},
+    {"UTF-8 key",{[string.char(255)]=1}}, {"UTF-8 key",{},{"\0"}},
+    {"256 KiB",{a=string.rep("a",150000),b=string.rep("b",150000)}},
+}) do
+    fails(case[1], batch.update, batch, case[2], case[3])
+    assert(writes == savedWrites and files.Batch == savedBytes)
+end
+assert(bridge.call("updateJson","Batch",batchToken,{flag="false",nothing="null",points="[]"},{"nested"}) == "ok")
+assert(batch:readJson("points") == "[]" and batch:read("nothing") == db.null and batch:read("nested") == nil)
+savedBytes = files.Batch
+fails("duplicate",bridge.call,"updateJson","Batch",batchToken,{good="true",bad='{"x":0,"x":7}'},{"keep"})
+assert(files.Batch == savedBytes)
+for mode, err in pairs({read="read failure",write="write failure"}) do
+    injected = mode
+    fails(err,batch.update,batch,{flag=true},{"keep"})
+    assert(files.Batch == savedBytes)
+end
+injected = "competing writer"
+fails("concurrent update",batch.update,batch,{partial="attempt"},{"keep"})
+injected = nil
+assert(batch:read("anotherWriter") and batch:read("partial") == nil)
+host=false
+fails("host",batch.update,batch,{})
+fails("host",bridge.call,"updateJson","Batch",batchToken,{}, {})
+host=true
 host = false; fails("host",a.write,a,"bad",5); fails("host",db.open,"CampNotes"); host=true
 ready = false; fails("restoration",a.read,a,"none"); ready=true
 persistent=false; fails("restoration",a.write,a,"bad",1); persistent=true
@@ -134,6 +183,8 @@ gameThread=false; fails("game thread",a.read,a,"none"); gameThread=true
 inMainLevel=false; fails("gameplay world",db.open,"CampNotes"); inMainLevel=true
 current = nil; fails("gameplay world",a.write,a,"bad",1)
 newWorld(); fails("expired",a.read,a,"none")
+fails("expired",batch.update,batch,{})
+fails("expired",bridge.call,"updateJson","Batch",batchToken,{},{})
 local newToken = assert(bridge.call("open","CampNotes"))
 assert(newToken ~= token)
 fails("expired",bridge.call,"writeJson","CampNotes",token,"native","1")
