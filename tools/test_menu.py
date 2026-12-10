@@ -265,21 +265,27 @@ def verify(minimap):
             assert(rows()[1].Text_SettingName.text=="Mod settings")
             rows()[2].Button_Increase:click()
             assert(rows()[2].Text_SettingName.text=="Stop capture")
-            local bus=require("TrollheimAPI.diagnostics")
-            local json=require("TrollheimAPI.world_json")
-            bus.write("states","Fixture")
-            local token=bus.read("record")
-            bus.write("state/Fixture",json.encode({token=token,time=os.clock(),owners={PackReport=true,PartyAlerts=true}}))
-            bus.write("state/Fixture/PackReport",json.encode({token=token,time=os.clock(),
-                rows={observe={calls=8,entries=8}},gauges={observe={["timer:500"]=1}}}))
-            bus.write("state/Fixture/PartyAlerts",json.encode({token=token,time=os.clock(),
-                rows={watchWorld={calls=4,entries=4}},gauges={}}))
+            local originalLoad=package.loadlib
+            local micros=100000
+            package.loadlib=function(path,symbol)
+                if symbol=="DiagnosticMicroseconds" then return function() return micros end end
+                return originalLoad(path,symbol)
+            end
+            local produce=assert(load('local d=require("TrollheimAPI.diagnostics"); return d',
+                "@/Mods/Fixture/Scripts/main.lua"))
+            package.loaded["TrollheimAPI.diagnostics"]=nil
+            local d=produce()
+            d.call("PackReport","observe","sample",function() end)
+            d.call("PartyAlerts","watchWorld","sample",function()
+                micros=micros+15000
+            end)
+            package.loadlib=originalLoad
             rows()[2].Button_Increase:click()
-            assert(rows()[3].Text_SettingName.text=="PackReport")
+            assert(rows()[3].Text_SettingName.text:find("1/2  PartyAlerts",1,true))
             rows()[3].Button_Increase:click()
-            assert(rows()[3].Text_SettingName.text=="PartyAlerts")
+            assert(rows()[3].Text_SettingName.text:find("2/2  PackReport",1,true))
             rows()[4].Button_Increase:click()
-            assert(rows()[4].Text_SettingName.text=="watchWorld")
+            assert(rows()[4].Text_SettingName.text=="observe")
             rows()[5].Button_Increase:click()
             assert(rows()[5].Text_SettingName.text:find("Saved in TrollheimModSettings",1,true))
             tap("Back")

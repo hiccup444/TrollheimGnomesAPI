@@ -322,10 +322,10 @@ function Menu:buildDiagnostics()
         self.diagnostics=false; self.selected=1; self:build()
     end)
     self.recordRow=self:diagnosticAction("Capture","",function()
-        reports.toggle(); self.exportMessage=nil; self.nextDiagnostics=nil; self:refresh()
+        reports.toggle(); self.pinnedMod=nil; self.exportMessage=nil; self.nextDiagnostics=nil; self:refresh()
     end)
     self.modRow=self:diagnosticAction("Mod","",function(step)
-        self.modId=nextItem(self.modIds,self.modId,step); self.service=nil
+        self.pinnedMod=nextItem(self.modIds,self.modId,step); self.service=nil
         self.nextDiagnostics=nil; self:refresh()
     end)
     self.serviceRow=self:diagnosticAction("Service","",function(step)
@@ -344,20 +344,31 @@ function Menu:updateDiagnostics()
     local now=os.clock()
     if self.nextDiagnostics and now<self.nextDiagnostics then return end
     self.nextDiagnostics=now+1
-    local mods,seconds=reports.snapshot(self.modId or false)
-    self.modIds=reports.sorted(mods)
-    if not mods[self.modId] then self.modId=self.modIds[1]; self.service=nil end
+    local mods,seconds=reports.snapshot()
+    local ids,scores=reports.ranked(mods)
+    self.modIds=ids
+    local selected=mods[self.pinnedMod] and self.pinnedMod or ids[1]
+    if self.modId~=selected then self.modId=selected; self.service=nil end
     local services=mods[self.modId] or {}
     self.services=reports.sorted(services)
     table.insert(self.services,1,"All services")
     if not services[self.service] then self.service="All services" end
     local function label(entry,text) entry.row.Text_SettingName:SetText(FText(text)) end
     label(self.recordRow,reports.recording() and "Stop capture" or "Start new capture")
-    label(self.modRow,self.modId or "No mod samples")
+    local modLabel="No mod samples"
+    for rank,id in ipairs(ids) do
+        if id==selected then
+            modLabel=string.format("%d/%d  %s  (%.2f ms/s)",rank,#ids,id,scores[id].cost/seconds)
+            break
+        end
+    end
+    label(self.modRow,modLabel)
     label(self.serviceRow,self.service)
     label(self.exportRow,self.exportMessage or "Export report to TrollheimModSettings")
     local lines=self.modId and reports.lines(services[self.service] and {[self.service]=services[self.service]} or services,seconds)
         or {"Start a capture, play until the stutter occurs, then return here."}
+    table.insert(lines,1,"Only activity measured through TrollheimAPI is shown.")
+    table.insert(lines,2,"Other mods and the game itself may also affect performance.")
     -- Headers cannot take focus. D-pad navigation scrolls them into view.
     for i,text in ipairs(lines) do
         local entry=self.detailLabels[i]

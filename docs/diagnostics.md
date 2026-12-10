@@ -3,7 +3,7 @@
 Open **Settings > Mods** and choose **Performance diagnostics** at the top. Use the arrows beside an action with a mouse, or highlight it with the D-pad and press **A**. Recording starts when you choose **Start new capture**.
 
 1. Start a capture and return to the game. Repeat whatever causes the stutter. Include a few seconds on either side.
-2. Return to diagnostics and stop the capture. Use **Mod** to select a mod, then **Service** to see which operations account for its time. Open **All services** for the mod total.
+2. Return to diagnostics and stop the capture. The mod with the highest measured time per second appears first. Use **Mod** to move through the ranking, then **Service** to see where that time went. Ties use the longest single operation, then the mod ID. Open **All services** for the mod total.
 3. Choose **Export** to save the capture for all sampled mods. The menu shows the filename. Look under `Binaries/Win64/ue4ss/Mods/TrollheimModSettings` for `Trollheim-diagnostics-YYYYMMDD-HHMMSS.txt`. You can attach it to a Nexus bug report and describe what you were doing when the stutter happened.
 4. **Back** returns to mod settings. Starting a new capture clears the in-game results. Export the first capture before starting another if you want to compare them.
 
@@ -29,7 +29,7 @@ Rates are averages over the capture. An isolated stall can have a low average an
 
 The monitor reports activity that passes through the Trollheim API. Lua mods get their own entries. Native observers, events, settings and world data use their registered mod IDs where the bridge supplies one. Shared sampler work appears under the Lua state running it, often `TrollheimRuntime`. Work done directly in UE4SS, in a mod's own timer or native thread, or by the game outside these calls can still cause a stutter. Time here measures elapsed execution on the calling thread. It does not measure the game's frame time or GPU usage.
 
-Recording is off by default. Active registrations are tracked so a capture can include observers created earlier. Active producers publish roughly once per second while recording. A mod with no measured activity may have no entry. Reloading a mod resets its state's contribution. Reports contain mod and service names and aggregate numbers. They omit player names, world data, paths to saves and raw exception messages.
+Recording is off by default. Active registrations are tracked so a capture can include observers created earlier. Completed operations are available for export as soon as you stop. An operation still running when you stop contributes no timing for that call. Completed calls inside it still count. A mod with no measured activity may have no entry. Reloading a mod resets its state's contribution. Reports contain mod and service names and aggregate numbers. They omit player names, world data, paths to saves and raw exception messages.
 
 ## What triggers a warning?
 

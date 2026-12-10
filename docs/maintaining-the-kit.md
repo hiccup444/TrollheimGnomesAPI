@@ -29,6 +29,10 @@ cmake --build build/native-checks --config Release
 ctest --test-dir build/native-checks -C Release --output-on-failure
 ```
 
+## Measure diagnostics overhead
+
+In a test install with the runtime enabled, copy [benchmark_diagnostics.lua](../tools/benchmark_diagnostics.lua) to `Mods/BenchProbe/Scripts/main.lua` and add an empty `Mods/BenchProbe/enabled.txt`. Launch the game with recording off. The probe starts its own capture. Look for `[BenchResult]` in `UE4SS.log`. Each time is the median of five batches calling the same empty Lua function directly, through an inactive wrapper, or while recording. The last number should be 50000, the number of calls completed before Stop. Remove BenchProbe after measuring.
+
 ## Check parameter order in the live game
 
 Run this check after changing the reflection helper or updating Trollheim. It compares named fields against their expected call-frame offsets, checks the declared signature, then swaps two arguments and verifies that the API rejects them. It covers a native function with array and out parameters, an AngelScript function with two arguments of the same type, and a Blueprint function with a return value.

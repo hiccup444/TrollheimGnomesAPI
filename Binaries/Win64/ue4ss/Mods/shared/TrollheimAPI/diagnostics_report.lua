@@ -12,8 +12,8 @@ report.sorted = sorted
 function report.recording() return (bus.read("record") or "") ~= "" end
 function report.stop()
     if report.recording() then
-        bus.write("end",tostring(os.clock()))
         bus.write("record","")
+        bus.write("end",tostring(os.clock()))
     end
 end
 function report.toggle()
@@ -27,9 +27,29 @@ function report.toggle()
         bus.write("record",sequence)
     end
 end
+local function mergeCounters(dest,raw,token)
+    local sequence,values=raw:match("^(%d+) (.*)$")
+    if sequence~=token then return end
+    local i=0
+    for value in values:gmatch("%S+") do
+        i=i+1
+        local key=bus.metricNames[i]
+        local n=tonumber(value)
+        if key and n and n~=0 then
+            if key:lower():find("peak",1,true) then dest[key]=math.max(dest[key] or 0,n)
+            else dest[key]=(dest[key] or 0)+n end
+        end
+    end
+end
+
+local frozenToken,frozenMods,frozenSeconds
 function report.snapshot(selected)
     local token = bus.read("sequence")
-    local finish = tonumber(bus.read("end")) or os.clock()
+    local stoppedAt = tonumber(bus.read("end"))
+    if stoppedAt and selected==nil and frozenToken==token and frozenMods then
+        return frozenMods,frozenSeconds
+    end
+    local finish = stoppedAt or os.clock()
     local seconds = math.max(0.001,finish-(tonumber(bus.read("start")) or finish))
     local mods = {}
     local function target(id,name)
@@ -51,12 +71,9 @@ function report.snapshot(selected)
             if not selected or selected==id then
                 local ready,data=pcall(json.decode,bus.read("state/"..state.."/"..id) or "")
                 if ready and data.token==token then
-                    for name,metrics in pairs(data.rows) do
-                        local r=target(id,name)
-                        for key,value in pairs(metrics) do
-                            if key:lower():find("peak",1,true) then r[key]=math.max(r[key] or 0,value)
-                            else r[key]=(r[key] or 0)+value end
-                        end
+                    for _,name in ipairs(data.services) do
+                        local raw=bus.read("metric/"..state.."/"..id.."/"..name) or ""
+                        mergeCounters(target(id,name),raw,token)
                     end
                     if finish-data.time < 4 then
                         for name,g in pairs(data.gauges) do
@@ -71,6 +88,7 @@ function report.snapshot(selected)
             end
         end
     end
+    if stoppedAt and selected==nil then frozenToken,frozenMods,frozenSeconds=token,mods,seconds end
     return mods,seconds
 end
 local function summarize(services)
@@ -93,6 +111,22 @@ local function summarize(services)
         end
     end
     return setmetatable(total,{__index=function() return 0 end})
+end
+
+function report.ranked(mods)
+    local ids,scores={},{}
+    for id,services in pairs(mods) do
+        local r=summarize(services)
+        scores[id]={cost=r.ms+r.sampleMs+r.callbackMs,peak=r.elapsedPeak}
+        ids[#ids+1]=id
+    end
+    table.sort(ids,function(a,b)
+        local left,right=scores[a],scores[b]
+        if left.cost~=right.cost then return left.cost>right.cost end
+        if left.peak~=right.peak then return left.peak>right.peak end
+        return a<b
+    end)
+    return ids,scores
 end
 
 function report.lines(services,seconds)
@@ -131,7 +165,7 @@ function report.export(folder)
     local lines={"Trollheim API "..require("TrollheimAPI.version").." | mod performance diagnostics",os.date("Captured %Y-%m-%d %H:%M:%S"),
         string.format("Capture length: %.1f seconds. Rates are capture averages.",seconds),
         "Measured API work only. Times exclude nested measured work. Shared sampler costs appear under their owning Lua state."}
-    for _,id in ipairs(sorted(mods)) do
+    for _,id in ipairs(report.ranked(mods)) do
         lines[#lines+1]=""; lines[#lines+1]=id
         for _,line in ipairs(report.lines(mods[id],seconds)) do lines[#lines+1]=line end
         for _,name in ipairs(sorted(mods[id])) do
