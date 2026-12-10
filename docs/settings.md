@@ -17,6 +17,7 @@ local prefs = api.settings.register("TrailMarkers", {
     },
     Style = {
         kind = "choice", label = "Marker style", options = {"Compass", "Dot", "Ring"},
+        labels = {Compass = "Compass pointer", Dot = "Small dot"},
         default = "Compass", order = 2
     },
     Scale = {
@@ -45,7 +46,9 @@ Read `prefs:get("Visible")` before drawing markers and `prefs:get("Scale")` when
 
 Both bounds are inclusive. Steps start at `min`. For a float with `min = 0`, `max = 1` and `step = 0.3`, the stops are 0, 0.3, 0.6, 0.9 and 1. The console, INI and Lua setters accept any in-range value of the declared type. For example, a script can set 0.45 and the next right press advances to 0.6.
 
-Mod IDs, keys and choice options start with an ASCII letter and can contain letters, digits, underscores and hyphens. Choice strings appear on screen in the declared order. Use `label` for row text with spaces. Rows with an integer `order` appear first, lowest first. Ties and remaining rows sort by key. For a numeric row, `suffix` adds text after the value. Include a leading space if you want one before the unit.
+Mod IDs, keys and choice IDs start with an ASCII letter and can contain letters, digits, underscores and hyphens. For a choice, list the IDs in menu order under `options`. Add a `labels` table to give any of those IDs a display name. Each label must be nonempty, single-line UTF-8 text. Spaces and punctuation are preserved. An option without a label displays its ID. In the example, players see **Compass pointer**, **Small dot** and **Ring**. Selecting **Small dot** saves `Style=Dot` and returns `"Dot"` from `prefs:get("Style")`. You can change its display name later and keep the saved selection.
+
+Use the row's `label` for the setting name. Rows with an integer `order` appear first, lowest first. Ties and remaining rows sort by key. For a numeric row, `suffix` adds text after the value. Include a leading space if you want one before the unit.
 
 ## Read and write values
 
@@ -56,7 +59,7 @@ Mod IDs, keys and choice options start with an ASCII letter and can contain lett
 | `prefs:setMany({Scale = 1.25, Visible = true})` | Validate and save a group together. |
 | `api.settings.list()` | Registered pages, each with an `id`, display `label` and registration `generation`. A replacement page has a new generation. |
 | `api.settings.catalogRevision()` | Increases when a page is registered, replaced or removed. Use it to refresh a cached list of pages or schemas. |
-| `api.settings.describe(modId)` | Ordered schema rows, or `nil` before registration. Numeric rows include bounds and step. Choice rows include their options. |
+| `api.settings.describe(modId)` | Ordered schema rows, or `nil` before registration. Numeric rows include bounds and step. Choice rows include ordered `options` and a `labels` table. Use `row.labels[id] or id` to display an option. |
 | `api.settings.revision(modId)` | Increases when the page is registered, removed or a write changes one or more values. Returns zero for a mod that has never registered. |
 | `prefs:isRegistered()` | Whether this handle still owns the live page for its mod ID. |
 | `prefs:unregister()` | Remove this handle's page and keep the INI file. Safe to call again after a reload. |

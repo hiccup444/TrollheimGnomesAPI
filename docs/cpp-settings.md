@@ -76,6 +76,15 @@ const Page& page() {
 
 Numeric arguments are **default, minimum, maximum, step**, in that order. The same [bounds, choice ID and persistence rules](settings.md) apply to Lua and C++. To reuse an existing INI in your mod folder, supply its basename as the fourth `Page` field after `apply`.
 
+The third `Choice` field is an optional map from option ID to display label. The selector follows the order of the ID vector. Supply UTF-8 strings for labels. If your source contains accented characters, compile with `/utf-8` on MSVC. Here **Small dot** sends `"Dot"` to your callback, while **Ring** displays its ID.
+
+```cpp
+const trollheim::settings::Choice marker_style{
+    "Compass", {"Compass", "Dot", "Ring"},
+    {{"Compass", "Compass pointer"}, {"Dot", "Small dot"}}
+};
+```
+
 The callback receives each initial value on the game thread, including `false` and values restored from disk. It then receives changes after a successful save from the menu, console or another mod. Edits within the same 100 ms update can arrive as one final value per key. Copy any value you need to keep. The initial callback can run in the main menu before a world or player exists.
 
 Write the callback so it can apply the same value again. If it throws, the runtime retries that setting after two, four and eight update ticks. After the third retry it logs the failure and waits for the setting to change. Other settings continue to receive edits.

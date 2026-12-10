@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <map>
 #include <string>
 #include <string_view>
 #include <variant>
@@ -18,7 +19,11 @@ void set_many(const std::vector<Change>& changes);
 struct Toggle { bool initial; };
 struct Integer { std::int64_t initial, min, max, step = 1; };
 struct Float { double initial, min, max, step; };
-struct Choice { std::string initial; std::vector<std::string> options; };
+struct Choice {
+    std::string initial;
+    std::vector<std::string> options;
+    std::map<std::string, std::string> labels{};
+};
 
 struct Row {
     std::string key, label;

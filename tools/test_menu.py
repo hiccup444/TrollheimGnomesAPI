@@ -33,7 +33,11 @@ def verify(minimap):
         ui, owner = vm(), vm()
         ui.eval("dofile")((ROOT / "tools/menu_fixture.lua").as_posix())
         ui.eval("dofile")((mods / "TrollheimModSettings/Scripts/main.lua").as_posix())
-        ui.execute("openScreen(false); tick(); assert(not tabs.button)")
+        ui.execute("""
+            assert(timerDelay==32); tick(); assert(not tick and scans==1)
+            openScreen(false); created(screen); assert(timerDelay==32 and scans==1)
+            tick(); assert(not tabs.button and timerDelay==32 and scans==2)
+        """)
         if minimap:
             directory = mods / "TrollheimMinimap"
             directory.mkdir()
@@ -81,8 +85,7 @@ def verify(minimap):
             ui.execute("""
                 tabs.selected="Mods"; tick()
                 assert(tabs.page.WidgetTree.RootWidget.children[5].Text_SettingValue.text=="25%")
-                local old=tabs
-                screen.dead=true; tick(); assert(not old.button)
+                screen.dead=true; tick(); assert(not timerDelay)
             """)
             separate = vm()
             separate.globals().prefs = separate.eval("dofile")(minimap.resolve().as_posix())
@@ -93,7 +96,7 @@ def verify(minimap):
         (mods / "Demo").mkdir()
         owner.execute("""
             demo=settings.register("Demo",{
-                mode={kind="choice", options={"near","far"},default="near",order=1},
+                mode={kind="choice", options={"near","far"},labels={far="Café | 50% = 2"},default="near",order=1},
                 show={kind="boolean",default=true,order=2},
                 depth={kind="integer",min=0,max=10,step=3,default=1,order=3},
                 scale={kind="float",min=-0.5,max=1.1,step=.25,default=.2,order=4}
@@ -110,7 +113,9 @@ def verify(minimap):
             local mode, show, depth, scale = rows[2], rows[3], rows[4], rows[5]
             assert(mode.Rotator_SettingValue.value=="near" and show.CheckBox_Button.style==show.CheckedStyle)
             mode.Button_Increase:click(); tick()
-            assert(mode.Rotator_SettingValue.value=="far")
+            assert(mode.Rotator_SettingValue.value=="Café | 50% = 2" and settings.read("Demo","mode")=="far")
+            tap("Left"); assert(mode.Rotator_SettingValue.value=="near")
+            tap("Right"); assert(mode.Rotator_SettingValue.value=="Café | 50% = 2")
             mode.Button_Decrease:click(); mode.Button_Increase:click(); tick()
             show.CheckBox_Button:click(); tick()
             assert(show.CheckBox_Button.style==show.UncheckedStyle)
@@ -131,6 +136,15 @@ def verify(minimap):
             assert(tabs.selected=="Video")
         """)
         owner.execute('assert(demo:get("mode")=="far" and demo:get("show")==false and demo:get("depth")==10)')
+        refreshed = vm()
+        refreshed.execute('demo=settings.register("Demo",{mode={kind="choice",options={"far","near"},labels={near="Close range"},default="near",order=1},show={kind="boolean",default=false,order=2}})')
+        ui.execute("""
+            tabs.selected="Mods"; tick()
+            local mode=tabs.page.WidgetTree.RootWidget.children[2]
+            assert(mode.Rotator_SettingValue.value=="far")
+            mode.Button_Increase:click(); tick()
+            assert(mode.Rotator_SettingValue.value=="Close range" and settings.read("Demo","mode")=="near")
+        """)
         ui.execute('''
             tabs.selected="Mods"; tick()
             local rows=tabs.page.WidgetTree.RootWidget.children
@@ -146,6 +160,37 @@ def verify(minimap):
             assert(settings.read("Demo","mode")==nil and pc.focus==rows[3].CheckBox_Button)
             assert(settings.read("Demo","show")==false)
         """)
+        ui.execute("""
+            local visiblePage, fastTick = tabs.page, tick
+            local before = scans
+            screen.on=false; tick()
+            assert(timerDelay==250)
+            for i=1,10 do tick() end
+            local slowTick=tick
+            assert(scans==before and tabs.page==visiblePage)
+            screen.on=true; slowTick()
+            assert(timerDelay==32 and tabs.page==visiblePage and scans==before)
+            slowTick(); fastTick(); assert(timerDelay==32 and scans==before)
+
+            local staleScreen, staleTabs = screen, tabs
+            local button = visiblePage.WidgetTree.RootWidget.children[3].CheckBox_Button
+            button:click()
+            function button:SetStyle() error("redrew a destroyed menu") end
+            function staleScreen:IsActivated() error("queried a recycled settings screen") end
+            function staleTabs:RemoveTab() error("removed a destroyed tab") end
+            openScreen(true, staleScreen:GetAddress())
+            button:click()
+            tick()
+            assert(timerDelay==32 and tabs.page~=visiblePage and settings.read("Demo","show")==true)
+            button:click(); tick(); assert(settings.read("Demo","show")==true)
+            local previous = tabs.page
+            previous:RemoveFromParent()
+            previous.dead = true
+            function previous:RemoveFromParent() error("touched a collected Mods page") end
+            tick()
+            assert(tabs.button and tabs.page~=previous and #tabs.switcher.children==1)
+            tabs.selected="Mods"; tick()
+        """)
         owner.execute('demo:unregister()')
         reloaded.execute('assert(replacement:isRegistered()); replacement:unregister()')
         ui.execute('tick()')
@@ -153,7 +198,12 @@ def verify(minimap):
             ui.execute('assert(tabs.button and tabs.page.WidgetTree.RootWidget.children[1].Text_SettingName.text=="Trollheim Minimap (TrollheimMinimap)")')
         else:
             ui.execute('assert(not tabs.button and #tabs.switcher.children==0)')
-        ui.execute('ModRef.OnUnload(); assert(not tabs.button and #tabs.switcher.children==0)')
+        ui.execute("""
+            local last=tick
+            ModRef.OnUnload(); assert(not timerDelay and not tabs.button and #tabs.switcher.children==0)
+            local count=scans
+            created(screen); last(); assert(not timerDelay and scans==count)
+        """)
     print("Native tab adapter, input callback, focus navigation, persistence and teardown passed.")
     if minimap:
         print("Minimap legacy INI, native sliders and checkbox, F6 merge and fresh mod state passed.")

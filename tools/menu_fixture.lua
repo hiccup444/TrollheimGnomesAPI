@@ -1,11 +1,23 @@
 -- Minimal CommonUI adapter for exercising the shipped menu entry point in Lua 5.4.
 local serial = 0
+local slots, screenObjects = {}, {}
 local keyDown
+local function live(obj) return obj and obj:IsValid() and obj or nil end
+package.loaded["TrollheimAPI.core"] = {
+    live=live,
+    weakObject=function(obj)
+        local address = obj.address
+        if slots[address] ~= obj or not live(obj) then return end
+        return {Get=function() return slots[address] == obj and live(obj) or nil end}
+    end,
+    weakMatches=function(ref, obj) return obj ~= nil and ref and ref:Get() == obj end,
+}
 function pressController(key) keyDown = key end
 package.loadlib = function(_, key) return function() return key == keyDown end end
 local function object(kind)
     serial = serial + 1
     local obj = {kind=kind, address=serial, visibility=0, children={}}
+    slots[serial] = obj
     function obj:IsValid() return not self.dead end
     function obj:GetAddress() return self.address end
     function obj:IsA(k) return self.kind == k.kind or k.kind == "PanelWidget" and self.kind == "Overlay" end
@@ -108,12 +120,29 @@ function RegisterHook(path, fn)
     return 15,16
 end
 function UnregisterHook(_, pre, post) assert(pre == 15 and post == 16) end
-function FindAllOf() return {} end
+scans, timerCount = 0, 0
+function FindAllOf(class)
+    assert(class == "GameSettingScreen_AS")
+    scans = scans + 1
+    local found = {}
+    for _, screen in ipairs(screenObjects) do
+        if live(screen) and slots[screen.address] == screen then found[#found + 1] = screen end
+    end
+    return found
+end
 function NotifyOnNewObject(_, callback) created = callback end
-function LoopInGameThreadWithDelay(_, callback) tick = callback; return 4 end
-function CancelDelayedAction(handle) assert(handle == 4) end
+function LoopInGameThreadWithDelay(delay, callback)
+    assert(not timerDelay)
+    timerCount = timerCount + 1
+    timerDelay, tick = delay, callback
+    return timerCount
+end
+function CancelDelayedAction(handle)
+    assert(handle == timerCount and timerDelay)
+    timerDelay, tick = nil, nil
+end
 
-function openScreen(linked)
+function openScreen(linked, reuseAddress)
     pc = object("PC")
     tabs = object("Tabs")
     tabs.selected = "Video"
@@ -136,6 +165,12 @@ function openScreen(linked)
     vanilla:SetVisibility(4)
     panel:AddChild(vanilla)
     screen = object("Screen")
+    if reuseAddress then
+        slots[screen.address] = nil
+        screen.address = reuseAddress
+        slots[reuseAddress] = screen
+    end
+    screenObjects[#screenObjects+1] = screen
     screen.on = true
     screen.Settings_Panel = {IsValid=function() return true end, WidgetTree={RootWidget=panel}}
     screen.TopSettingsTabs, screen.TabButtonType = tabs, object("StockButton")

@@ -5,7 +5,7 @@ local defs = {
     {"Visible", "Show markers", "", "boolean", false},
     {"Distance", "Range", " m", "integer", 100, 25, 500, 25},
     {"Scale", "Scale", "x", "float", 1.0, .5, 2, .05},
-    {"Style", "Marker style", "", "choice", "Compass", "Compass Dot Ring"},
+    {"Style", "Marker style", "", "choice", "Compass", "Compass Dot Ring", {Dot="Small dot"}},
 }
 local values = {Visible=false, Distance=100, Scale=1.0, Style="Dot"}
 local received, changes, revision = {}, 0, 0
@@ -49,6 +49,7 @@ local stop = require("TrollheimAPI.native").register("NativeDemo",42)
 assert(schema.Visible.default == false and schema.Visible.order == 1)
 assert(schema.Scale.min == .5 and schema.Scale.max == 2 and schema.Scale.step == .05)
 assert(schema.Distance.suffix == " m" and schema.Style.options[3] == "Ring")
+assert(schema.Style.labels.Dot == "Small dot" and schema.Style.labels.Ring == nil)
 tick(); tick()
 assert(received.Visible == false and received.Scale == nil and changes == 3 and attempts == 1)
 tick()

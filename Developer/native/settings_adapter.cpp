@@ -106,7 +106,13 @@ int describe(const Lua& lua) {
                 options += item;
             }
             lua.set_string(options);
-            return 6;
+            auto labels = lua.prepare_new_table(0, static_cast<int>(c.labels.size()));
+            for (const auto& [id, label] : c.labels) {
+                lua.set_string(id);
+                lua.set_string(label);
+                labels.fuse_pair();
+            }
+            return 7;
         } else {
             if constexpr (std::is_same_v<T, Integer>) {
                 lua.set_string("integer");

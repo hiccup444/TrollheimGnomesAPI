@@ -37,6 +37,7 @@ end
 
 local function validate(rule)
     assert(type(rule) == "table", "expected a setting definition")
+    assert(rule.labels == nil or rule.kind == "choice", "only choice settings accept option labels")
     if rule.kind == "integer" then
         assert(math.type(rule.min) == "integer" and math.type(rule.max) == "integer" and rule.min <= rule.max,
             "integer settings need a minimum and maximum")
@@ -48,11 +49,24 @@ local function validate(rule)
         assert(finite((rule.max * 1.0 - rule.min) / rule.step), "float interval exceeds numeric range")
     elseif rule.kind == "choice" then
         assert(type(rule.options) == "table" and #rule.options > 0, "choice settings need options")
-        local seen = {}
-        for _, option in ipairs(rule.options) do
+        local seen, count = {}, 0
+        for index, option in ipairs(rule.options) do
             assert(id(option), "use single-word choice IDs")
             assert(not seen[option], "duplicate choice ID: " .. option)
             seen[option] = true
+            count = index
+        end
+        for index in pairs(rule.options) do
+            assert(math.type(index) == "integer" and index >= 1 and index <= count, "choice options must be an ordered list")
+        end
+        if rule.labels ~= nil then
+            assert(type(rule.labels) == "table", "expected choice labels keyed by option ID")
+            for option, label in pairs(rule.labels) do
+                assert(seen[option], "unknown choice label ID: " .. tostring(option))
+                assert(type(label) == "string" and utf8.len(label) and label:find("%S")
+                    and not label:find("%c") and not label:find("\194[\128-\159]")
+                    and not label:find("\226\128[\168\169]"), "expected a nonempty, single-line UTF-8 choice label")
+            end
         end
     else
         assert(rule.kind == "boolean", "unknown setting kind")
@@ -155,11 +169,29 @@ end
 local function removeKey(modId, base, key)
     ModRef:SetSharedVariable(sharedKey(modId, key), nil)
     local entry = base .. key .. "/"
-    for _, field in ipairs({"label","kind","default","allowed","suffix","min","max","step","options"}) do
+    for _, field in ipairs({"label","kind","default","allowed","suffix","min","max","step","options","labels"}) do
         ModRef:SetSharedVariable(entry .. field, nil)
     end
 end
 
+---@class TrollheimSettingRule
+---@field kind 'boolean'|'integer'|'float'|'choice'
+---@field default boolean|number|string
+---@field label? string
+---@field order? integer
+---@field suffix? string
+---@field min? number
+---@field max? number
+---@field step? number
+---@field options? string[] Ordered choice IDs.
+---@field labels? table<string,string> Optional display label for each choice ID.
+
+---@class TrollheimSettingRow : TrollheimSettingRule
+---@field key string
+---@field allowed string Console values or numeric range.
+
+---@param modId string
+---@return TrollheimSettingRow[]?
 function Settings.describe(modId)
     local base = prefix(modId)
     local keys = ModRef:GetSharedVariable(base .. "keys")
@@ -173,8 +205,11 @@ function Settings.describe(modId)
         if row.kind == "integer" or row.kind == "float" then
             row.min, row.max, row.step = field("min"), field("max"), field("step")
         elseif row.kind == "choice" then
-            row.options = {}
+            row.options, row.labels = {}, {}
             for option in field("options"):gmatch("%S+") do row.options[#row.options + 1] = option end
+            for option, label in (field("labels") or ""):gmatch("([^=\n]+)=([^\n]+)") do
+                row.labels[option] = label
+            end
         end
         result[#result + 1] = row
     end
@@ -215,6 +250,9 @@ function Settings.write(modId, changes)
     return true
 end
 
+---@param modId string
+---@param schema table<string,TrollheimSettingRule>
+---@param options? {file?:string, label?:string}
 function Settings.register(modId, schema, options)
     assert(id(modId) and type(schema) == "table" and next(schema), "expected a mod ID and settings")
     local base = prefix(modId)
@@ -259,13 +297,22 @@ function Settings.register(modId, schema, options)
         field("default", rule.default)
         field("allowed", ruleText(rule))
         field("suffix", rule.suffix or "")
+        local labels
         if rule.kind == "integer" or rule.kind == "float" then
             field("min", rule.min)
             field("max", rule.max)
             field("step", rule.step or 1)
         elseif rule.kind == "choice" then
             field("options", table.concat(rule.options, " "))
+            if rule.labels then
+                local lines = {}
+                for _, option in ipairs(rule.options) do
+                    if rule.labels[option] then lines[#lines + 1] = option .. "=" .. rule.labels[option] end
+                end
+                if #lines > 0 then labels = table.concat(lines, "\n") end
+            end
         end
+        field("labels", labels)
         local value = convert(rule, values[key])
         if value == nil then value = convert(rule, rule.default) end
         ModRef:SetSharedVariable(sharedKey(modId, key), value)

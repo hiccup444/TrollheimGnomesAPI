@@ -1,4 +1,5 @@
 local Settings = require("TrollheimAPI.settings")
+local core = require("TrollheimAPI.core")
 local source = debug.getinfo(1, "S").source:sub(2):gsub("\\", "/")
 local folder = source:match("^(.*)/")
 local Menu = dofile(folder .. "/menu.lua")
@@ -26,39 +27,41 @@ local screenClass = "/Script/Angelscript.GameSettingScreen_AS"
 local hookPath = "/Script/UMG.Slider:SetValue"
 local function valid(object) return object and object:IsValid() end
 
-local function remember(screen)
-    local address = screen:GetAddress()
-    if not screens[address] or not valid(screens[address].screen) then
-        screens[address] = {screen = screen}
-    end
+local function resolve(ref)
+    return ref and core.live(ref:Get())
 end
 
-local function detach(state)
-    if state.menu then
-        state.menu:remove()
-        state.menu = nil
-    end
+local function detach(state, screen)
+    local menu = state.menu
+    if not menu then return end
+    state.menu = nil
+    menu:forgetControls()
+    if menu.dirty then menu:flush(false) end
+    if screen then menu:remove() end
 end
 
-local function update(state)
-    local screen = state.screen
-    if state.menu and state.menu.dirty then state.menu:flush() end
-    if not valid(screen) then detach(state); return false end
+local function update(state, screen)
     if not screen:IsActivated() then
-        if state.menu then state.menu:setActive(false) end
+        if state.menu and (state.menu.dirty or state.menu.active) then
+            if state.menu.dirty then state.menu:flush(false) end
+            if resolve(state.menu.tabsRef) and resolve(state.menu.pageRef) then state.menu:setActive(false) end
+        end
         state.failed = false
-        return true
+        return false
     end
     local tabs = screen.TopSettingsTabs
+    if state.menu and (not core.weakMatches(state.menu.tabsRef, tabs) or not resolve(state.menu.pageRef) or
+        not state.menu:attached(tabs)) then detach(state, screen) end
     if not valid(tabs) or tabs:GetTabCount() == 0 or not valid(screen:GetOwningPlayer()) then return true end
-    if state.menu and not state.menu:attached(tabs) then detach(state) end
+    if state.menu and state.menu.dirty then state.menu:flush() end
     local revision = Settings.catalogRevision()
     if state.catalogRevision ~= revision then
         state.catalogRevision, state.hasPages = revision, #Settings.list() > 0
     end
-    if not state.hasPages then detach(state); return true end
+    if not state.hasPages then detach(state, screen); return true end
     if not state.menu and not state.failed then
         local menu = Menu.new(screen, tabs, tabId, Settings, owners)
+        menu.screenRef, menu.tabsRef = state.ref, assert(core.weakObject(tabs), "could not track settings tabs")
         state.menu = menu
         menu:attach()
     end
@@ -80,9 +83,15 @@ end
 
 local function control(context)
     if not next(owners) then return end
-    local binding = owners[context:get():GetAddress()]
-    if binding and not binding.entry.programmatic and binding.entry.menu.catalogRevision == Settings.catalogRevision() then
+    local widget = context:get()
+    if not valid(widget) then return end
+    local binding = owners[widget:GetAddress()]
+    if binding and not binding.entry.programmatic and core.weakMatches(binding.widget, widget) then
         local entry = binding.entry
+        local menu = entry.menu
+        local screen = resolve(menu.screenRef)
+        if not screen or not screen:IsActivated() or not core.weakMatches(menu.tabsRef, screen.TopSettingsTabs)
+            or not resolve(menu.pageRef) or menu.catalogRevision ~= Settings.catalogRevision() then return end
         entry.menu:highlight(nil)
         entry.menu.selected = entry.index
         return binding
@@ -103,23 +112,77 @@ local clickPre, clickPost = RegisterHook(clickPath, function(context)
     if input and (input.Confirm(true) or menu.held == "Confirm") then return end
     menu:adjust(binding.entry, binding.action)
 end)
-NotifyOnNewObject(screenClass, remember)
-for _, screen in ipairs(FindAllOf("GameSettingScreen_AS") or {}) do remember(screen) end
+local activeDelay, idleDelay = 32, 250
+local timer, unload, scans = nil, false, 0
+local schedule
 
-local handle = LoopInGameThreadWithDelay(32, function()
-    for address, state in pairs(screens) do
-        local ok, keep = pcall(update, state)
-        if not ok then
-            if state.error ~= tostring(keep) then print("[TrollheimModSettings] " .. tostring(keep) .. "\n") end
-            state.error, state.failed = tostring(keep), true
-            pcall(detach, state)
-        elseif not keep then screens[address] = nil end
+local function discover()
+    local retry = false
+    for _, screen in ipairs(FindAllOf("GameSettingScreen_AS") or {}) do
+        if valid(screen) then
+            local address = screen:GetAddress()
+            local old = screens[address]
+            if not old or not core.weakMatches(old.ref, screen) then
+                if old then detach(old); screens[address] = nil end
+                local ref = core.weakObject(screen)
+                if ref then screens[address] = {ref=ref} else retry = true end
+            end
+        end
     end
-end)
+    return retry
+end
+
+local function tick()
+    if scans > 0 then
+        local remaining = scans - 1
+        scans = 0
+        if discover() then scans = math.max(scans, remaining) end
+    end
+    local anyActive = false
+    for address, state in pairs(screens) do
+        local screen = resolve(state.ref)
+        if screen then
+            local ok, active = pcall(update, state, screen)
+            if ok then anyActive = active or anyActive
+            else
+                if state.error ~= tostring(active) then print("[TrollheimModSettings] " .. tostring(active) .. "\n") end
+                state.error, state.failed = tostring(active), true
+                pcall(detach, state, screen)
+            end
+        else
+            detach(state)
+            screens[address] = nil
+        end
+    end
+    schedule(anyActive and activeDelay or (next(screens) or scans > 0) and idleDelay or nil)
+end
+
+schedule = function(delay)
+    if timer and timer.delay == delay then return end
+    if timer then CancelDelayedAction(timer.handle); timer = nil end
+    if not delay or unload then return end
+    local current = {delay=delay}
+    timer = current
+    current.handle = LoopInGameThreadWithDelay(delay, function()
+        if timer == current then tick() end
+    end)
+end
+
+-- Discover completed widgets on the game thread. A hidden, pooled settings
+-- screen can reactivate without another object creation notification.
+local function requestScan()
+    if unload then return end
+    scans = 2
+    schedule(activeDelay)
+end
+NotifyOnNewObject(screenClass, requestScan)
+requestScan()
+
 ModRef.OnUnload = function()
-    CancelDelayedAction(handle)
+    unload = true
+    schedule(nil)
     for _, state in pairs(screens) do
-        if state.menu then pcall(state.menu.flush, state.menu); pcall(detach, state) end
+        pcall(detach, state, resolve(state.ref))
     end
     for _, stop in ipairs(nativePages) do
         local ok, message = pcall(stop)

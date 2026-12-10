@@ -28,7 +28,8 @@ void apply(const std::string& key, const Value& value) {
 const Page& page() {
     static const Page settings{"Native Trail Markers", {
         {"Visible", "Show markers", Toggle{true}},
-        {"Style", "Marker style", Choice{"Compass", {"Compass", "Dot", "Ring"}}},
+        {"Style", "Marker style", Choice{"Compass", {"Compass", "Dot", "Ring"},
+            {{"Compass", "Compass pointer"}, {"Dot", "Small dot"}}}},
         {"Scale", "Marker scale", Float{1.0, 0.5, 2.0, 0.05}, "x"},
         {"Distance", "Marker range", Integer{100, 25, 500, 25}, " m"}
     }, apply};

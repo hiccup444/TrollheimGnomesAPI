@@ -46,6 +46,7 @@ function native.register(id, generation)
         if kind == "choice" then
             row.options = {}
             for item in low:gmatch("%S+") do row.options[#row.options+1] = item end
+            row.labels = high
         elseif kind == "integer" or kind == "float" then
             row.min, row.max, row.step = low, high, step
         end

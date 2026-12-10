@@ -1,5 +1,6 @@
 local Menu = {}
 Menu.__index = Menu
+local core = require("TrollheimAPI.core")
 local entries = "/Game/Blueprints/Widgets/Settings/Entries/"
 local function valid(obj) return obj and obj:IsValid() end
 local function class(name) return StaticFindObject("/Script/UMG." .. name) end
@@ -125,6 +126,7 @@ function Menu:attach()
     assert(not valid(self.tabs:GetTabButtonBaseByID(self.id)), "Mods tab ID already in use")
     self.page = factory:Create(self.pc, class("UserWidget"), self.pc)
     assert(valid(self.page) and valid(self.page.WidgetTree), "could not create Mods page")
+    self.pageRef = assert(core.weakObject(self.page), "could not track Mods page")
     self.list = StaticConstructObject(class("ScrollBox"), self.page.WidgetTree)
     self.page.WidgetTree.RootWidget = self.list
     self.list:SetScrollWhenFocusChanges(1)
@@ -134,18 +136,18 @@ function Menu:attach()
         assert(valid(switcher:AddChild(self.page)), "native tab switcher rejected Mods page")
     else
         self.page:SetVisibility(1)
-        self.host = mountPanel(self.screen.Settings_Panel, self.page)
+        self.hostRef = assert(core.weakObject(mountPanel(self.screen.Settings_Panel, self.page)),
+            "could not track settings panel")
     end
     self.registered = self.tabs:RegisterDynamicTab({TabId=self.id, TabText=FText("Mods"),
         TabButtonType=buttonType, CreatedTabContentWidget=self.page, bHidden=false})
     assert(self.registered, "native settings menu rejected Mods tab")
+    self.buttonRef = core.weakObject(self.tabs:GetTabButtonBaseByID(self.id))
 end
 
 function Menu:build()
     local selected = self.rows[self.selected]
-    for _, row in ipairs(self.rows) do
-        for _, address in ipairs(row.addresses) do self.owners[address] = nil end
-    end
+    self:forgetControls()
     self.rows = {}
     self.highlighted = nil
     self.list:ClearChildren()
@@ -171,7 +173,8 @@ function Menu:build()
             local function own(widget, action)
                 local address = widget:GetAddress()
                 entry.addresses[#entry.addresses+1] = address
-                self.owners[address] = {entry=entry, action=action}
+                self.owners[address] = {entry=entry, action=action,
+                    widget=assert(core.weakObject(widget), "could not track settings control")}
             end
             local function button(widget, direction)
                 -- Keep the stock pressed and hover styles. The original click calls a UGameSetting.
@@ -185,7 +188,9 @@ function Menu:build()
                 button(entry.focus, 0)
             elseif kind == "choice" then
                 local labels = {}
-                for i, option in ipairs(rule.options) do labels[i] = FText(option) end
+                for i, option in ipairs(rule.options) do
+                    labels[i] = FText(rule.labels and rule.labels[option] or option)
+                end
                 local rotator = row.Rotator_SettingValue
                 rotator:PopulateTextLabels(labels)
                 rotator:SetVisibility(3)
@@ -224,27 +229,38 @@ function Menu:build()
 end
 
 function Menu:attached(tabs)
-    return valid(self.tabs) and tabs:GetAddress() == self.tabs:GetAddress() and valid(self.page)
-        and valid(tabs:GetTabButtonBaseByID(self.id))
+    local button = tabs:GetTabButtonBaseByID(self.id)
+    if not self.buttonRef and valid(button) then self.buttonRef = core.weakObject(button) end
+    return (not self.hostRef or core.live(self.hostRef:Get())) and
+        core.weakMatches(self.buttonRef, button)
+end
+
+function Menu:restoreChildren()
+    for _, item in ipairs(self.original) do
+        local child = core.live(item.ref:Get())
+        if child then child:SetVisibility(item.visibility) end
+    end
+    self.original = {}
 end
 
 function Menu:setActive(active)
     if self.active == active then return end
     self.active = active
-    if valid(self.host) then
+    local host = self.hostRef and core.live(self.hostRef:Get())
+    if host then
         if active then
-            for i = 0, self.host:GetChildrenCount() - 1 do
-                local child = self.host:GetChildAt(i)
+            for i = 0, host:GetChildrenCount() - 1 do
+                local child = host:GetChildAt(i)
                 if child:GetAddress() ~= self.page:GetAddress() then
-                    self.original[#self.original + 1] = {widget=child, visibility=child:GetVisibility()}
-                    child:SetVisibility(1)
+                    local ref = core.weakObject(child)
+                    if ref then
+                        self.original[#self.original + 1] = {ref=ref, visibility=child:GetVisibility()}
+                        child:SetVisibility(1)
+                    end
                 end
             end
         else
-            for _, item in ipairs(self.original) do
-                if valid(item.widget) then item.widget:SetVisibility(item.visibility) end
-            end
-            self.original = {}
+            self:restoreChildren()
         end
         self.page:SetVisibility(active and 0 or 1)
     end
@@ -305,7 +321,7 @@ function Menu:navigate(input, now)
     end
 end
 
-function Menu:flush()
+function Menu:flush(redraw)
     self.dirty = false
     local batches = {}
     local generations
@@ -326,9 +342,11 @@ function Menu:flush()
     for mod, changes in pairs(batches) do
         local ok, reason = self.settings.write(mod, changes)
         if not ok then print("[TrollheimModSettings] " .. tostring(reason) .. "\n") end
-        for _, entry in ipairs(self.rows) do
-            if entry.mod == mod and changes[entry.rule.key] ~= nil and valid(entry.row) then
-                render(entry, self.settings.read(mod, entry.rule.key), not ok)
+        if redraw ~= false then
+            for _, entry in ipairs(self.rows) do
+                if entry.mod == mod and changes[entry.rule.key] ~= nil and valid(entry.row) then
+                    render(entry, self.settings.read(mod, entry.rule.key), not ok)
+                end
             end
         end
     end
@@ -342,18 +360,28 @@ function Menu:refresh()
     end
 end
 
-function Menu:remove()
-    self:setActive(false)
+function Menu:forgetControls()
     for _, row in ipairs(self.rows) do
-        for _, address in ipairs(row.addresses) do self.owners[address] = nil end
-    end
-    if self.registered and valid(self.tabs) then
-        if self.tabs:GetSelectedTabId():GetComparisonIndex() == self.id:GetComparisonIndex() and self.tabs:GetTabCount() > 1 then
-            self.tabs:SelectTabByID(self.tabs:GetTabIdAtIndex(0), false)
+        for _, address in ipairs(row.addresses) do
+            local binding = self.owners[address]
+            if binding and binding.entry == row then self.owners[address] = nil end
         end
-        self.tabs:RemoveTab(self.id)
     end
-    if valid(self.page) then self.page:RemoveFromParent() end
+end
+
+function Menu:remove()
+    self:restoreChildren()
+    self:forgetControls()
+    local tabs = self.tabsRef and core.live(self.tabsRef:Get())
+    if self.registered and tabs and
+        (not self.buttonRef or core.weakMatches(self.buttonRef, tabs:GetTabButtonBaseByID(self.id))) then
+        if tabs:GetSelectedTabId():GetComparisonIndex() == self.id:GetComparisonIndex() and tabs:GetTabCount() > 1 then
+            tabs:SelectTabByID(tabs:GetTabIdAtIndex(0), false)
+        end
+        tabs:RemoveTab(self.id)
+    end
+    local page = self.pageRef and core.live(self.pageRef:Get())
+    if page then page:RemoveFromParent() end
 end
 
 return Menu

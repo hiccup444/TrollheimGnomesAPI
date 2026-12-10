@@ -38,7 +38,7 @@ def main():
             h = settings.register("Demo", {
                 Visible = {kind="boolean",default=true},
                 Size = {kind="integer",min=10,max=20,default=15},
-                Mode = {kind="choice",options={"near","far"},default="near"},
+                Mode = {kind="choice",options={"near","far"},labels={far="  Café = 50% | éloigné  "},default="near"},
                 Scale = {kind="float",min=-0.5,max=1.1,step=0.25,default=1}
             })
         """
@@ -49,6 +49,16 @@ def main():
                 Mode={kind="choice",default="Near",options={"Near","Near","Far"}}
             })
             assert(not ok and err:find("duplicate choice ID") and #settings.list()==0)
+            for _, options in ipairs({{"Near","Bad Id"}, {"Near", [3]="Far"}, {Near="Far"}}) do
+                assert(not pcall(settings.register,"Demo",{Mode={kind="choice",default="Near",options=options}}))
+            end
+            for _, labels in ipairs({true, {Other="Missing ID"}, {Near=false}, {Near=""}, {Near="  "},
+                    {Near=string.char(255)}, {Near="Bad"..string.char(0).."label"},
+                    {Near="Two"..string.char(10).."lines"}, {Near=utf8.char(0x2028)}}) do
+                assert(not pcall(settings.register,"Demo",{Mode={kind="choice",default="Near",options={"Near"},labels=labels}}))
+            end
+            assert(not pcall(settings.register,"Demo",{Enabled={kind="boolean",default=true,labels={}}}))
+            assert(#settings.list()==0)
         ''')
         owner.execute(register)
         owner.execute("""
@@ -69,6 +79,8 @@ def main():
             assert(h:get("Visible") and not h:set("Size", 500))
             assert(not h:set("Mode", "other") and not h:set("Size", 12.5))
             assert(h:set("Size", 18) and h:set("Mode", "far"))
+            assert(not h:set("Mode", "  Café = 50% | éloigné  "))
+            assert(cmd("", {"Mode"}, {Log=function(_,msg) assert(msg=="Mode = far") end}))
             assert(cmd("", {"Visible","false"}, {Log=function(_,msg) assert(msg=="Visible = false") end}))
         """)
         consumer.execute("""
@@ -78,20 +90,29 @@ def main():
             local r=settings.describe("Demo")[2]
             assert(r.key=="Scale" and r.kind=="float" and r.min==-.5 and r.max==1.1 and r.step==.25)
             assert(settings.read("Demo","Scale")==0.12345678901234567)
+            local mode=settings.describe("Demo")[1]
+            assert(mode.options[1]=="near" and mode.options[2]=="far")
+            assert(mode.labels.near==nil and mode.labels.far=="  Café = 50% | éloigné  " and mode.allowed=="near | far")
         """)
+        data = (directory / "TrollheimSettings.ini").read_bytes()
+        assert b"Mode=far" in data and b"50%" not in data
         blocked = directory / "TrollheimSettings.ini.tmp"
         blocked.mkdir()
         owner.execute('assert(not h:set("Size", 11) and h:get("Size") == 18)')
         consumer.execute('assert(settings.read("Demo","Size") == 18)')
         blocked.rmdir()
         fresh = vm()
-        fresh.execute(register)
+        fresh.execute(register.replace('labels={far="  Café = 50% | éloigné  "}', 'labels={near="Close range"}'))
+        consumer.execute('assert(settings.describe("Demo")[1].labels.near=="Close range" and settings.describe("Demo")[1].labels.far==nil)')
         fresh.execute('assert(h:get("Scale")==0.12345678901234567)')
         fresh.execute('assert(not h:get("Visible") and h:get("Mode")=="far" and h:get("Size")==18)')
         (directory / "TrollheimSettings.ini").unlink()
         restored = vm()
         restored.execute(register)
         restored.execute('assert(h:get("Visible") and h:get("Mode")=="far" and h:get("Size")==18)')
+        unlabelled = vm()
+        unlabelled.execute(register.replace('labels={far="  Café = 50% | éloigné  "},', ''))
+        consumer.execute('assert(next(settings.describe("Demo")[1].labels)==nil and settings.read("Demo","Mode")=="far")')
         revision = consumer.eval('settings.catalogRevision()')
         value_revision = consumer.eval('settings.revision("Demo")')
         reloaded = vm()
@@ -132,7 +153,7 @@ def main():
                     {"Enabled","Enabled","","boolean",false},
                     {"Count","Count","","integer",0,0,10,1},
                     {"Scale","Scale","","float",0.0,0.0,2.0,0.25},
-                    {"Style","Style","","choice","One","One Two"},
+                    {"Style","Style","","choice","One","One Two",{Two="Deux / two"}},
                 }
                 alive, depth, applies, stopped = true, 0, 0, 0
                 function LoopInGameThreadWithDelay(_, fn) poll=fn; return 17 end
@@ -186,7 +207,8 @@ def main():
         """)
         ini = native_dir / "local.ini"
         original = ini.read_bytes()
-        assert b"Count=3" in original and b"Enabled=false" in original
+        assert b"Count=3" in original and b"Enabled=false" in original and b"Style=Two" in original
+        assert b"Deux" not in original
         blocked = native_dir / "local.ini.tmp"
         blocked.mkdir()
         first.execute('assert(not native.access("NativeLocal",gen,"set",{Count=4,Style="One"}))')
