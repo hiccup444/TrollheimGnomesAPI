@@ -40,7 +40,7 @@ python tools/compare_builds.py Developer/reference.json Captures/new/reference.j
 
 For a mod that uses both the main menu and a loaded world, save each dump in `Captures` before taking the next one. Pass both captures to the generator, for example `python tools/build_reference.py Captures/menu.txt Captures/world.txt --build YOUR_BUILD_ID --out Captures/new`. It combines declarations by game path and flags conflicting definitions.
 
-Use the same gameplay state for both captures. A Blueprint missing from the second capture may simply have been unloaded.
+When comparing two game builds, visit the same screens and world states in each build. A Blueprint missing from one capture may simply have been unloaded.
 
 For UE4SS's Lua bindings, see the [UE4SS documentation](https://docs.ue4ss.com/release/). I drew on Elliott Tate's player lifecycle and settings examples when designing those parts of the API. [Subnautica 2 UE4SS guide](https://gist.github.com/elliotttate/f10daaa59bd9cdc7f608ccd7a1767b2d)
 

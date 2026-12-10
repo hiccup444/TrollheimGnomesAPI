@@ -1,25 +1,38 @@
 """Package the shared runtime and offline developer kit."""
 from pathlib import Path
 import re
+import tempfile
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 API_MODULE = ROOT / "Binaries/Win64/ue4ss/Mods/shared/TrollheimAPI/TrollheimAPI.lua"
 VERSION = re.search(r'^api\.version = "(\d+\.\d+\.\d+)"$', API_MODULE.read_text(encoding="utf-8"), re.MULTILINE)[1]
+TEXT = {".cmake", ".cpp", ".hpp", ".html", ".json", ".lua", ".md", ".py", ".txt"}
 
 
 def package(label, paths, readme, base=ROOT):
     target = ROOT / "dist" / f"Trollheim-API-{label}-{VERSION}.zip"
     target.parent.mkdir(exist_ok=True)
-    temp = target.with_suffix(".tmp")
-    with zipfile.ZipFile(temp, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
-        archive.write(readme, "README.md")
-        for path in sorted(paths):
-            archive.write(path, path.relative_to(base))
-    with zipfile.ZipFile(temp) as archive:
-        if archive.testzip() is not None:
-            raise RuntimeError("Archive integrity check failed")
-    temp.replace(target)
+    entries = [("README.md", readme)]
+    entries.extend(sorted((path.relative_to(base).as_posix(), path) for path in paths))
+    with tempfile.NamedTemporaryFile(dir=target.parent, suffix=".tmp", delete=False) as handle:
+        temp = Path(handle.name)
+    try:
+        with zipfile.ZipFile(temp, "w") as archive:
+            for name, path in entries:
+                data = path.read_bytes()
+                if path.suffix in TEXT:
+                    data = data.replace(b"\r\n", b"\n")
+                entry = zipfile.ZipInfo(name)
+                entry.create_system = 3
+                entry.external_attr = 0o100644 << 16
+                archive.writestr(entry, data, compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
+        with zipfile.ZipFile(temp) as archive:
+            if archive.testzip() is not None:
+                raise RuntimeError("Archive integrity check failed")
+        temp.replace(target)
+    finally:
+        temp.unlink(missing_ok=True)
     print(target.name, target.stat().st_size, "bytes")
 
 
