@@ -125,4 +125,8 @@ The API uses the save directory reported by the game, including a relocated Save
 
 The JSON codec uses Lunajson 1.2.4. The bundled parser rejects duplicate object keys and out-of-range integer literals and limits nesting. The encoder and decoder include the upstream MIT license. [Lunajson](https://github.com/grafi-tt/lunajson/tree/1.2.4)
 
+### When a mod's data is damaged
+
+Use defaults for a missing key. If the read returns `nil, reason` in Lua or throws in C++, log the error and skip updates to that file. The API preserves the file, and other mods can still use their own world data. To recover progress, close the game, keep a copy of the affected slot, and load a known-good backup of the same world that includes its `TrollheimModData` folder.
+
 [Guide contents](../README.md)
