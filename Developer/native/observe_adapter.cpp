@@ -63,7 +63,7 @@ void read_members(const Lua& lua, std::vector<PartyMember>& members, std::int64_
 
 namespace trollheim::gameplay {
 Observer::Observer(std::string id, Options opts, Sample sample) : id_(std::move(id)) {
-    if (id_.empty() || id_.find_first_of("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz") != 0 ||
+    if (id_.empty() || id_.size() > 64 || id_.find_first_of("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz") != 0 ||
         id_.find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-") != std::string::npos)
         throw std::invalid_argument("Expected installed mod folder ID");
     if (opts.interval_ms <= 0 || !sample) throw std::invalid_argument("Expected positive interval and sample function");

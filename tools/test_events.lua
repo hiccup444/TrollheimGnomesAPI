@@ -104,7 +104,9 @@ assert(tick(250)==1 and sessionReads==1)
 playing=true
 bag.InventoryList={ArrayReplicationKey=71}
 assert(tick(250)==1 and received==0)
-bag.InventoryList.ArrayReplicationKey=72
+bag.InventoryList=nil
+assert(tick(250)==1 and tick(250)==1 and received==0 and different==0)
+bag.InventoryList={ArrayReplicationKey=72}
 assert(tick(250)==1 and received==1 and different==1)
 assert(tick(250)==1 and received==1)
 bag.InventoryList.ArrayReplicationKey=1572
@@ -140,10 +142,12 @@ stopFirst()
 collectgarbage("collect")
 assert(not hud[1] and hud[2], "stopping one backpack listener retained its HUD or released its peer")
 bag.InventoryList = nil
-assert(tick(250)==1 and tick(250)==0)
+assert(tick(250)==1 and tick(250)==1)
 collectgarbage("collect")
-assert(not hud[2], "invalid backpack left a stopped callback holding its HUD")
+assert(hud[2], "transient sampling error released an active subscriber")
 stopFirst(); stopSecond()
+collectgarbage("collect")
+assert(not hud[2] and tick(250)==0)
 local stopNative={}
 -- Exercise native registration, independent interests and quiet-period teardown.
 local host = dofile(lib .. "native_events.lua")

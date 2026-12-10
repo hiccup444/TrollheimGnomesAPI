@@ -165,8 +165,8 @@ local function save(path, values)
 end
 
 local function sharedKey(modId, key)
-    assert(id(modId) and id(key), "invalid mod or setting ID")
-    return "value/" .. modId .. "/" .. key
+    assert(id(modId) and #modId <= 64 and id(key), "invalid mod or setting ID")
+    return "value/" .. modId:lower() .. "/" .. key
 end
 
 function Settings.read(modId, key)
@@ -176,8 +176,8 @@ end
 local catalogKey = "registry/ids"
 local catalogRevisionKey = "registry/revision"
 local function prefix(modId)
-    assert(id(modId), "invalid mod ID")
-    return "schema/" .. modId .. "/"
+    assert(id(modId) and #modId <= 64, "invalid mod ID")
+    return "schema/" .. modId:lower() .. "/"
 end
 
 function Settings.list()
@@ -197,7 +197,7 @@ end
 local function publishCatalog(modId, include)
     local ids = {}
     for existing in (get(catalogKey) or ""):gmatch("%S+") do
-        if existing ~= modId then ids[#ids + 1] = existing end
+        if existing:lower() ~= modId:lower() then ids[#ids + 1] = existing end
     end
     if include then ids[#ids + 1] = modId end
     table.sort(ids)
@@ -278,7 +278,7 @@ function Settings.write(modId, changes)
     end
     if next(pending) then return false, "Unknown setting: " .. tostring(next(pending)) end
     if not changed then return true end
-    local path = mods .. modId .. "/" .. get(prefix(modId) .. "file")
+    local path = mods .. get(prefix(modId) .. "folder") .. "/" .. get(prefix(modId) .. "file")
     local readable, saved = pcall(readSaved, path)
     if not readable then return false, saved end
     for key, value in pairs(data) do saved[key] = value end
@@ -295,7 +295,8 @@ end
 function Settings.register(modId, schema, options)
     assert(id(modId) and type(schema) == "table" and next(schema), "expected a mod ID and settings")
     local base = prefix(modId)
-    assert(not registered[modId] or registered[modId] ~= get(base .. "owner"),
+    local identity = modId:lower()
+    assert(not registered[identity] or registered[identity] ~= get(base .. "owner"),
         "settings already registered for " .. modId)
     options = options or {}
     local file, title = options.file or "TrollheimSettings.ini", options.label or modId
@@ -316,12 +317,12 @@ function Settings.register(modId, schema, options)
         return x < y
     end)
     local values = readSaved(mods .. modId .. "/" .. file)
-    if commands[modId] == nil then
+    if commands[identity] == nil then
         RegisterConsoleCommandHandler("tg." .. modId, function(...)
-            local run = commands[modId]
+            local run = commands[identity]
             return run and run(...) or false
         end)
-        commands[modId] = false
+        commands[identity] = false
     end
     -- UE4SS retains shared variables across Lua reloads. Keys removed by the
     -- owner disappear from the live page; the on-disk INI remains theirs.
@@ -359,13 +360,14 @@ function Settings.register(modId, schema, options)
     put(base .. "keys", table.concat(keys, " "))
     put(base .. "title", title)
     put(base .. "file", file)
+    put(base .. "folder", modId)
     local generation = Settings.catalogRevision() + 1
     put(base .. "owner", generation)
     put(base .. "revision", Settings.revision(modId) + 1)
     publishCatalog(modId, true)
-    registered[modId] = generation
+    registered[identity] = generation
     local function ownsPage()
-        return registered[modId] == generation and get(base .. "owner") == generation
+        return registered[identity] == generation and get(base .. "owner") == generation
     end
     local settings = {}
     function settings:isRegistered() return ownsPage() end
@@ -384,12 +386,12 @@ function Settings.register(modId, schema, options)
     function settings:unregister()
         if not ownsPage() then return end
         for _, key in ipairs(keys) do removeKey(modId, base, key) end
-        for _, key in ipairs({"owner","keys","title","file"}) do put(base .. key, nil) end
-        registered[modId], commands[modId] = nil, false
+        for _, key in ipairs({"owner","keys","title","file","folder"}) do put(base .. key, nil) end
+        registered[identity], commands[identity] = nil, false
         put(base .. "revision", Settings.revision(modId) + 1)
         publishCatalog(modId, false)
     end
-    commands[modId] = function(_, args, output)
+    commands[identity] = function(_, args, output)
         if not ownsPage() then return false end
         local function report(key)
             output:Log(key .. " = " .. tostring(settings:get(key)))

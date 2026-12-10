@@ -33,8 +33,20 @@ def verify(minimap):
         ui, owner = vm(), vm()
         shutil.copyfile(ROOT / "tools/menu_fixture.lua", "menu_fixture.lua")
         ui.eval("dofile")("menu_fixture.lua")
+        ui.execute("""
+            nativeCalls, nativeStops = 0, 0
+            package.loaded["TrollheimAPI.native"] = {access=function() end, register=function(id,g)
+                nativeCalls=nativeCalls+1
+                return function() nativeStops=nativeStops+1 end
+            end}
+            TrollheimNativePages = {Early=2}
+        """)
         ui.eval("dofile")((mods / "TrollheimModSettings/Scripts/main.lua").as_posix())
         ui.execute("""
+            assert(nativeCalls==1 and TrollheimNativePages==nil)
+            local register=TrollheimRegisterSettingsV1
+            register("Early",2); register("Late",3); register("late",3)
+            assert(nativeCalls==2)
             assert(timerDelay==32); tick(); assert(not tick and scans==1)
             openScreen(false); created(screen); assert(timerDelay==32 and scans==1)
             tick(); assert(not tabs.button and timerDelay==32 and scans==2)
@@ -247,6 +259,7 @@ def verify(minimap):
         ui.execute("""
             local last=tick
             ModRef.OnUnload(); assert(not timerDelay and not tabs.button and #tabs.switcher.children==0)
+            assert(nativeStops==2 and TrollheimRegisterSettingsV1==nil)
             local count=scans
             created(screen); last(); assert(not timerDelay and scans==count)
         """)

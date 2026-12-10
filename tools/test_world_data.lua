@@ -57,6 +57,22 @@ package.loadlib = function(path, export)
         return true
     end
 end
+local nativeLoad = package.loadlib
+local prepared, nextTicket, slow, failPublish = {}, 0, true, false
+package.loadlib = function(path, symbol)
+    if symbol=="PrepareWorldDataV1" then return function(root,id,before,text)
+        nextTicket=nextTicket+1; prepared[nextTicket]={id=id,before=before,text=text};return nextTicket
+    end end
+    if symbol=="FinishWorldDataV1" then return function(ticket,publish)
+        local j=assert(prepared[ticket])
+        if publish and slow then return false end
+        prepared[ticket]=nil
+        if not publish then return true end
+        if failPublish or files[j.id]~=j.before then return nil,"publish conflict" end
+        files[j.id]=j.text;writes=writes+1;return true
+    end end
+    return nativeLoad(path,symbol)
+end
 local service = require("TrollheimAPI.world_data")
 local db, bridge = service.api, service.bridge
 for name in pairs(db) do
@@ -124,7 +140,66 @@ for mode,err in pairs({read="read failure",write="write failure",race="concurren
     injected=mode; fails(err,a.write,a,"x",1); assert(files.CampNotes == old)
 end
 injected = nil
+do
+    local buf = a:buffer()
+    local nr, nw = reads, writes
+    for i = 1, 500 do assert(buf:write("distance", i)) end
+    local coords = {x=1}
+    assert(buf:write("pos", coords)); coords.x=2
+    assert(buf:write("gone", true) and buf:remove("gone"))
+    assert(reads == nr and writes == nw)
+    injected = "write"; fails("write failure", buf.flush, buf); injected = nil
+    assert(buf:flush() and writes == nw+1)
+    assert(a:read("pos").x==1 and a:read("distance")==500 and a:read("gone")==nil)
+    nr=reads
+    assert(buf:flush() and reads == nr)
+    assert(buf:write("clearThis", 3)); buf:clear(); assert(buf:flush() and reads == nr)
+    assert(buf:write("large", string.rep("x", 140000)))
+    fails("256 KiB", buf.write, buf, "other", string.rep("y",140000))
+    assert(buf:remove("large") and buf:write("other", string.rep("y",140000)))
+    local priorWorld, priorBarrier = current, barrier
+    newWorld(); fails("expired", buf.flush, buf); buf:clear()
+    current, barrier = priorWorld, priorBarrier
+    a, b = assert(db.open("CampNotes")), assert(db.open("CampNotes"))
+end
+do
+    local callback
+    function LoopInGameThreadWithDelay(ms, cb) assert(ms==50 and not callback); callback=cb;return 7 end
+    function CancelDelayedAction(h) assert(h==7);callback=nil end
+    local buf=a:buffer()
+    assert(buf:write("checkpoint", 19))
+    local status,why
+    local function done(success,reason) status,why=success,reason end
+    assert(buf:flushAsync(done))
+    local prev=files.CampNotes
+    callback();assert(files.CampNotes==prev and status==nil and why==nil)
+    fails("in progress",buf.flush,buf);fails("in progress",buf.write,buf,"later",1)
+    slow=false;failPublish=true;callback();assert(why=="publish conflict" and not callback)
+    failPublish=false;assert(buf:flushAsync(done));callback();assert(status and a:read("checkpoint")==19)
+    assert(buf:flushAsync(done) and not callback)
+    assert(buf:write("checkpoint",20));assert(buf:flushAsync(done));local c,barr=current,barrier;newWorld()
+    callback();assert(not status and why:find("expired",1,true) and next(prepared)==nil)
+    current,barrier=c,barr;a,b=assert(db.open("CampNotes")),assert(db.open("CampNotes"))
+    assert(a:read("checkpoint")==19)
+    local token=assert(bridge.call("open","CampNotes"))
+    local receipt=assert(bridge.call("updateAsyncJson","CampNotes",token,{checkpoint="21"},{}))
+    assert(bridge.call("writeStatus","CampNotes",token,receipt)=="pending")
+    for i=1,145 do
+        assert(bridge.call("updateAsyncJson","CampNotes",token,{},{}))
+        assert(not bridge.call("updateAsyncJson","CampNotes",token,{bad="invalid"},{}))
+    end
+    assert(bridge.call("writeStatus","CAMPnotes",token,receipt)=="pending")
+    callback();assert(bridge.call("writeStatus","CampNotes",token,receipt)=="committed")
+    assert(a:read("checkpoint")==21)
+    local oldWorld, oldBarrier=current,barrier
+    newWorld()
+    assert(bridge.call("open","CampNotes")~=token)
+    assert(bridge.call("writeStatus","CampNotes",token,receipt)=="committed")
+    current,barrier=oldWorld,oldBarrier
+    a,b=assert(db.open("CampNotes")),assert(db.open("CampNotes"))
+end
 local token = assert(bridge.call("open","CampNotes"))
+assert(token == bridge.call("open","cAMPnOTES"))
 assert(token == bridge.call("open","CampNotes") and bridge.call("writeJson","CampNotes",token,"native","false") == "ok")
 assert(a:read("native") == false and bridge.call("readJson","CampNotes",token,"native") == "false")
 assert(bridge.call("remove","CampNotes",token,"native") == "ok" and a:read("native") == nil)

@@ -64,10 +64,10 @@ void test(const fs::path& temp) {
         rejects([&] { commit(root,bad,{}, "{}"); }, "Invalid mod ID was accepted");
     commit(root,"CON",{}, "{}");
     check(read(root,"CON") == "{}", "Device names must round-trip as prefixed files");
-    const auto file = stage / L"TrollheimModData" / L"m-Example.json";
+    const auto file = stage / L"TrollheimModData" / L"m-example.json";
     const std::string a = R"({"label":"caf\u00e9"})", b = R"({"label":"B"})";
     commit(root,"Example",{},a);
-    check(read(root,"Example") == a && !read(root,"Other"), "Mod namespaces leaked");
+    check(read(root,"Example") == a && read(root,"eXAMPLE") == a && !read(root,"Other"), "Mod namespaces leaked");
     rejects([&] { commit(root,"Example",{},b); }, "Stale writer overwrote another mod call");
     rejects([&] { commit(root,"Example",a,std::string(256*1024+1,'x')); }, "Size limit ignored");
     rejects([&] { commit(root,"Example",a,std::string("a\0b",3)); }, "Null byte accepted");
@@ -82,6 +82,40 @@ void test(const fs::path& temp) {
     check(read(root,"Example") == a, "Failed atomic replace lost the old data");
     check(std::none_of(fs::directory_iterator(root),fs::directory_iterator(),
           [](const auto& entry){ return entry.path().extension() == L".tmp"; }), "Failed atomic replace leaked a temporary file");
+    {
+        auto prepared = trollheim::world_files::prepare(root, b);
+        check(prepared->path.parent_path() == fs::canonical(root) && read(root, "Example") == a,
+              "Preparing bytes changed live data or wrote inside Staging");
+        commit(root, "Example", a, "other");
+        rejects([&] { trollheim::world_files::publish(root, "Example", a, *prepared); },
+                "A delayed write overwrote a newer checkpoint");
+        const auto temp_path = prepared->path;
+        prepared.reset();
+        check(!fs::exists(temp_path) && read(root, "Example") == "other", "Abandoned write leaked bytes");
+        prepared = trollheim::world_files::prepare(root, a);
+        trollheim::world_files::publish(root, "Example", "other", *prepared);
+        check(prepared->path.empty() && read(root, "Example") == a, "Publication did not replace the file");
+    }
+    {
+        const auto csroot = root.parent_path() / L"case-fixture" / L"SaveGames";
+        const auto csdir = csroot / L"Staging" / L"TrollheimModData";
+        fs::create_directories(csdir);
+        HANDLE dir = CreateFileW(csdir.c_str(), FILE_WRITE_ATTRIBUTES, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                                 nullptr, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, nullptr);
+        check(dir != INVALID_HANDLE_VALUE, "Cannot open case-sensitivity fixture");
+        FILE_CASE_SENSITIVE_INFO mode{FILE_CS_FLAG_CASE_SENSITIVE_DIR};
+        const bool sensitive = SetFileInformationByHandle(dir, FileCaseSensitiveInfo, &mode, sizeof(mode)) != FALSE;
+        CloseHandle(dir);
+        set_bytes(csdir / L"m-MixedName.json", a);
+        check(read(csroot, "mixedname") == a, "Legacy mixed-case file was lost");
+        commit(csroot, "MIXEDNAME", a, b);
+        check(read(csroot, "MixedName") == b && std::distance(fs::directory_iterator(csdir), fs::directory_iterator()) == 1,
+              "Casing created a parallel world file");
+        if (sensitive) {
+            set_bytes(csdir / L"m-mixedname.json", a);
+            rejects([&]{ read(csroot, "MixedName"); }, "Ambiguous world data names were accepted");
+        }
+    }
     auto before = read(root,"Example");
     std::atomic<unsigned> successes{}, conflicts{};
     std::vector<std::thread> threads;

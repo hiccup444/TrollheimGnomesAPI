@@ -100,6 +100,7 @@ def check(binary, root, scratch):
             time.sleep(.25)
 
         cases = (
+            ("api.|", "try checkRequirements"),
             ("api.events.|", "onCrafted onInventoryChanged onTrackedQuestChanged onLifeChanged"),
             ("api.events.onLifeChanged(function(p, wasAlive, isAlive) p:| end)", "GetIsDead"),
             ("api.events.onTrackedQuestChanged(function(old, new) new.tracked.| end)", "tag title readyForTurnIn"),
@@ -123,7 +124,7 @@ def check(binary, root, scratch):
         assert editor.probe("api.players.|") == {"list"}
         assert editor.probe("api.quests.|") == {"snapshot", "wouldTalkProgress"}
         assert editor.probe('api.worldData.onReady("Camp", function(store) store:| end)') == {
-            "read", "readMany", "readJson", "write", "writeJson", "update", "remove"}
+            "read", "readMany", "readJson", "write", "writeJson", "update", "remove", "buffer"}
         definition = editor.probe("local f = api.inventory.sum|mary", "definition")
         assert any(hit.get("uri", hit.get("targetUri", "")).endswith("/gameplay.lua") for hit in definition or [])
         reflected = editor.probe("local bag = api.components.backpack(nil)\nif bag then bag:GetTotalWei|ght() end", "definition")

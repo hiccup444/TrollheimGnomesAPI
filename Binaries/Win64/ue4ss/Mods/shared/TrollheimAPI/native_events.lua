@@ -38,9 +38,10 @@ return function(api, scope, mods, registry)
     end
 
     local function attach(id, generation)
-        assert(type(id) == "string" and id:match("^[A-Za-z][A-Za-z0-9_%-]*$"), "invalid native event mod ID")
+        assert(type(id) == "string" and #id <= 64 and id:match("^[A-Za-z][A-Za-z0-9_%-]*$"), "invalid native event mod ID")
         assert(math.type(generation) == "integer" and generation > 0, "invalid native event owner generation")
-        local prior = running[id]
+        local identity = id:lower()
+        local prior = running[identity]
         if prior and prior.generation == generation then return end
         local path = mods .. id .. "/dlls/main.dll"
         local options = assert(package.loadlib(path, "TrollheimEventOptionsV1"))
@@ -49,16 +50,16 @@ return function(api, scope, mods, registry)
         if not (crafted or inventory or tracked or life) then return end
 
         local entry = {hooks=api.scope(), options=options, generation=generation, count=0}
-        running[id] = entry
-        if prior then remove(id, prior) end
+        running[identity] = entry
+        if prior then remove(identity, prior) end
         local function listen(name, subscribe, emit)
             local ok, stop, reason = pcall(subscribe, function(...)
-                if running[id] ~= entry then return end
+                if running[identity] ~= entry then return end
                 local called, accepted, err = pcall(emit, deliver, generation, name, ...)
-                if called and accepted == false then remove(id, entry)
+                if called and accepted == false then remove(identity, entry)
                 elseif not called or not accepted then
                     entry.count = entry.count - 1
-                    if entry.count == 0 then remove(id, entry) end
+                    if entry.count == 0 then remove(identity, entry) end
                     error(called and err or accepted)
                 end
             end)
@@ -71,16 +72,17 @@ return function(api, scope, mods, registry)
         if inventory then listen("inventoryChanged", api.events.onInventoryChanged, deliverObjects) end
         if tracked then listen("trackedQuestChanged", api.events.onTrackedQuestChanged, deliverQuest) end
         if life then listen("lifeChanged", api.events.onLifeChanged, deliverLife) end
-        if entry.count == 0 then remove(id, entry)
+        if entry.count == 0 then remove(identity, entry)
         elseif not timer then timer = assert(LoopInGameThreadWithDelay(1000, heartbeat)) end
     end
 
     local function register(id, generation)
         if closed then return end
-        local before = running[id]
+        local identity = type(id) == "string" and id:lower()
+        local before = running[identity]
         local ok, reason = pcall(attach, id, generation)
         if not ok then
-            if running[id] and running[id] ~= before then remove(id, running[id]) end
+            if running[identity] and running[identity] ~= before then remove(identity, running[identity]) end
             print("[TrollheimRuntime] " .. tostring(id) .. ": " .. tostring(reason) .. "\n")
         end
     end

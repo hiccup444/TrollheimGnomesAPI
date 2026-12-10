@@ -60,7 +60,28 @@ fs::path data_path(const fs::path& root, std::string_view id) {
     if (id.empty() || id.size() > 64 || letters.find(id.front()) == letters.npos ||
         id.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-") != id.npos)
         throw std::invalid_argument("Invalid world data mod ID");
-    return root / L"Staging" / L"TrollheimModData" / ("m-" + std::string(id) + ".json");
+    auto canonical = [](std::wstring name) {
+        for (auto& c : name) if (c >= L'A' && c <= L'Z') c += L'a' - L'A';
+        return name;
+    };
+    const auto parent = root / L"Staging" / L"TrollheimModData";
+    const auto name = canonical(L"m-" + std::wstring(id.begin(), id.end()) + L".json");
+    const auto path = parent / name;
+    if (!directory(parent, true)) return path;
+    Handle dir(CreateFileW(parent.c_str(), FILE_READ_ATTRIBUTES, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                          nullptr, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT, nullptr));
+    if (dir.value == INVALID_HANDLE_VALUE) fail("Inspect world data directory");
+    FILE_CASE_SENSITIVE_INFO flags{};
+    if (GetFileInformationByHandleEx(dir.value, FileCaseSensitiveInfo, &flags, sizeof(flags))
+        && !(flags.Flags & FILE_CS_FLAG_CASE_SENSITIVE_DIR)) return path;
+    // Older files used the casing supplied by the mod. Reuse the one matching file.
+    std::optional<fs::path> existing;
+    for (const auto& entry : fs::directory_iterator(parent)) {
+        if (canonical(entry.path().filename().native()) != name) continue;
+        if (existing) throw std::runtime_error("Multiple world data files match this mod ID");
+        existing = entry.path();
+    }
+    return existing.value_or(path);
 }
 void validate_bytes(std::string_view text) {
     if (text.empty() || text.size() > max_bytes) throw std::runtime_error("World data exceeds size limit or is empty");
@@ -96,16 +117,12 @@ std::optional<std::string> read(const fs::path& root, std::string_view id) {
     return read_file(data_path(resolve_root(root), id));
 }
 
-void commit(const fs::path& root, std::string_view id, const std::optional<std::string>& expected,
-            std::string_view document) {
+Prepared::Prepared(fs::path file) : path(std::move(file)) {}
+Prepared::~Prepared() { if (!path.empty()) DeleteFileW(path.c_str()); }
+
+std::unique_ptr<Prepared> prepare(const fs::path& root, std::string_view document) {
     validate_bytes(document);
-    std::lock_guard lock(writers);
     const auto resolved = resolve_root(root);
-    const auto destination = data_path(resolved, id);
-    if (read_file(destination) != expected)
-        throw std::runtime_error("World data changed during the update");
-    if (expected && *expected == document) return;
-    ensure_directory(destination.parent_path());
     // Native world slots are directories. A temporary file beside those slots
     // stays on their volume without entering the tree copied by a save.
     fs::path temp;
@@ -122,11 +139,34 @@ void commit(const fs::path& root, std::string_view id, const std::optional<std::
             || done != document.size()) throw std::runtime_error("Incomplete world data write");
         if (!FlushFileBuffers(handle.value)) fail("Flush world data file");
         handle.close();
-        if (!MoveFileExW(temp.c_str(), destination.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
-            fail("Commit world data file");
+        return std::make_unique<Prepared>(temp);
     } catch (...) {
         DeleteFileW(temp.c_str());
         throw;
     }
+}
+
+void publish(const fs::path& root, std::string_view id, const std::optional<std::string>& expected,
+             Prepared& pending) {
+    std::lock_guard lock(writers);
+    const auto resolved = resolve_root(root);
+    if (resolved != pending.path.parent_path()) throw std::runtime_error("World data save directory changed");
+    const auto destination = data_path(resolved, id);
+    if (read_file(destination) != expected) throw std::runtime_error("World data changed during the update");
+    ensure_directory(destination.parent_path());
+    if (!MoveFileExW(pending.path.c_str(), destination.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
+        fail("Commit world data file");
+    pending.path.clear();
+}
+
+void commit(const fs::path& root, std::string_view id, const std::optional<std::string>& expected,
+            std::string_view document) {
+    if (expected && *expected == document) {
+        validate_bytes(document);
+        if (read(root, id) != expected) throw std::runtime_error("World data changed during the update");
+        return;
+    }
+    auto staged = prepare(root, document);
+    publish(root, id, expected, *staged);
 }
 }

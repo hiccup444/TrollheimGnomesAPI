@@ -7,7 +7,7 @@ local pages = {}
 -- Native callers use the same owning handle as the menu service. An old
 -- menu state or a replaced page cannot edit the current owner's settings.
 function native.access(id, generation, op, arg)
-    local page = pages[id]
+    local page = pages[id:lower()]
     if not page or page.generation ~= generation or not page.handle:isRegistered() then
         return nil, "Native settings page is not registered"
     end
@@ -29,8 +29,9 @@ function native.access(id, generation, op, arg)
 end
 
 function native.register(id, generation)
-    assert(type(id) == "string" and id:match("^[A-Za-z][A-Za-z0-9_%-]*$"), "invalid native mod ID")
+    assert(type(id) == "string" and #id <= 64 and id:match("^[A-Za-z][A-Za-z0-9_%-]*$"), "invalid native mod ID")
     assert(math.type(generation) == "integer" and generation > 0, "invalid native settings generation")
+    local identity = id:lower()
     local path = mods .. id .. "/dlls/main.dll"
     local describe = assert(package.loadlib(path, "TrollheimDescribeV1"))
     local apply = assert(package.loadlib(path, "TrollheimApplyV1"))
@@ -52,16 +53,18 @@ function native.register(id, generation)
         end
         keys[i], schema[key] = key, row
     end
+    local prior = pages[identity]
+    if prior then prior.stop() end
     local handle = settings.register(id, schema, {label=title, file=file})
     local page = {handle=handle, schema=schema, generation=generation}
-    pages[id] = page
+    pages[identity] = page
     local applied, failures = {}, {}
     local revision, nextRetry, timer
     local active, tick = true, 0
     local function stop()
         if not active then return end
         active = false
-        if pages[id] == page then pages[id] = nil end
+        if pages[identity] == page then pages[identity] = nil end
         if timer then
             local old = timer
             timer = nil
@@ -116,6 +119,7 @@ function native.register(id, generation)
             end
         end
     end
+    page.stop = stop
     local scheduled, result = pcall(LoopInGameThreadWithDelay, 100, poll)
     if not scheduled or not result then stop(); error(result or "Could not schedule native settings", 0) end
     timer = result

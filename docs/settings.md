@@ -4,6 +4,8 @@ For a native DLL, see [Register settings from C++](cpp-settings.md).
 
 For a Lua mod, call `api.settings.register` once in your mod's `Scripts/main.lua`. Use the installed mod folder name as the ID and your published mod title as the label. The API builds the rows, handles mouse and controller input and saves edits. Your mod reads the values when applying them.
 
+Mod IDs use up to 64 ASCII characters. Start with a letter and use letters, digits, underscores or hyphens after it. IDs are case-insensitive across the API. The menu shows the spelling from registration. Setting keys and choice IDs keep their case.
+
 ## Register a page
 
 For a mod installed in `Mods/TrailMarkers`, this creates the section **Trail Markers (TrailMarkers)**.

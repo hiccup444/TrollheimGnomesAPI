@@ -54,18 +54,21 @@ local function listen(callback)
     local sub = {callback=callback}
     subscribers[sub] = true
     if not timer then
-        local handle
+        local handle, lastError
         local ok, result = pcall(LoopInGameThreadWithDelay, 250, function()
             if timer ~= handle then return end
             local sampled, reason = pcall(sample)
-            if not sampled then
-                for listener in pairs(subscribers) do listener.callback = nil end
-                subscribers = {}
-                reset()
-                print("[TrollheimAPI] Backpack listener unavailable: " .. tostring(reason) .. "\n")
+            if sampled then
+                lastError = nil
+            elseif lastError ~= tostring(reason) then
+                lastError = tostring(reason)
+                print("[TrollheimAPI] Retrying backpack sample: " .. lastError .. "\n")
             end
         end)
-        if not ok then stop(sub); return nil, tostring(result) end
+        if not ok or not result then
+            stop(sub)
+            return nil, tostring(result or "Could not schedule backpack listener")
+        end
         timer, handle = result, result
     end
     return function() stop(sub) end

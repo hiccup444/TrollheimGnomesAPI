@@ -4,6 +4,48 @@ Load the library with `local api = require("TrollheimAPI")`. Read or change live
 
 For periodic work, use `api.observe` or `LoopInGameThreadWithDelay`. This keeps the callback and its Unreal objects on the game thread. A `LoopAsync` that queues `ExecuteInGameThread` on every tick can overlap other callbacks in the same mod's Lua state.
 
+## Check runtime requirements
+
+Call `api.checkRequirements(minimum, functions, properties)` before enabling a feature that depends on those members. It returns `true` on success or `nil, reason` on failure. The minimum uses three decimal components. A version-only check can run at startup. Run reflected checks on the game thread when the owning class is loaded. The check looks for actual functions and properties, including inherited properties. It checks their presence; a change to a function signature or a property's type needs its own check.
+
+```lua
+local loaded, api = pcall(require, "TrollheimAPI")
+if not loaded or type(api) ~= "table" or type(api.checkRequirements) ~= "function" then
+    print("[PackReport] Install Trollheim API 1.0.0 or newer with runtime requirement checks.\n")
+    return
+end
+
+ExecuteInGameThread(function()
+    local ok, reason = api.checkRequirements("1.0.0",
+        {"/Script/VallhundGame.OL_InventoryComponent:GetItemCountById"},
+        {"/Script/VallhundGame.OL_InventoryComponent:InventoryList"})
+    if not ok then
+        print("[PackReport] " .. reason .. "\n")
+        return
+    end
+    -- Register the backpack feature here.
+end)
+```
+
+An unloaded Blueprint can become available after entering a world. Check its requirements from the feature's player-ready callback. `api.referenceBuild` identifies the build used to generate the reference.
+
+## Handle errors
+
+Use `api.try(fn, ...)` when you want one calling convention across Lua services. On success it returns `true` followed by the original values, including a saved `false` or a missing key. A thrown error or a service result of `nil, reason` or `false, reason` returns `false, reason`. For methods, pass the object as the first argument.
+
+```lua
+local ok, enabled = api.try(store.read, store, "enabled")
+if not ok then
+    print("[CampJournal] Could not read enabled: " .. enabled .. "\n")
+elseif enabled == nil then
+    enabled = true
+end
+```
+
+With direct calls, use each service's documented result. A missing gameplay object during travel is normal. Settings and world-data calls can return a reason for failed reads or writes. Invalid arguments to low-level helpers can throw. In C++, storage and settings can throw; the HUD helper returns a boolean and fills an error string.
+
+Gameplay observers and backpack, life and quest subscriptions skip unavailable samples and retry. An exception from your gameplay observer or event callback stops that subscription and is logged in `UE4SS.log`. World-data readiness callbacks have a separate lifecycle: a failed setup is logged and the watcher can run again when another world becomes ready. Keep cleanup functions safe to call when the old world is gone.
+
 ## Wait for the player
 
 `api.session()` reports `awaiting_world`, `awaiting_controller`, `awaiting_player` or `ready`. A ready session gives you `world`, `controller` and the playable gnome in `pawn`.

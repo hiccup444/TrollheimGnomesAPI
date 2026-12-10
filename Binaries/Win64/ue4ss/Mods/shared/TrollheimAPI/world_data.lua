@@ -146,7 +146,7 @@ local function readMany(handle, keys, encoded)
     return result
 end
 
-local function update(handle, values, removeKeys, encoded)
+local function update(handle, values, removeKeys, encoded, submit)
     local store = activeStore(handle)
     if type(values) ~= "table" or getmetatable(values) ~= nil or not json.isObject(values) then
         error("Expected a table of world data keys and values", 0)
@@ -171,10 +171,120 @@ local function update(handle, values, removeKeys, encoded)
     -- Validate all submitted values even when they appear equal to stored data.
     local text = json.encode(doc)
     if not changed then return true end
-    return commit(store, before, text)
+    return (submit or commit)(store, before, text)
+end
+
+local startWrite, finishWrite
+local function discard(job)
+    if job.ticket then
+        finishWrite(job.ticket, false)
+        job.ticket = nil
+    end
+end
+local jobType = {__gc=discard}
+local function startAsync(handle, values, removes, encoded, done)
+    assert(type(done) == "function", "Expected world data completion callback")
+    local function complete(ok, reason)
+        local called, err = pcall(done, ok, reason)
+        if not called then print("[TrollheimAPI] World data completion failed: " .. tostring(err) .. "\n") end
+    end
+    local queued = false
+    update(handle, values, removes, encoded, function(store, before, text)
+        if not startWrite then
+            local dll = assert(folder) .. "TrollheimRuntime/Scripts/WorldData.dll"
+            finishWrite = assert(package.loadlib(dll, "FinishWorldDataV1"))
+            startWrite = assert(package.loadlib(dll, "PrepareWorldDataV1"))
+        end
+        local job = setmetatable({}, jobType)
+        local ticket, err = startWrite(store.context.root, store.id, before, text)
+        if not ticket then error(err, 0) end
+        job.ticket = ticket
+        local timer
+        local function poll()
+            if not job.ticket then return end
+            local active, why = guarded(activeStore, handle)
+            local ok, reason
+            if active then
+                ok, reason = finishWrite(ticket, true)
+                if ok == false then return end
+                job.ticket = nil
+            else
+                discard(job)
+                reason = why
+            end
+            CancelDelayedAction(timer)
+            complete(ok, reason)
+        end
+        local ok, result = pcall(LoopInGameThreadWithDelay, 50, poll)
+        if not ok or not result then discard(job); error(result or "Cannot schedule world data completion", 0) end
+        timer, queued = result, true
+        return true
+    end)
+    if not queued then complete(true) end
+    return true
+end
+
+---@class TrollheimWriteBuffer
+---@field write fun(self: TrollheimWriteBuffer, key: string, value: any): boolean?, string?
+---@field remove fun(self: TrollheimWriteBuffer, key: string): boolean?, string?
+---@field flush fun(self: TrollheimWriteBuffer): boolean?, string?
+---@field flushAsync fun(self: TrollheimWriteBuffer, done: fun(ok:boolean?, reason:string?)): boolean?, string?
+---@field clear fun(self: TrollheimWriteBuffer): boolean?, string?
+local function buffer(handle)
+    local pending, bytes, busy = {}, 0, false
+    local function stage(key, text)
+        if busy then error("World data buffer flush already in progress", 0) end
+        checkKey(key)
+        local prior = pending[key]
+        local size = bytes + (prior == nil and #key or 0) + (text and #text or 0) - (prior and #prior or 0)
+        if size > json.limit then error("Buffered world data exceeds 256 KiB", 0) end
+        pending[key], bytes = text, size
+        return true
+    end
+    local function write(key, value)
+        if value == nil then error("Use remove to delete a key", 0) end
+        return stage(key, json.encode(value))
+    end
+    local function flush(done)
+        if busy then error("World data buffer flush already in progress", 0) end
+        local writes, removes = {}, {}
+        for key, text in pairs(pending) do
+            if text then writes[key] = text else removes[#removes+1] = key end
+        end
+        if done then
+            assert(type(done) == "function", "Expected world data completion callback")
+            busy = true
+            return startAsync(handle, writes, removes, true, function(ok, err)
+                busy = false
+                if ok then pending, bytes = {}, 0 end
+                done(ok, err)
+            end)
+        end
+        update(handle, writes, removes, true)
+        pending, bytes = {}, 0
+        return true
+    end
+    return {
+        write=function(_, key, value) return guarded(write, key, value) end,
+        remove=function(_, key) return guarded(stage, key, false) end,
+        flush=function() return guarded(flush) end,
+        flushAsync=function(_, done)
+            if busy then return nil, "World data buffer flush already in progress" end
+            if type(done) ~= "function" then return nil, "Expected world data completion callback" end
+            local ok, reason = guarded(flush, done)
+            if not ok then busy = false end
+            return ok, reason
+        end,
+        clear=function()
+            if busy then return nil, "World data buffer flush already in progress" end
+            pending, bytes = {}, 0
+            return true
+        end
+    }
 end
 
 ---@class TrollheimWorldStore
+---@field buffer fun(self: TrollheimWorldStore): TrollheimWriteBuffer
 ---@field read fun(self: TrollheimWorldStore, key: string): any?, string?
 ---@field readMany fun(self: TrollheimWorldStore, keys: string[]): table<string,any>?, string?
 ---@field readJson fun(self: TrollheimWorldStore, key: string): string?, string?
@@ -182,7 +292,7 @@ end
 ---@field writeJson fun(self: TrollheimWorldStore, key: string, text: string): boolean?, string?
 ---@field remove fun(self: TrollheimWorldStore, key: string): boolean?, string?
 ---@field update fun(self: TrollheimWorldStore, values: table<string, any>, removeKeys?: string[]): boolean?, string?
-local methods = {}
+local methods = {buffer=buffer}
 for _, op in ipairs({"read", "readJson", "write", "writeJson", "remove"}) do
     methods[op] = function(self, key, value) return guarded(access, self, op, key, value) end
 end
@@ -209,13 +319,14 @@ function worldData.open(id) return guarded(open, id) end
 -- C++ holds an opaque token. Every operation still checks the native world's
 -- identity and restore barrier, including calls made through an older handle.
 local sessions, nextToken = {}, 0
+local nextWrite, outcomes, completed, cursor = 0, {}, {}, 0
 local function nativeToken(handle)
     local store = stores[handle]
-    local entry = sessions[store.id]
+    local entry = sessions[store.id:lower()]
     if not entry or stores[entry.store].context ~= store.context then
         nextToken = nextToken + 1
         entry = {store=handle, token=tostring(nextToken)}
-        sessions[store.id] = entry
+        sessions[store.id:lower()] = entry
     end
     return entry.token
 end
@@ -225,8 +336,29 @@ function bridge.call(op, id, token, key, payload)
         if not store then return nil, reason end
         return nativeToken(store)
     end
-    local entry = sessions[id]
+    if op == "writeStatus" then
+        local result = outcomes[tonumber(key)]
+        if not result or type(id) ~= "string" or result.id ~= id:lower() or result.token ~= token then return "expired" end
+        if result.value == "failed" then return "failed: " .. tostring(result.reason) end
+        return result.value or "pending"
+    end
+    local entry = type(id) == "string" and sessions[id:lower()]
     if not entry or entry.token ~= token then return nil, "This world data handle has expired" end
+    if op == "updateAsyncJson" then
+        nextWrite = nextWrite + 1
+        local sequence = nextWrite
+        local result = {id=id:lower(), token=token}
+        local ok, reason = guarded(startAsync, entry.store, key, payload, true, function(success, why)
+            result.value, result.reason = success and "committed" or "failed", why
+            cursor = cursor % 128 + 1
+            if completed[cursor] then outcomes[completed[cursor]] = nil end
+            completed[cursor] = sequence
+            if not success then print("[TrollheimAPI] " .. id .. " world data write failed: " .. tostring(why) .. "\n") end
+        end)
+        if not ok then return nil, reason end
+        outcomes[sequence] = result
+        return tostring(sequence)
+    end
     if op == "readJson" then return entry.store:readJson(key) end
     if op == "readManyJson" then return guarded(readMany, entry.store, key, true) end
     if op == "updateJson" then

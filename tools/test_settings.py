@@ -66,6 +66,9 @@ def main():
             assert(#settings.list()==0)
         ''')
         owner.execute(register)
+        consumer.execute('assert(settings.read("dEMo","Visible") and #settings.list()==1)')
+        owner.execute('assert(not pcall(settings.register,"demo",{X={kind="boolean",default=true}}))')
+        owner.execute('assert(not pcall(settings.register,string.rep("a",65),{X={kind="boolean",default=true}}))')
         owner.execute("""
             assert(math.type(h:get("Scale"))=="float")
             for _, bad in ipairs({0/0,math.huge,-math.huge,-0.51,1.11,"abc"}) do
@@ -188,7 +191,7 @@ def main():
             h:unregister()
         ''')
         assert shared[old_slot] is True
-        assert {value for key, value in shared.items() if key.endswith("/Kinds/Pick")} == {True, ""}
+        assert {value for key, value in shared.items() if key.lower().endswith("/kinds/pick")} == {True, ""}
 
         native = source.with_name("native.lua")
         shutil.copyfile(SOURCE.with_name("native.lua"), native)

@@ -113,15 +113,47 @@ cmake --build build --config Game__Shipping__Win64 --target NativeWorldNotes
 cmake --install build --config Game__Shipping__Win64 --component WorldNotes --prefix stage
 ```
 
+## Buffer frequent changes
+
+For a position, timer or counter that changes often, create one buffer per restored world. Each staged edit replaces the earlier edit for that key in memory. Staging touches no files. Flush on a meaningful checkpoint while the world is active. A successful flush applies every pending set and removal in one atomic update. Use a synchronous flush when a following game save must include the edit. For routine checkpoints, use the background write path below.
+
+```lua
+local pending = store:buffer()
+-- Called as the gnome moves.
+assert(pending:write("distance", distance))
+-- Called at the checkpoint.
+local ok, reason = pending:flush()
+if not ok then print("[Trail] " .. reason .. "\n") end
+```
+
+In C++, keep `auto pending = store.buffer();`, call `pending.write_json("distance", std::to_string(distance));`, then `pending.flush();` on the game thread. C++ copies the supplied JSON and validates it on flush. Lua snapshots the value when staged. Both buffers accept `remove` and `clear`. A buffer can hold up to 256 KiB of keys and payloads. The final serialized document must also fit the world data limit.
+
+Flush failures preserve pending edits for an explicit retry or correction. Ordinary reads see committed values. Discarding a buffer discards pending edits. Game saves include changes flushed before the save begins. Travel expires the underlying store, so a buffer from an old world cannot flush into a new one.
+
+### Flush in the background
+
+```lua
+local accepted, reason = pending:flushAsync(function(ok, writeError)
+    if not ok then print("[Trail] Checkpoint failed: " .. writeError .. "\n") end
+end)
+if not accepted then print("[Trail] Could not start checkpoint: " .. reason .. "\n") end
+```
+
+The callback runs on the game thread. It can run before `flushAsync` returns when the values already match. Keep using a buffer after completion. Edits, clears and extra flushes on that buffer return an error while a write is in flight. On failure its pending values remain available.
+
+In C++, call `pending.flush_async()` and check `pending.finish()` on a later game-thread tick. It returns false while pending, returns true and clears the buffer on success, and throws on failure with pending edits retained. A mod that already builds batches can call `store.update_async(writes, removals)` directly and pass its receipt to `store.write_finished(receipt)`. A runtime keeps all pending native receipts and the latest 128 completions. Checking an older completion throws an expired-receipt error. If a receipt expires, read the stored values before deciding whether to retry.
+
+The runtime accepts up to eight background writes across mods. A worker writes and flushes a private temporary file outside the slots copied by Trollheim. Back on the game thread the runtime checks the world and compares the saved bytes before publishing the replacement. Travel or a conflict abandons the prepared file. A game save started before completion may capture the previous value. Reading the source, JSON processing, the final comparison and file replacement still run on the game thread. Buffer fast-changing values and keep documents small, especially on slow disks.
+
 ## File format and limits
 
-The API uses the save directory reported by the game, including a relocated SaveGames folder. Each mod gets one UTF-8 JSON document per save. Its name is `TrollheimModData/m-<ModId>.json` inside the slot folder. Include that directory when copying, sharing or backing up worlds. Writes update the active staging copy. To retain the latest change when leaving a world, let the game finish saving.
+The API uses the save directory reported by the game, including a relocated SaveGames folder. Each mod gets one UTF-8 JSON document per save. New files use `TrollheimModData/m-<lowercase-mod-id>.json` inside the slot folder. An existing file with different letter casing keeps its name. If a case-sensitive folder contains two matching files, the operation fails so you can choose which copy to keep. Include that directory when copying, sharing or backing up worlds. Writes update the active staging copy. To retain the latest change when leaving a world, let the game finish saving.
 
 - Use your mod folder ID, starting with an ASCII letter followed by letters, digits, underscores or hyphens, up to 64 characters. Windows treats file name case as equivalent.
 - A key can contain 1 to 128 UTF-8 bytes and cannot contain control characters. The complete serialized mod document can use up to 256 KiB. Keep stored values to at most 32 levels of nesting.
 - Signed 64-bit integers and finite double-precision values round-trip. Store larger numeric identifiers, including unsigned 64-bit IDs above `INT64_MAX`, as decimal strings.
 - Reads return independent values. To change a table, edit it and write it back. Each successful write atomically replaces the mod document. Read and write errors preserve the existing file.
-- Disk access is synchronous. Write at gameplay checkpoints or after a meaningful change. Keep frequent samples in memory and group related fields in one write.
+- Ordinary reads and immediate writes are synchronous. Buffer frequent samples and use a background flush for routine checkpoints.
 
 The JSON codec uses Lunajson 1.2.4. The bundled parser rejects duplicate object keys and out-of-range integer literals and limits nesting. The encoder and decoder include the upstream MIT license. [Lunajson](https://github.com/grafi-tt/lunajson/tree/1.2.4)
 

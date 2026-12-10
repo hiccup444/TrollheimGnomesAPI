@@ -1,4 +1,5 @@
 local api = require("TrollheimAPI")
+TrollheimCheckRequirementsV1 = api.checkRequirements
 TrollheimHudNotifyV1 = api.hud.notify
 local worldBridge = require("TrollheimAPI.world_data").bridge
 TrollheimWorldDataV1 = worldBridge.call
@@ -19,9 +20,10 @@ end
 
 local observers, closed = {}, false
 local function attach(id, generation)
-    assert(type(id) == "string" and id:match("^[A-Za-z][A-Za-z0-9_%-]*$"), "invalid native observer ID")
+    assert(type(id) == "string" and #id <= 64 and id:match("^[A-Za-z][A-Za-z0-9_%-]*$"), "invalid native observer ID")
     assert(generation == true or (math.type(generation) == "integer" and generation > 0), "invalid native observer registration")
-    local previous = observers[id]
+    local identity = id:lower()
+    local previous = observers[identity]
     if previous and previous.generation == generation then return end
     local path = mods .. id .. "/dlls/main.dll"
     local options = assert(package.loadlib(path, "TrollheimObserveOptionsV1"))
@@ -34,7 +36,7 @@ local function attach(id, generation)
     local entry = {generation=generation}
     entry.stop = api.observe({intervalMs=ms, inventory=pack, party=party, map=map, components=names,
                         alive=alive, timeOfDay=timeOfDay, partyChanges=partyChanges, quests=quests, partyDeltas=partyDeltas}, function(frame)
-        if observers[id] ~= entry then return end
+        if observers[identity] ~= entry then return end
         local s, inv = frame.session, frame.inventory
         local args = {s.phase, frame.worldChanged, frame.playerChanged, address(s.world),
             address(s.controller), address(s.pawn), frame.authority == nil and -1 or (frame.authority and 1 or 0),
@@ -88,12 +90,12 @@ local function attach(id, generation)
             ok, reason = deliver(generation, table.unpack(args))
         end
         if not ok then
-            if observers[id] == entry then observers[id] = nil end
+            if observers[identity] == entry then observers[identity] = nil end
             entry.stop()
             if ok ~= false then error(reason or "Native observer failed", 0) end
         end
     end)
-    observers[id] = entry
+    observers[identity] = entry
     if previous then previous.stop() end
 end
 

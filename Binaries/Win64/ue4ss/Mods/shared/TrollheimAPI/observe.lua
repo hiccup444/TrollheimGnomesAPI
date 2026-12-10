@@ -50,7 +50,7 @@ local function observe(options, sample)
         components[name] = assert(api.components[name], "unknown player component: " .. tostring(name))
     end
     local lastWorld, lastController, lastPawn, lastPhase
-    local timer, stopped
+    local timer, stopped, lastError
     local function stop()
         if stopped then return end
         stopped = true
@@ -59,16 +59,14 @@ local function observe(options, sample)
     end
     timer = LoopInGameThreadWithDelay(interval, function()
         if stopped then return end
-        local ok, message = pcall(function()
+        local ok, frame = pcall(function()
             local s = api.session()
-            local worldChanged, controllerChanged, pawnChanged
-            lastWorld, worldChanged = track(lastWorld, s.world)
-            lastController, controllerChanged = track(lastController, s.controller)
-            lastPawn, pawnChanged = track(lastPawn, s.pawn)
+            local world, worldChanged = track(lastWorld, s.world)
+            local controller, controllerChanged = track(lastController, s.controller)
+            local pawn, pawnChanged = track(lastPawn, s.pawn)
             worldChanged = worldChanged or lastPhase == nil
             local frame = {session=s, worldChanged=worldChanged, playerChanged=worldChanged
                 or controllerChanged or pawnChanged or s.phase ~= lastPhase}
-            lastPhase = s.phase
             if s.phase == "ready" then
                 if wantAlive then frame.alive = alive(s.pawn) end
                 if wantTime then frame.timeOfDay = api.time.snapshot(s.world) end
@@ -97,9 +95,18 @@ local function observe(options, sample)
                     end
                 end
             end
-            sample(frame)
+            lastWorld, lastController, lastPawn, lastPhase = world, controller, pawn, s.phase
+            return frame
         end)
         if not ok then
+            local reason = tostring(frame)
+            if reason ~= lastError then print("[TrollheimAPI] Retrying gameplay sample: " .. reason .. "\n") end
+            lastError = reason
+            return
+        end
+        lastError = nil
+        local delivered, message = pcall(sample, frame)
+        if not delivered then
             stop()
             print("[TrollheimAPI] Stopped gameplay observer: " .. tostring(message) .. "\n")
         end

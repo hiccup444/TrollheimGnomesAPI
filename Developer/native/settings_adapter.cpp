@@ -168,7 +168,7 @@ void set_many(const std::vector<Change>& changes) {
 }
 Registration::Registration(std::string id) : id_(std::move(id)) {
     const auto first = id_.empty() ? ' ' : id_.front();
-    if (!((first >= 'A' && first <= 'Z') || (first >= 'a' && first <= 'z')) ||
+    if (id_.size() > 64 || !((first >= 'A' && first <= 'Z') || (first >= 'a' && first <= 'z')) ||
         id_.find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-") != std::string::npos)
         throw std::invalid_argument("Invalid Trollheim settings mod ID");
     std::lock_guard lock(lifetime);
@@ -182,10 +182,15 @@ void Registration::attach(RC::CStringView name, Lua& main) {
     std::lock_guard lock(lifetime);
     if (owner != this) return;
     const auto next = ++generation;
-    service = nullptr;
-    main.execute_string("TrollheimNativePages = TrollheimNativePages or {}; TrollheimNativePages['"
-        + id_ + "'] = " + std::to_string(next));
     service = &main;
+    try {
+        main.execute_string("if TrollheimRegisterSettingsV1 then TrollheimRegisterSettingsV1('"
+            + id_ + "', " + std::to_string(next) + ") else TrollheimNativePages = TrollheimNativePages or {}; "
+            "TrollheimNativePages['" + id_ + "'] = " + std::to_string(next) + " end");
+    } catch (...) {
+        if (owner == this && generation == next) service = nullptr;
+        throw;
+    }
 }
 void Registration::detach(RC::CStringView name, Lua& main) {
     if (!menu(name)) return;

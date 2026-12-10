@@ -214,6 +214,63 @@ Store Client::open() const {
 }
 Store::Store(std::weak_ptr<Binding> binding, std::string id, std::string token)
     : binding_(std::move(binding)), id_(std::move(id)), token_(std::move(token)) {}
+namespace {
+class FinishedWriteError : public std::runtime_error { using std::runtime_error::runtime_error; };
+}
+WriteBuffer Store::buffer() const { return WriteBuffer(*this); }
+WriteBuffer::WriteBuffer(Store store) : store_(std::move(store)) {}
+WriteBuffer::WriteBuffer(WriteBuffer&& other) : store_(other.store_) {
+    pending_.swap(other.pending_);
+    receipt_.swap(other.receipt_);
+    bytes_ = std::exchange(other.bytes_, 0);
+}
+void WriteBuffer::stage(std::string key, std::optional<std::string> value) {
+    if (!receipt_.empty()) throw std::logic_error("World data buffer flush already in progress");
+    if (key.empty() || key.size() > 128) throw std::invalid_argument("Invalid world data key length");
+    const auto prior = pending_.find(key);
+    const auto size = bytes_ + (prior == pending_.end() ? key.size() : 0)
+        - (prior != pending_.end() && prior->second ? prior->second->size() : 0)
+        + (value ? value->size() : 0);
+    if (size > 256 * 1024) throw std::length_error("Buffered world data exceeds 256 KiB");
+    pending_.insert_or_assign(std::move(key), std::move(value));
+    bytes_ = size;
+}
+void WriteBuffer::write_json(std::string key, std::string json) {
+    stage(std::move(key), std::move(json));
+}
+void WriteBuffer::remove(std::string key) { stage(std::move(key), std::nullopt); }
+void WriteBuffer::clear() {
+    if (!receipt_.empty()) throw std::logic_error("World data buffer flush already in progress");
+    pending_.clear();
+    bytes_ = 0;
+}
+void WriteBuffer::flush() { submit(false); }
+void WriteBuffer::flush_async() { receipt_ = submit(true); }
+bool WriteBuffer::finish() {
+    if (receipt_.empty()) throw std::logic_error("No world data flush in progress");
+    try {
+        if (!store_.write_finished(receipt_)) return false;
+    } catch (const FinishedWriteError&) {
+        receipt_.clear();
+        throw;
+    }
+    receipt_.clear();
+    clear();
+    return true;
+}
+std::string WriteBuffer::submit(bool async) {
+    if (!receipt_.empty()) throw std::logic_error("World data buffer flush already in progress");
+    std::vector<JsonWrite> writes;
+    std::vector<std::string> removes;
+    for (const auto& [key, value] : pending_) {
+        if (value) writes.push_back({key, *value});
+        else removes.push_back(key);
+    }
+    if (async) return store_.update_async(writes, removes);
+    store_.update(writes, removes);
+    clear();
+    return {};
+}
 std::optional<std::string> Store::read_json(std::string_view key) const {
     return call(binding_, "readJson", id_, token_, key);
 }
@@ -245,19 +302,36 @@ void Store::write_json(std::string_view key, std::string_view json) const {
 void Store::remove(std::string_view key) const {
     if (!call(binding_, "remove", id_, token_, key)) throw std::runtime_error("World data removal failed");
 }
+namespace {
+void push_update(const Lua& lua, const std::vector<JsonWrite>& values, const std::vector<std::string>& remove_keys) {
+    auto writes = lua.prepare_new_table();
+    std::set<std::string_view> seen;
+    for (const auto& value : values) {
+        if (!seen.insert(value.key).second) throw std::invalid_argument("Duplicate key to write: " + value.key);
+        lua.set_string(value.key);
+        lua.set_string(value.json);
+        writes.fuse_pair();
+    }
+    writes.make_local();
+    push_keys(lua, remove_keys);
+}
+}
+std::string Store::update_async(const std::vector<JsonWrite>& values, const std::vector<std::string>& remove_keys) const {
+    auto receipt = request(binding_, "updateAsyncJson", id_, token_, [&](const Lua& lua) { push_update(lua, values, remove_keys); });
+    if (!receipt) throw std::runtime_error("World data write was not scheduled");
+    return *receipt;
+}
+bool Store::write_finished(std::string_view receipt) const {
+    auto value = call(binding_, "writeStatus", id_, token_, receipt);
+    if (!value) throw std::runtime_error("World data write receipt unavailable");
+    if (*value == "expired") throw FinishedWriteError("World data write receipt expired");
+    if (value->starts_with("failed: ")) throw FinishedWriteError(value->substr(8));
+    if (*value == "pending") return false;
+    if (*value != "committed") throw std::runtime_error("Unexpected world data write status");
+    return true;
+}
 void Store::update(const std::vector<JsonWrite>& values, const std::vector<std::string>& remove_keys) const {
-    auto result = request(binding_, "updateJson", id_, token_, [&](const Lua& lua) {
-        auto writes = lua.prepare_new_table();
-        std::set<std::string_view> seen;
-        for (const auto& value : values) {
-            if (!seen.insert(value.key).second) throw std::invalid_argument("Duplicate key to write: " + value.key);
-            lua.set_string(value.key);
-            lua.set_string(value.json);
-            writes.fuse_pair();
-        }
-        writes.make_local();
-        push_keys(lua, remove_keys);
-    });
+    auto result = request(binding_, "updateJson", id_, token_, [&](const Lua& lua) { push_update(lua, values, remove_keys); });
     if (!result) throw std::runtime_error("World data update failed");
 }
 }

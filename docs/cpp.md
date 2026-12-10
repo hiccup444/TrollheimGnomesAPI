@@ -75,4 +75,18 @@ The runtime ships its Windows controller reader. If you're changing [menu_input.
 cl /nologo /O2 /MT /LD menu_input.cpp /link Xinput9_1_0.lib User32.lib /OUT:MenuInput.dll
 ```
 
+## Check the installed API
+
+Link `Trollheim::Requirements`, include `<trollheim/requirements.hpp>` and keep a `trollheim::requirements::Client requirements` in your mod. Forward the UE4SS Lua-start and Lua-stop callbacks to `requirements.attach(name, main)` and `requirements.detach(name, main)` as in the [HUD client example](hud-notifications.md). Call the client from the game thread before starting the feature. The lists and version rules match the [Lua requirement check](lua-api.md#check-runtime-requirements).
+
+```cpp
+std::string reason;
+if (!requirements.check("1.0.0",
+        {"/Script/VallhundGame.OL_InventoryComponent:GetItemCountById"},
+        {"/Script/VallhundGame.OL_InventoryComponent:InventoryList"}, reason)) {
+    // Log reason and leave the inventory feature disabled.
+    return;
+}
+```
+
 [Guide contents](../README.md)

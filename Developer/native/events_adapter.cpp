@@ -41,7 +41,7 @@ trollheim::gameplay::QuestSnapshot read_quest(const Lua& lua) {
 
 namespace trollheim::events {
 Subscriptions::Subscriptions(std::string id, Callbacks handlers) : id_(std::move(id)) {
-    if (id_.empty() || id_.find_first_of("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz") != 0 ||
+    if (id_.empty() || id_.size() > 64 || id_.find_first_of("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz") != 0 ||
         id_.find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-") != std::string::npos)
         throw std::invalid_argument("Expected installed mod folder ID");
     if (!handlers.crafted && !handlers.inventory_changed && !handlers.tracked_quest_changed && !handlers.life_changed)

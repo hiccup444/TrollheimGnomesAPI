@@ -33,7 +33,7 @@ def package(label, paths, readme, base=ROOT):
         with zipfile.ZipFile(temp, "w") as archive:
             for name, path in entries:
                 data = path.read_bytes()
-                if path.suffix in TEXT:
+                if path.suffix in TEXT or path.name == "LICENSE":
                     data = data.replace(b"\r\n", b"\n")
                 entry = zipfile.ZipInfo(name)
                 entry.create_system = 3
@@ -51,6 +51,7 @@ def package(label, paths, readme, base=ROOT):
 if __name__ == "__main__":
     mods = ROOT / "Binaries/Win64/ue4ss/Mods"
     runtime = [
+        ROOT / "LICENSE",
         *mods.rglob("*.lua"),
         *mods.rglob("enabled.txt"),
         mods / "TrollheimModSettings/Scripts/MenuInput.dll",

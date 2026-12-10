@@ -4,6 +4,7 @@ The table lists helpers supplied by the Trollheim kit. UE4SS also exposes engine
 
 | Task | Lua | C++ |
 | --- | --- | --- |
+| Check the installed API version and reflected members | [`api.checkRequirements`](lua-api.md#check-runtime-requirements) | [`requirements::Client::check`](cpp.md#check-the-installed-api) |
 | Wait for a playable gnome and detect travel or possession changes | `session`, `onPlayerReady`, `watchWorld`, `observe` | `Observer` with readiness and change flags, borrowed world/controller/pawn |
 | Read local inventory, player names and positions, project the roster on the world map | Direct calls or an observer | Opt-in typed observer data, optional position and map coordinates |
 | Track who appears on or disappears from the current roster | `partyChanges` for a change flag or `partyDeltas` for member details | `party_changes` or `party_deltas` with owned member snapshots. [Party changes](observing-gameplay.md) |

@@ -16,11 +16,20 @@ end
 local nativePages = {}
 local native = require("TrollheimAPI.native")
 TrollheimNativeSettingsV1 = native.access
-for id, generation in pairs(TrollheimNativePages or {}) do
+local closed = false
+local function registerPage(id, generation)
+    if closed then return end
+    local key = type(id) == "string" and id:lower()
+    local previous = key and nativePages[key]
+    if previous and previous.generation == generation then return end
     local ok, stop = pcall(native.register, id, generation)
-    if ok then nativePages[#nativePages+1] = stop
+    if ok then nativePages[key] = {generation=generation, stop=stop}
     else print("[TrollheimModSettings] " .. id .. ": " .. tostring(stop) .. "\n") end
 end
+TrollheimRegisterSettingsV1 = registerPage
+local pending = TrollheimNativePages
+TrollheimNativePages = nil
+for id, generation in pairs(pending or {}) do registerPage(id, generation) end
 local screens, owners = {}, {}
 local tabId = FName("Mods")
 local screenClass = "/Script/Angelscript.GameSettingScreen_AS"
@@ -179,16 +188,19 @@ NotifyOnNewObject(screenClass, requestScan)
 requestScan()
 
 ModRef.OnUnload = function()
+    closed = true
     unload = true
     schedule(nil)
     for _, state in pairs(screens) do
         pcall(detach, state, resolve(state.ref))
     end
-    for _, stop in ipairs(nativePages) do
-        local ok, message = pcall(stop)
+    for _, entry in pairs(nativePages) do
+        local ok, message = pcall(entry.stop)
         if not ok then print("[TrollheimModSettings] " .. tostring(message) .. "\n") end
     end
-    TrollheimNativeSettingsV1 = nil
+    if TrollheimRegisterSettingsV1 == registerPage then
+        TrollheimRegisterSettingsV1, TrollheimNativeSettingsV1 = nil, nil
+    end
     UnregisterHook(clickPath, clickPre, clickPost)
     UnregisterHook(hookPath, pre, post)
 end

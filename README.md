@@ -30,3 +30,7 @@ I plan to add these features after 1.0.0.
 
 - **Custom content.** Lua and C++ mods will be able to register custom items, buildings and cosmetics.
 - **Multiplayer mod compatibility.** Mod authors will be able to mark a mod for all clients and specify compatible versions. After a guest joins and their HUD is ready, the API will show one controller-friendly prompt listing any missing mods or version mismatches. **Continue anyway** will dismiss it for that visit, including after a respawn. **Go back** will leave the lobby and return the guest to the main menu. Joining will stay open to players with or without the API.
+
+## License
+
+I publish the API under the [MIT License](LICENSE). Bundled third-party code retains its own notices.

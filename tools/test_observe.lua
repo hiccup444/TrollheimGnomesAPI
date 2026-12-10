@@ -223,6 +223,21 @@ callbacks[10]()
 assert(questReads == 3 and args.n == 25)
 ModRef.OnUnload()
 
+local originalSummary = api.inventory.summary
+api.inventory.summary = function() error("temporary inventory failure") end
+local deliveries = 0
+api.observe({inventory=true}, function(f)
+    deliveries = deliveries + 1
+    assert(f.worldChanged)
+    error("stop this observer")
+end)
+local id = #callbacks
+callbacks[id]()
+assert(deliveries == 0 and not cancelled[id])
+api.inventory.summary = originalSummary
+callbacks[id]()
+assert(deliveries == 1 and cancelled[id])
+
 local order, scope = {}, api.scope()
 scope:defer(function() table.insert(order, 1) end)
 scope:defer(function() table.insert(order, 2); error("fixture cleanup") end)
