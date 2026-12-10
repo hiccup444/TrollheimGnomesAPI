@@ -1,11 +1,7 @@
 #include <Mod/CppUserModBase.hpp>
 #include <LuaMadeSimple/LuaMadeSimple.hpp>
 #include <trollheim/hud.hpp>
-#include <thread>
-
-namespace RC::Unreal {
-__declspec(dllimport) std::thread::id GetGameThreadId();
-}
+#include "game_thread_lua.hpp"
 
 namespace trollheim::hud {
 using Lua = RC::LuaMadeSimple::Lua;
@@ -28,23 +24,16 @@ void Client::detach(RC::CStringView name, Lua& main) {
 }
 
 bool Client::notify(std::string_view title, std::string_view message, std::string& error) const {
-    if (std::this_thread::get_id() != RC::Unreal::GetGameThreadId()) {
-        error = "HUD notifications require the game thread";
-        return false;
-    }
-    if (title.size() > 4096 || message.size() > 4096 || title.size() + message.size() > 4096) {
-        error = "HUD notification exceeds 4096 UTF-8 bytes";
-        return false;
-    }
-    std::lock_guard lock(mutex_);
-    if (!main_) { error = "TrollheimRuntime is unavailable"; return false; }
-    auto& lua = *main_;
-    struct StackGuard {
-        Lua& lua;
-        int bottom;
-        ~StackGuard() { while (lua.get_stack_size() > bottom) lua.discard_value(-1); }
-    } guard{lua, lua.get_stack_size()};
     try {
+        detail::require_game_thread("HUD notification");
+        if (title.size() > 4096 || message.size() > 4096 || title.size() + message.size() > 4096) {
+            error = "HUD notification exceeds 4096 UTF-8 bytes";
+            return false;
+        }
+        std::lock_guard lock(mutex_);
+        if (!main_) { error = "TrollheimRuntime is unavailable"; return false; }
+        auto& lua = *main_;
+        const detail::LuaStack guard(lua);
         lua.prepare_function_call("TrollheimHudNotifyV1");
         lua.set_string(title);
         lua.set_string(message);
@@ -55,6 +44,8 @@ bool Client::notify(std::string_view title, std::string_view message, std::strin
         error = "Unexpected HUD notification result";
     } catch (const std::exception& e) {
         error = e.what();
+    } catch (...) {
+        error = "HUD notification unavailable";
     }
     return false;
 }

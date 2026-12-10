@@ -48,4 +48,26 @@ trollheim::events::Subscriptions events{"MyMod", {nullptr, backpack_changed}};
 
 Forward the UE4SS Lua-start notification to `events.attach(name, main)` and its matching Lua-stop notification to `events.detach(name, main)`. Use the main Lua instance from each callback. Call `events.stop()` before destroying your mod. Craft and backpack callbacks receive borrowed game objects valid during the call. The `tracked_quest_changed` callback receives two `const trollheim::gameplay::QuestSnapshot&` values. Copy a snapshot to retain it. [Complete example](../Developer/native/event_logger.cpp)
 
+### Put craft notifications behind a checkbox
+
+Event callbacks accept free functions and capturing lambdas. In a mod with a [native settings page](cpp-settings.md), add `{"CraftToasts", "Show craft notifications", Toggle{true}}` to its rows. Link `Trollheim::Settings`, `Trollheim::HUD` and `Trollheim::Events`. Include `<trollheim/settings.hpp>`, `<trollheim/settings_start.hpp>`, `<trollheim/hud.hpp>`, `<trollheim/events.hpp>` and `<stdexcept>`. Declare these members in your mod class.
+
+```cpp
+trollheim::settings::Registration settings{"MyMod"};
+trollheim::hud::Client hud;
+trollheim::events::Subscriptions events{"MyMod", {
+    [this](auto*, auto*) {
+        try {
+            if (!std::get<bool>(trollheim::settings::get("CraftToasts"))) return;
+        } catch (const std::runtime_error&) {
+            return; // The settings page can be unavailable during reload.
+        }
+        std::string reason;
+        hud.notify("Crafting", "A craft has finished.", reason);
+    }
+}};
+```
+
+In the Lua-start callback, attach `settings`, then `hud`, then `events`. In the Lua-stop callback, detach in reverse order. Stop `events` before deleting the mod. Declaring the subscriptions last also destroys them before the services their callbacks use. The subscription owns its callable. Objects captured by reference or through `this` must stay alive until the callback returns.
+
 [Guide contents](../README.md)
