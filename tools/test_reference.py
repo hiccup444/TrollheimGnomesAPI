@@ -41,6 +41,22 @@ class ReferenceTests(unittest.TestCase):
             self.assertNotIn("params", blueprint["functions"][0])
             self.assertEqual(blueprint["functions"][0]["frameFields"], [["CallFunc_Test", "Bool"]])
 
+            # An address in one capture can represent a different class after travel.
+            other = folder / "frontend.txt"
+            other.write_text("[01] Class /Script/VallhundGame.VallhundGameState [sps: 00]\n"
+                             "[08] BlueprintGeneratedClass /Game/BP_Menu.BP_Menu_C [sps: 01]\n")
+            args.insert(3, str(other))
+            subprocess.run(args, check=True, capture_output=True)
+            merged = json.loads((folder / "reference.json").read_text())["types"]
+            self.assertEqual(len(merged), len(types) + 1)
+            self.assertIn("/Game/BP_Menu.BP_Menu_C", [t["path"] for t in merged])
+            output = (folder / "reference.json").read_bytes()
+            other.write_text(other.read_text().replace("BP_Menu", "BP_Test"))
+            result = subprocess.run(args, capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("Conflicting declaration", result.stderr)
+            self.assertEqual((folder / "reference.json").read_bytes(), output)
+
 
 if __name__ == "__main__":
     unittest.main()

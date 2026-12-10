@@ -8,6 +8,18 @@ local declaration = {}
 end
 
 do
+--- /Game/Blueprints/AI/Navigation/BP_NavArea_DefaultCost_NavLinks.BP_NavArea_DefaultCost_NavLinks_C
+---@class TG.Game_Blueprints_AI_Navigation_BP_NavArea_DefaultCost_NavLinks_BP_NavArea_DefaultCost_NavLinks_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/AI/Navigation/BP_NavArea_HighCostFoliage.BP_NavArea_HighCostFoliage_C
+---@class TG.Game_Blueprints_AI_Navigation_BP_NavArea_HighCostFoliage_BP_NavArea_HighCostFoliage_C
+local declaration = {}
+end
+
+do
 --- /Game/Blueprints/AI/Navigation/BP_NavArea_LowCostFoliage.BP_NavArea_LowCostFoliage_C
 ---@class TG.Game_Blueprints_AI_Navigation_BP_NavArea_LowCostFoliage_BP_NavArea_LowCostFoliage_C
 local declaration = {}
@@ -219,6 +231,14 @@ local declaration = {}
 end
 
 do
+--- /Game/Blueprints/Cinematic/Hilda/BP_HildBackdrop.BP_HildBackdrop_C
+---@class TG.Game_Blueprints_Cinematic_Hilda_BP_HildBackdrop_BP_HildBackdrop_C: TG.Script_Angelscript_CinematicCharacter
+---@field Time number
+---@field UserConstructionScript fun(self: TG.Game_Blueprints_Cinematic_Hilda_BP_HildBackdrop_BP_HildBackdrop_C, ...: any)
+local declaration = {}
+end
+
+do
 --- /Game/Blueprints/Cold/BP_HeatModifier.BP_HeatModifier_C
 ---@class TG.Game_Blueprints_Cold_BP_HeatModifier_BP_HeatModifier_C: TG.Script_Angelscript_HeatModifier
 local declaration = {}
@@ -237,12 +257,26 @@ local declaration = {}
 end
 
 do
+--- /Game/Blueprints/Core/GameModes/BP_BuildCaptureGameMode.BP_BuildCaptureGameMode_C
+---@class TG.Game_Blueprints_Core_GameModes_BP_BuildCaptureGameMode_BP_BuildCaptureGameMode_C: TG.Script_Angelscript_BuildCaptureGameMode
+---@field DefaultSceneRoot any
+local declaration = {}
+end
+
+do
 --- /Game/Blueprints/Core/GameModes/BP_FrontendGameMode.BP_FrontendGameMode_C
 ---@class TG.Game_Blueprints_Core_GameModes_BP_FrontendGameMode_BP_FrontendGameMode_C: TG.Script_Angelscript_VallhundFrontendGameMode_AS
 ---@field DefaultSceneRoot any
 ---@field UberGraphFrame any
 ---@field ExecuteUbergraph_BP_FrontendGameMode fun(self: TG.Game_Blueprints_Core_GameModes_BP_FrontendGameMode_BP_FrontendGameMode_C, ...: any)
 ---@field ReceiveBeginPlay fun(self: TG.Game_Blueprints_Core_GameModes_BP_FrontendGameMode_BP_FrontendGameMode_C, ...: any)
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Core/GameModes/BP_GameMode.BP_GameMode_C
+---@class TG.Game_Blueprints_Core_GameModes_BP_GameMode_BP_GameMode_C: TG.Script_Angelscript_SandboxGameMode_AS
+---@field DefaultSceneRoot any
 local declaration = {}
 end
 
@@ -254,11 +288,38 @@ local declaration = {}
 end
 
 do
+--- /Game/Blueprints/Core/GameState/BP_GameState.BP_GameState_C
+---@class TG.Game_Blueprints_Core_GameState_BP_GameState_BP_GameState_C: TG.Script_Angelscript_GameState_AS
+---@field DefaultSceneRoot any
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Core/HUD/BP_LocalPlayerHUD.BP_LocalPlayerHUD_C
+---@class TG.Game_Blueprints_Core_HUD_BP_LocalPlayerHUD_BP_LocalPlayerHUD_C: TG.Script_Angelscript_LocalPlayerHUD
+---@field DefaultSceneRoot any
+local declaration = {}
+end
+
+do
 --- /Game/Blueprints/Death/BP_DroppedLootContainer.BP_DroppedLootContainer_C
 ---@class TG.Game_Blueprints_Death_BP_DroppedLootContainer_BP_DroppedLootContainer_C: TG.Script_Angelscript_DroppedLootContainer
 ---@field PointLight any
 ---@field Scene any
 ---@field StaticMesh any
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Environment/BP_SpawnDustParticles.BP_SpawnDustParticles_C
+---@class TG.Game_Blueprints_Environment_BP_SpawnDustParticles_BP_SpawnDustParticles_C
+---@field AttachedPawn any
+---@field DefaultSceneRoot any
+---@field Dust any
+---@field PawnFound boolean
+---@field UberGraphFrame any
+---@field ExecuteUbergraph_BP_SpawnDustParticles fun(self: TG.Game_Blueprints_Environment_BP_SpawnDustParticles_BP_SpawnDustParticles_C, ...: any)
+---@field ReceiveTick fun(self: TG.Game_Blueprints_Environment_BP_SpawnDustParticles_BP_SpawnDustParticles_C, ...: any)
 local declaration = {}
 end
 
@@ -3806,6 +3867,26 @@ local declaration = {}
 end
 
 do
+--- /Game/Blueprints/PCG/Tools/PCG_Tool_SplineFoliageField.PCG_Tool_SplineFoliageField_C
+---@class TG.Game_Blueprints_PCG_Tools_PCG_Tool_SplineFoliageField_PCG_Tool_SplineFoliageField_C
+---@field DefaultSceneRoot any
+---@field PCG any
+---@field Scene any
+---@field Spline any
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/PCG/Tools/PCG_Tool_SplineItemField.PCG_Tool_SplineItemField_C
+---@class TG.Game_Blueprints_PCG_Tools_PCG_Tool_SplineItemField_PCG_Tool_SplineItemField_C
+---@field DefaultSceneRoot any
+---@field PCG any
+---@field Scene any
+---@field Spline any
+local declaration = {}
+end
+
+do
 --- /Game/Blueprints/Parachute/BP_Parachute.BP_Parachute_C
 ---@class TG.Game_Blueprints_Parachute_BP_Parachute_BP_Parachute_C: TG.Script_Angelscript_Parachute
 local declaration = {}
@@ -3814,6 +3895,13 @@ end
 do
 --- /Game/Blueprints/Player/BP_FrontendPlayerState.BP_FrontendPlayerState_C
 ---@class TG.Game_Blueprints_Player_BP_FrontendPlayerState_BP_FrontendPlayerState_C: TG.Script_Angelscript_FrontendPlayerState_AS
+---@field DefaultSceneRoot any
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Player/BP_PlayerState.BP_PlayerState_C
+---@class TG.Game_Blueprints_Player_BP_PlayerState_BP_PlayerState_C: TG.Script_Angelscript_PlayerState_AS
 ---@field DefaultSceneRoot any
 local declaration = {}
 end
@@ -3972,6 +4060,24 @@ local declaration = {}
 end
 
 do
+--- /Game/Blueprints/Widgets/Ability/WBP_AbilityListWidget.WBP_AbilityListWidget_C
+---@class TG.Game_Blueprints_Widgets_Ability_WBP_AbilityListWidget_WBP_AbilityListWidget_C: TG.Script_Angelscript_AbilityListWidget
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Ability/WBP_AbilityWidget.WBP_AbilityWidget_C
+---@class TG.Game_Blueprints_Widgets_Ability_WBP_AbilityWidget_WBP_AbilityWidget_C: TG.Script_Angelscript_AbilityWidget
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Ability/WBP_ActorAbilityListWidget.WBP_ActorAbilityListWidget_C
+---@class TG.Game_Blueprints_Widgets_Ability_WBP_ActorAbilityListWidget_WBP_ActorAbilityListWidget_C: TG.Script_Angelscript_ActorAbilityListWidget
+local declaration = {}
+end
+
+do
 --- /Game/Blueprints/Widgets/Attributes/WBP_AttributeContributionEntry.WBP_AttributeContributionEntry_C
 ---@class TG.Game_Blueprints_Widgets_Attributes_WBP_AttributeContributionEntry_WBP_AttributeContributionEntry_C: TG.Script_Angelscript_AttributeContributionEntry
 local declaration = {}
@@ -3980,6 +4086,12 @@ end
 do
 --- /Game/Blueprints/Widgets/Attributes/WBP_AttributeContributions.WBP_AttributeContributions_C
 ---@class TG.Game_Blueprints_Widgets_Attributes_WBP_AttributeContributions_WBP_AttributeContributions_C: TG.Script_Angelscript_AttributeContributions
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Character/Customization/WBP_CharacterRepresentation.WBP_CharacterRepresentation_C
+---@class TG.Game_Blueprints_Widgets_Character_Customization_WBP_CharacterRepresentation_WBP_CharacterRepresentation_C: TG.Script_Angelscript_CharacterRepresentation_AS
 local declaration = {}
 end
 
@@ -4017,14 +4129,119 @@ local declaration = {}
 end
 
 do
+--- /Game/Blueprints/Widgets/Common/WBP_BreadcrumbGlow.WBP_BreadcrumbGlow_C
+---@class TG.Game_Blueprints_Widgets_Common_WBP_BreadcrumbGlow_WBP_BreadcrumbGlow_C: TG.Script_Angelscript_BreadcrumbGlow
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Common/WBP_CloseButton.WBP_CloseButton_C
+---@class TG.Game_Blueprints_Widgets_Common_WBP_CloseButton_WBP_CloseButton_C: TG.Script_Angelscript_CloseButton
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Common/WBP_CommonTextButton.WBP_CommonTextButton_C
+---@class TG.Game_Blueprints_Widgets_Common_WBP_CommonTextButton_WBP_CommonTextButton_C: TG.Script_OLWidgetLibrary_OL_CommonTextButtonBase
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Common/WBP_FrontendBackgroundFrame.WBP_FrontendBackgroundFrame_C
+---@class TG.Game_Blueprints_Widgets_Common_WBP_FrontendBackgroundFrame_WBP_FrontendBackgroundFrame_C
+local declaration = {}
+end
+
+do
 --- /Game/Blueprints/Widgets/Common/WBP_MainBackgroundFrame.WBP_MainBackgroundFrame_C
 ---@class TG.Game_Blueprints_Widgets_Common_WBP_MainBackgroundFrame_WBP_MainBackgroundFrame_C
 local declaration = {}
 end
 
 do
+--- /Game/Blueprints/Widgets/Common/WBP_MainBackgroundFrame_Thin.WBP_MainBackgroundFrame_Thin_C
+---@class TG.Game_Blueprints_Widgets_Common_WBP_MainBackgroundFrame_Thin_WBP_MainBackgroundFrame_Thin_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Common/WBP_PanelBigBackground.WBP_PanelBigBackground_C
+---@class TG.Game_Blueprints_Widgets_Common_WBP_PanelBigBackground_WBP_PanelBigBackground_C: TG.Script_Angelscript_PanelBigBackground
+local declaration = {}
+end
+
+do
 --- /Game/Blueprints/Widgets/Construction/OLD/Cable/WBP_ConnectingCableWidget.WBP_ConnectingCableWidget_C
 ---@class TG.Game_Blueprints_Widgets_Construction_OLD_Cable_WBP_ConnectingCableWidget_WBP_ConnectingCableWidget_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Consumer/WBP_ConsumerSlotWidget.WBP_ConsumerSlotWidget_C
+---@class TG.Game_Blueprints_Widgets_Consumer_WBP_ConsumerSlotWidget_WBP_ConsumerSlotWidget_C: TG.Script_Angelscript_ConsumerSlotWidget
+---@field CommonBorder_0 any
+---@field Overlay_0 any
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Consumer/WBP_ConsumerWidget.WBP_ConsumerWidget_C
+---@class TG.Game_Blueprints_Widgets_Consumer_WBP_ConsumerWidget_WBP_ConsumerWidget_C: TG.Script_Angelscript_ConsumerWidget
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Crafting/WBP_CraftingRequirementEntry.WBP_CraftingRequirementEntry_C
+---@class TG.Game_Blueprints_Widgets_Crafting_WBP_CraftingRequirementEntry_WBP_CraftingRequirementEntry_C: TG.Script_Angelscript_CraftingRequirementEntry
+---@field VerticalBox_0 any
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Crafting/WBP_CraftingRequirementsPanelWidget.WBP_CraftingRequirementsPanelWidget_C
+---@class TG.Game_Blueprints_Widgets_Crafting_WBP_CraftingRequirementsPanelWidget_WBP_CraftingRequirementsPanelWidget_C: TG.Script_Angelscript_CraftingRequirementsPanelWidget
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Crafting/WBP_CraftingRequirementsWidget.WBP_CraftingRequirementsWidget_C
+---@class TG.Game_Blueprints_Widgets_Crafting_WBP_CraftingRequirementsWidget_WBP_CraftingRequirementsWidget_C: TG.Script_Angelscript_CraftingRequirementsWidget
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Crafting/WBP_CraftingWidget.WBP_CraftingWidget_C
+---@class TG.Game_Blueprints_Widgets_Crafting_WBP_CraftingWidget_WBP_CraftingWidget_C: TG.Script_Angelscript_CraftingWidget
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Crafting/WBP_ValidationResultWidget.WBP_ValidationResultWidget_C
+---@class TG.Game_Blueprints_Widgets_Crafting_WBP_ValidationResultWidget_WBP_ValidationResultWidget_C: TG.Script_Angelscript_ValidationResultWidget
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Crosshair/WBP_AmmoItemEntryWidget.WBP_AmmoItemEntryWidget_C
+---@class TG.Game_Blueprints_Widgets_Crosshair_WBP_AmmoItemEntryWidget_WBP_AmmoItemEntryWidget_C: TG.Script_Angelscript_InventoryItemEntryWidget
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Crosshair/WBP_AmmoTrackerWidget.WBP_AmmoTrackerWidget_C
+---@class TG.Game_Blueprints_Widgets_Crosshair_WBP_AmmoTrackerWidget_WBP_AmmoTrackerWidget_C: TG.Script_Angelscript_AmmoTrackerWidget
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Crosshair/WBP_CrosshairLine.WBP_CrosshairLine_C
+---@class TG.Game_Blueprints_Widgets_Crosshair_WBP_CrosshairLine_WBP_CrosshairLine_C: TG.Script_Angelscript_CrosshairLine
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Crosshair/WBP_CrosshairWidget.WBP_CrosshairWidget_C
+---@class TG.Game_Blueprints_Widgets_Crosshair_WBP_CrosshairWidget_WBP_CrosshairWidget_C: TG.Script_Angelscript_CrosshairWidget
 local declaration = {}
 end
 
@@ -4127,6 +4344,69 @@ local declaration = {}
 end
 
 do
+--- /Game/Blueprints/Widgets/Foundation/WBP_MenuSmallButton.WBP_MenuSmallButton_C
+---@class TG.Game_Blueprints_Widgets_Foundation_WBP_MenuSmallButton_WBP_MenuSmallButton_C: TG.Script_Angelscript_VallhundMenuButton_AS
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Frontend/Actions/WBP_MenuActionWidget_Credits.WBP_MenuActionWidget_Credits_C
+---@class TG.Game_Blueprints_Widgets_Frontend_Actions_WBP_MenuActionWidget_Credits_WBP_MenuActionWidget_Credits_C: TG.Script_Angelscript_MenuActionWidget_PushContents
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Frontend/Actions/WBP_MenuActionWidget_DevMenu.WBP_MenuActionWidget_DevMenu_C
+---@class TG.Game_Blueprints_Widgets_Frontend_Actions_WBP_MenuActionWidget_DevMenu_WBP_MenuActionWidget_DevMenu_C: TG.Script_Angelscript_MenuActionWidget_PushContents
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Frontend/Actions/WBP_MenuActionWidget_LoadGame.WBP_MenuActionWidget_LoadGame_C
+---@class TG.Game_Blueprints_Widgets_Frontend_Actions_WBP_MenuActionWidget_LoadGame_WBP_MenuActionWidget_LoadGame_C: TG.Script_Angelscript_MenuActionWidget_PushContents
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Frontend/Actions/WBP_MenuActionWidget_QuitGame.WBP_MenuActionWidget_QuitGame_C
+---@class TG.Game_Blueprints_Widgets_Frontend_Actions_WBP_MenuActionWidget_QuitGame_WBP_MenuActionWidget_QuitGame_C: TG.Script_Angelscript_MenuActionWidget_QuitGame
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Frontend/Actions/WBP_MenuActionWidget_ResumeLastSave.WBP_MenuActionWidget_ResumeLastSave_C
+---@class TG.Game_Blueprints_Widgets_Frontend_Actions_WBP_MenuActionWidget_ResumeLastSave_WBP_MenuActionWidget_ResumeLastSave_C: TG.Script_Angelscript_MenuActionWidget_ResumeLastSave
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Frontend/Actions/WBP_MenuActionWidget_Settings.WBP_MenuActionWidget_Settings_C
+---@class TG.Game_Blueprints_Widgets_Frontend_Actions_WBP_MenuActionWidget_Settings_WBP_MenuActionWidget_Settings_C: TG.Script_Angelscript_MenuActionWidget_PushContents
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Frontend/Actions/WBP_MenuActionWidget_StartNewGame.WBP_MenuActionWidget_StartNewGame_C
+---@class TG.Game_Blueprints_Widgets_Frontend_Actions_WBP_MenuActionWidget_StartNewGame_WBP_MenuActionWidget_StartNewGame_C: TG.Script_Angelscript_MenuActionWidget_PushContents
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Frontend/Layout/WBP_MenuLayout.WBP_MenuLayout_C
+---@class TG.Game_Blueprints_Widgets_Frontend_Layout_WBP_MenuLayout_WBP_MenuLayout_C: TG.Script_Angelscript_MenuLayout
+---@field BackgroundImage any
+---@field LeftSideBottomContainer any
+---@field MenuButtons any
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Frontend/WBP_Frontend.WBP_Frontend_C
+---@class TG.Game_Blueprints_Widgets_Frontend_WBP_Frontend_WBP_Frontend_C: TG.Script_Angelscript_FrontendWidget_AS
+local declaration = {}
+end
+
+do
 --- /Game/Blueprints/Widgets/Frontend/WBP_Startup.WBP_Startup_C
 ---@class TG.Game_Blueprints_Widgets_Frontend_WBP_Startup_WBP_Startup_C: TG.Script_Angelscript_StartupWidget_AS
 local declaration = {}
@@ -4145,6 +4425,12 @@ local declaration = {}
 end
 
 do
+--- /Game/Blueprints/Widgets/Frontend/WBP_WelcomeWidget.WBP_WelcomeWidget_C
+---@class TG.Game_Blueprints_Widgets_Frontend_WBP_WelcomeWidget_WBP_WelcomeWidget_C: TG.Script_Angelscript_WelcomeWidget
+local declaration = {}
+end
+
+do
 --- /Game/Blueprints/Widgets/GameplayEffects/WBP_ActiveGameplayEffectWidget.WBP_ActiveGameplayEffectWidget_C
 ---@class TG.Game_Blueprints_Widgets_GameplayEffects_WBP_ActiveGameplayEffectWidget_WBP_ActiveGameplayEffectWidget_C: TG.Script_Angelscript_ActiveGameplayEffectWidget_JuicyIcon
 ---@field FadeIn any
@@ -4153,6 +4439,12 @@ do
 ---@field ExecuteUbergraph_WBP_ActiveGameplayEffectWidget fun(self: TG.Game_Blueprints_Widgets_GameplayEffects_WBP_ActiveGameplayEffectWidget_WBP_ActiveGameplayEffectWidget_C, ...: any)
 ---@field OnStartFadingIn_1 fun(self: TG.Game_Blueprints_Widgets_GameplayEffects_WBP_ActiveGameplayEffectWidget_WBP_ActiveGameplayEffectWidget_C, ...: any)
 ---@field OnStartFadingOut_1 fun(self: TG.Game_Blueprints_Widgets_GameplayEffects_WBP_ActiveGameplayEffectWidget_WBP_ActiveGameplayEffectWidget_C, ...: any)
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/GameplayEffects/WBP_ActiveGameplayEffectWidgetListEntry.WBP_ActiveGameplayEffectWidgetListEntry_C
+---@class TG.Game_Blueprints_Widgets_GameplayEffects_WBP_ActiveGameplayEffectWidgetListEntry_WBP_ActiveGameplayEffectWidgetListEntry_C: TG.Script_Angelscript_ActiveGameplayEffectWidget_ListEntry
 local declaration = {}
 end
 
@@ -4169,6 +4461,12 @@ local declaration = {}
 end
 
 do
+--- /Game/Blueprints/Widgets/GameplayEffects/WBP_CircularSkillPorgressBarWidget.WBP_CircularSkillPorgressBarWidget_C
+---@class TG.Game_Blueprints_Widgets_GameplayEffects_WBP_CircularSkillPorgressBarWidget_WBP_CircularSkillPorgressBarWidget_C: TG.Script_Angelscript_MaterialCounterVisualizerWidget
+local declaration = {}
+end
+
+do
 --- /Game/Blueprints/Widgets/GameplayEffects/WBP_GameplayEffectIconWidget.WBP_GameplayEffectIconWidget_C
 ---@class TG.Game_Blueprints_Widgets_GameplayEffects_WBP_GameplayEffectIconWidget_WBP_GameplayEffectIconWidget_C: TG.Script_Angelscript_GameplayEffectIconWidget
 local declaration = {}
@@ -4177,6 +4475,85 @@ end
 do
 --- /Game/Blueprints/Widgets/GameplayEffects/WBP_GameplayEffectsWidget.WBP_GameplayEffectsWidget_C
 ---@class TG.Game_Blueprints_Widgets_GameplayEffects_WBP_GameplayEffectsWidget_WBP_GameplayEffectsWidget_C: TG.Script_Angelscript_GameplayEffectsWidget
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/GameplayEffects/WBP_GameplayEffectsWidget_List.WBP_GameplayEffectsWidget_List_C
+---@class TG.Game_Blueprints_Widgets_GameplayEffects_WBP_GameplayEffectsWidget_List_WBP_GameplayEffectsWidget_List_C: TG.Script_Angelscript_GameplayEffectsWidget
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/GameplayEffects/WBP_LifebarSlotDurationVisualizerWidget.WBP_LifebarSlotDurationVisualizerWidget_C
+---@class TG.Game_Blueprints_Widgets_GameplayEffects_WBP_LifebarSlotDurationVisualizerWidget_WBP_LifebarSlotDurationVisualizerWidget_C: TG.Script_Angelscript_MaterialCounterVisualizerWidget
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/HUD/Components/Compass/WBP_CompassCardinalDirectionMarker.WBP_CompassCardinalDirectionMarker_C
+---@class TG.Game_Blueprints_Widgets_HUD_Components_Compass_WBP_CompassCardinalDirectionMarker_WBP_CompassCardinalDirectionMarker_C: TG.Script_Angelscript_CompassCardinalDirectionMarker
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/HUD/Components/Compass/WBP_CompassPlayerMarker.WBP_CompassPlayerMarker_C
+---@class TG.Game_Blueprints_Widgets_HUD_Components_Compass_WBP_CompassPlayerMarker_WBP_CompassPlayerMarker_C: TG.Script_Angelscript_CompassPlayerMarker
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/HUD/Components/Compass/WBP_CompassStructureMarker.WBP_CompassStructureMarker_C
+---@class TG.Game_Blueprints_Widgets_HUD_Components_Compass_WBP_CompassStructureMarker_WBP_CompassStructureMarker_C: TG.Script_Angelscript_CompassStructureMarker
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/HUD/Components/WBP_CompassWidget.WBP_CompassWidget_C
+---@class TG.Game_Blueprints_Widgets_HUD_Components_WBP_CompassWidget_WBP_CompassWidget_C: TG.Script_Angelscript_CompassWidget
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/HUD/WBP_BiomeEntryNotification.WBP_BiomeEntryNotification_C
+---@class TG.Game_Blueprints_Widgets_HUD_WBP_BiomeEntryNotification_WBP_BiomeEntryNotification_C: TG.Script_Angelscript_BiomeEntryNotificationWidget
+---@field HideAnimation any
+---@field Juice any
+---@field ShowAnimation any
+---@field UberGraphFrame any
+---@field ExecuteUbergraph_WBP_BiomeEntryNotification fun(self: TG.Game_Blueprints_Widgets_HUD_WBP_BiomeEntryNotification_WBP_BiomeEntryNotification_C, ...: any)
+---@field OnFadeInFinished_1 fun(self: TG.Game_Blueprints_Widgets_HUD_WBP_BiomeEntryNotification_WBP_BiomeEntryNotification_C, ...: any)
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/HUD/WBP_LocalPlayerHUDWidget.WBP_LocalPlayerHUDWidget_C
+---@class TG.Game_Blueprints_Widgets_HUD_WBP_LocalPlayerHUDWidget_WBP_LocalPlayerHUDWidget_C: TG.Script_Angelscript_LocalPlayerHUDWidget
+---@field HUDWidgetVisibilityComponent_0_TimeOfDayWidget TG.Script_Angelscript_HUDWidgetVisibilityComponent
+---@field HUDWidgetVisibilityComponent_10_ImportantStatusesWidget TG.Script_Angelscript_HUDWidgetVisibilityComponent
+---@field HUDWidgetVisibilityComponent_12_CompassWidget TG.Script_Angelscript_HUDWidgetVisibilityComponent
+---@field HUDWidgetVisibilityComponent_13_QuestCompleteNotification TG.Script_Angelscript_HUDWidgetVisibilityComponent
+---@field HUDWidgetVisibilityComponent_1_AllToasters TG.Script_Angelscript_HUDWidgetVisibilityComponent
+---@field HUDWidgetVisibilityComponent_2_CurrentAbilities TG.Script_Angelscript_HUDWidgetVisibilityComponent
+---@field HUDWidgetVisibilityComponent_3_EquipmentHotbar TG.Script_Angelscript_HUDWidgetVisibilityComponent
+---@field HUDWidgetVisibilityComponent_4_PrimaryInfo TG.Script_Angelscript_HUDWidgetVisibilityComponent
+---@field HUDWidgetVisibilityComponent_5_GameplayEffectToasters TG.Script_Angelscript_HUDWidgetVisibilityComponent
+---@field HUDWidgetVisibilityComponent_6_QuestTrackerWidget TG.Script_Angelscript_HUDWidgetVisibilityComponent
+---@field HUDWidgetVisibilityComponent_7_HudShortcuts TG.Script_Angelscript_HUDWidgetVisibilityComponent
+---@field HUDWidgetVisibilityComponent_8_CrosshairWidget TG.Script_Angelscript_HUDWidgetVisibilityComponent
+---@field HUDWidgetVisibilityComponent_9_AmmoTrackerWidget TG.Script_Angelscript_HUDWidgetVisibilityComponent
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/HUD/WBP_PawnPrimaryActivatablePanel.WBP_PawnPrimaryActivatablePanel_C
+---@class TG.Game_Blueprints_Widgets_HUD_WBP_PawnPrimaryActivatablePanel_WBP_PawnPrimaryActivatablePanel_C: TG.Script_Angelscript_PawnPrimaryActivatablePanel
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/HUDShortcuts/WBP_PrimaryHUDShortcuts.WBP_PrimaryHUDShortcuts_C
+---@class TG.Game_Blueprints_Widgets_HUDShortcuts_WBP_PrimaryHUDShortcuts_WBP_PrimaryHUDShortcuts_C: TG.Script_Angelscript_PawnPrimaryHudShortcuts
 local declaration = {}
 end
 
@@ -4205,8 +4582,56 @@ local declaration = {}
 end
 
 do
+--- /Game/Blueprints/Widgets/Highlighting/WBP_GenericHighlightingWidget.WBP_GenericHighlightingWidget_C
+---@class TG.Game_Blueprints_Widgets_Highlighting_WBP_GenericHighlightingWidget_WBP_GenericHighlightingWidget_C: TG.Script_Angelscript_GenericHighlightingWidget
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Hope/WBP_HopeAttributeNumberWidget.WBP_HopeAttributeNumberWidget_C
+---@class TG.Game_Blueprints_Widgets_Hope_WBP_HopeAttributeNumberWidget_WBP_HopeAttributeNumberWidget_C: TG.Script_Angelscript_AttributeNumberWidget
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Hope/WBP_HopeNumberWidget.WBP_HopeNumberWidget_C
+---@class TG.Game_Blueprints_Widgets_Hope_WBP_HopeNumberWidget_WBP_HopeNumberWidget_C: TG.Script_Angelscript_TextNumberWidget
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Hope/WBP_HopeOverviewWidget.WBP_HopeOverviewWidget_C
+---@class TG.Game_Blueprints_Widgets_Hope_WBP_HopeOverviewWidget_WBP_HopeOverviewWidget_C: TG.Script_Angelscript_HopeOverviewWidget
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Hope/WBP_SmallHopeOverviewWidget.WBP_SmallHopeOverviewWidget_C
+---@class TG.Game_Blueprints_Widgets_Hope_WBP_SmallHopeOverviewWidget_WBP_SmallHopeOverviewWidget_C: TG.Script_Angelscript_HopeOverviewWidget
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Input/WBP_HudShortcut.WBP_HudShortcut_C
+---@class TG.Game_Blueprints_Widgets_Input_WBP_HudShortcut_WBP_HudShortcut_C: TG.Script_Angelscript_HUDShortcut
+local declaration = {}
+end
+
+do
 --- /Game/Blueprints/Widgets/Input/WBP_InputActionWidget.WBP_InputActionWidget_C
 ---@class TG.Game_Blueprints_Widgets_Input_WBP_InputActionWidget_WBP_InputActionWidget_C: TG.Script_Angelscript_InputActionUserWidget_AS
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Input/WBP_InputHintEntry.WBP_InputHintEntry_C
+---@class TG.Game_Blueprints_Widgets_Input_WBP_InputHintEntry_WBP_InputHintEntry_C: TG.Script_Angelscript_InputHintEntry
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Input/WBP_InputHintsContainer.WBP_InputHintsContainer_C
+---@class TG.Game_Blueprints_Widgets_Input_WBP_InputHintsContainer_WBP_InputHintsContainer_C: TG.Script_Angelscript_InputHintsContainer
 local declaration = {}
 end
 
@@ -4319,6 +4744,94 @@ local declaration = {}
 end
 
 do
+--- /Game/Blueprints/Widgets/Inventory/WBP_EquipmentEntry.WBP_EquipmentEntry_C
+---@class TG.Game_Blueprints_Widgets_Inventory_WBP_EquipmentEntry_WBP_EquipmentEntry_C: TG.Script_Angelscript_EquipmentEntry
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Inventory/WBP_Inventory.WBP_Inventory_C
+---@class TG.Game_Blueprints_Widgets_Inventory_WBP_Inventory_WBP_Inventory_C: TG.Script_Angelscript_InventoryWidget
+---@field BP_GetDesiredFocusTarget fun(self: TG.Game_Blueprints_Widgets_Inventory_WBP_Inventory_WBP_Inventory_C, ...: any): any
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Inventory/WBP_InventoryGridItem.WBP_InventoryGridItem_C
+---@class TG.Game_Blueprints_Widgets_Inventory_WBP_InventoryGridItem_WBP_InventoryGridItem_C: TG.Script_Angelscript_InventoryGridItemWidget
+---@field ItemShowcaseOverlay any
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Inventory/WBP_InventoryGridItem_Equipment.WBP_InventoryGridItem_Equipment_C
+---@class TG.Game_Blueprints_Widgets_Inventory_WBP_InventoryGridItem_Equipment_WBP_InventoryGridItem_Equipment_C: TG.Game_Blueprints_Widgets_Inventory_WBP_InventoryGridItem_WBP_InventoryGridItem_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Inventory/WBP_InventorySlot.WBP_InventorySlot_C
+---@class TG.Game_Blueprints_Widgets_Inventory_WBP_InventorySlot_WBP_InventorySlot_C: TG.Script_Angelscript_InventorySlot
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Inventory/WBP_InventorySlot_Equipment.WBP_InventorySlot_Equipment_C
+---@class TG.Game_Blueprints_Widgets_Inventory_WBP_InventorySlot_Equipment_WBP_InventorySlot_Equipment_C: TG.Script_Angelscript_InventorySlot
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Inventory/WBP_Inventory_Equipment.WBP_Inventory_Equipment_C
+---@class TG.Game_Blueprints_Widgets_Inventory_WBP_Inventory_Equipment_WBP_Inventory_Equipment_C: TG.Game_Blueprints_Widgets_Inventory_WBP_Inventory_WBP_Inventory_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Inventory/WBP_ItemWeightWidget.WBP_ItemWeightWidget_C
+---@class TG.Game_Blueprints_Widgets_Inventory_WBP_ItemWeightWidget_WBP_ItemWeightWidget_C: TG.Script_Angelscript_ItemWeightWidget
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Inventory/WBP_OnlyActiveSupportWieldablesWidget.WBP_OnlyActiveSupportWieldablesWidget_C
+---@class TG.Game_Blueprints_Widgets_Inventory_WBP_OnlyActiveSupportWieldablesWidget_WBP_OnlyActiveSupportWieldablesWidget_C: TG.Script_Angelscript_ToolWieldablesWidget
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Inventory/WBP_WieldSetWidget.WBP_WieldSetWidget_C
+---@class TG.Game_Blueprints_Widgets_Inventory_WBP_WieldSetWidget_WBP_WieldSetWidget_C: TG.Script_Angelscript_WieldSetWidget
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Inventory/WBP_WieldSlotWidget.WBP_WieldSlotWidget_C
+---@class TG.Game_Blueprints_Widgets_Inventory_WBP_WieldSlotWidget_WBP_WieldSlotWidget_C: TG.Script_Angelscript_WieldSlotWidget
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Inventory/WBP_WieldableWidget.WBP_WieldableWidget_C
+---@class TG.Game_Blueprints_Widgets_Inventory_WBP_WieldableWidget_WBP_WieldableWidget_C: TG.Script_Angelscript_WieldableWidget
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Inventory/WBP_WornWidget.WBP_WornWidget_C
+---@class TG.Game_Blueprints_Widgets_Inventory_WBP_WornWidget_WBP_WornWidget_C: TG.Script_Angelscript_WornWidget
+---@field ExtraCenter any
+---@field ExtraTop any
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Invisible/WBP_ImportantStatusesWidget.WBP_ImportantStatusesWidget_C
+---@class TG.Game_Blueprints_Widgets_Invisible_WBP_ImportantStatusesWidget_WBP_ImportantStatusesWidget_C: TG.Script_Angelscript_ImportantStatusesWidget
+local declaration = {}
+end
+
+do
 --- /Game/Blueprints/Widgets/Item/WBP_CategoryItemSummaryWidget.WBP_CategoryItemSummaryWidget_C
 ---@class TG.Game_Blueprints_Widgets_Item_WBP_CategoryItemSummaryWidget_WBP_CategoryItemSummaryWidget_C: TG.Script_Angelscript_CategoryItemSummaryWidget
 local declaration = {}
@@ -4361,14 +4874,448 @@ local declaration = {}
 end
 
 do
+--- /Game/Blueprints/Widgets/ItemCategory/WBP_ItemCategoriesWidget.WBP_ItemCategoriesWidget_C
+---@class TG.Game_Blueprints_Widgets_ItemCategory_WBP_ItemCategoriesWidget_WBP_ItemCategoriesWidget_C: TG.Script_Angelscript_ItemCategoriesWidget
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/ItemCategory/WBP_ItemCategoryEntryWidget.WBP_ItemCategoryEntryWidget_C
+---@class TG.Game_Blueprints_Widgets_ItemCategory_WBP_ItemCategoryEntryWidget_WBP_ItemCategoryEntryWidget_C: TG.Script_Angelscript_ItemCategoryEntryWidget
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/ItemInfo/Types/WBP_ItemInfo_AdditionalInfo.WBP_ItemInfo_AdditionalInfo_C
+---@class TG.Game_Blueprints_Widgets_ItemInfo_Types_WBP_ItemInfo_AdditionalInfo_WBP_ItemInfo_AdditionalInfo_C: TG.Game_Blueprints_Widgets_ItemInfo_Types_WBP_ItemInfo_GenericEffect_WBP_ItemInfo_GenericEffect_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/ItemInfo/Types/WBP_ItemInfo_Generic.WBP_ItemInfo_Generic_C
+---@class TG.Game_Blueprints_Widgets_ItemInfo_Types_WBP_ItemInfo_Generic_WBP_ItemInfo_Generic_C: TG.Script_Angelscript_ItemInfoWidget_Generic
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/ItemInfo/Types/WBP_ItemInfo_GenericEffect.WBP_ItemInfo_GenericEffect_C
+---@class TG.Game_Blueprints_Widgets_ItemInfo_Types_WBP_ItemInfo_GenericEffect_WBP_ItemInfo_GenericEffect_C: TG.Script_Angelscript_ItemInfoWidget_GenericEffect
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/ItemInfo/WBP_ItemInfoListWidget.WBP_ItemInfoListWidget_C
+---@class TG.Game_Blueprints_Widgets_ItemInfo_WBP_ItemInfoListWidget_WBP_ItemInfoListWidget_C: TG.Script_Angelscript_ItemInfoListWidget
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/ItemInfo/WBP_ItemInfoWidget.WBP_ItemInfoWidget_C
+---@class TG.Game_Blueprints_Widgets_ItemInfo_WBP_ItemInfoWidget_WBP_ItemInfoWidget_C: TG.Script_Angelscript_ItemDefinitionItemInfoWidget
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/LifeBar/WBP_UnifiedCountersBar.WBP_UnifiedCountersBar_C
+---@class TG.Game_Blueprints_Widgets_LifeBar_WBP_UnifiedCountersBar_WBP_UnifiedCountersBar_C: TG.Script_Angelscript_UnifiedCountersBar
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/LifeBar/WBP_UnifiedCountersBarEntry.WBP_UnifiedCountersBarEntry_C
+---@class TG.Game_Blueprints_Widgets_LifeBar_WBP_UnifiedCountersBarEntry_WBP_UnifiedCountersBarEntry_C: TG.Script_Angelscript_UnifiedCountersBarEntry_Buff
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/LifeBar/WBP_UnifiedCountersBarEntry_Negative.WBP_UnifiedCountersBarEntry_Negative_C
+---@class TG.Game_Blueprints_Widgets_LifeBar_WBP_UnifiedCountersBarEntry_Negative_WBP_UnifiedCountersBarEntry_Negative_C: TG.Game_Blueprints_Widgets_LifeBar_WBP_UnifiedCountersBarEntry_WBP_UnifiedCountersBarEntry_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/LifeBar/WBP_UnifiedCountersBarEntry_Positive.WBP_UnifiedCountersBarEntry_Positive_C
+---@class TG.Game_Blueprints_Widgets_LifeBar_WBP_UnifiedCountersBarEntry_Positive_WBP_UnifiedCountersBarEntry_Positive_C: TG.Game_Blueprints_Widgets_LifeBar_WBP_UnifiedCountersBarEntry_WBP_UnifiedCountersBarEntry_C
+---@field TransitionIn any
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/LifeBar/WBP_UnifiedCountersBarEntry_StaminaBar.WBP_UnifiedCountersBarEntry_StaminaBar_C
+---@class TG.Game_Blueprints_Widgets_LifeBar_WBP_UnifiedCountersBarEntry_StaminaBar_WBP_UnifiedCountersBarEntry_StaminaBar_C: TG.Script_Angelscript_UnifiedCountersBarEntry_StaminaBar
+---@field TransitionIn any
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/LifeBar/WBP_UnifiedCountersBarIcon.WBP_UnifiedCountersBarIcon_C
+---@class TG.Game_Blueprints_Widgets_LifeBar_WBP_UnifiedCountersBarIcon_WBP_UnifiedCountersBarIcon_C: TG.Script_Angelscript_UnifiedCountersBarIcon
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Lore/WBP_LoreCompendium.WBP_LoreCompendium_C
+---@class TG.Game_Blueprints_Widgets_Lore_WBP_LoreCompendium_WBP_LoreCompendium_C: TG.Script_Angelscript_LoreCompendiumWidget
+---@field BP_GetDesiredFocusTarget fun(self: TG.Game_Blueprints_Widgets_Lore_WBP_LoreCompendium_WBP_LoreCompendium_C, ...: any): any
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Lore/WBP_LoreCompendiumEntryButton.WBP_LoreCompendiumEntryButton_C
+---@class TG.Game_Blueprints_Widgets_Lore_WBP_LoreCompendiumEntryButton_WBP_LoreCompendiumEntryButton_C: TG.Script_Angelscript_LoreCompendiumEntryButton
+---@field FirstTimeHighlightAnimation any
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Lore/WBP_LoreCompendiumSubCategroryButton.WBP_LoreCompendiumSubCategroryButton_C
+---@class TG.Game_Blueprints_Widgets_Lore_WBP_LoreCompendiumSubCategroryButton_WBP_LoreCompendiumSubCategroryButton_C: TG.Script_Angelscript_LoreCompendiumSubCategoryButton
+---@field FirstTimeHighlightAnimation any
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Lore/WBP_LoreCompendium_Category.WBP_LoreCompendium_Category_C
+---@class TG.Game_Blueprints_Widgets_Lore_WBP_LoreCompendium_Category_WBP_LoreCompendium_Category_C: TG.Script_Angelscript_LoreCompendiumCategoryButton
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Lore/WBP_LoreCompendium_CategoryEntry.WBP_LoreCompendium_CategoryEntry_C
+---@class TG.Game_Blueprints_Widgets_Lore_WBP_LoreCompendium_CategoryEntry_WBP_LoreCompendium_CategoryEntry_C: TG.Script_Angelscript_LoreCompendiumCategoryEntry
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Lore/WBP_LoreCompendium_CategoryList.WBP_LoreCompendium_CategoryList_C
+---@class TG.Game_Blueprints_Widgets_Lore_WBP_LoreCompendium_CategoryList_WBP_LoreCompendium_CategoryList_C: TG.Script_Angelscript_LoreCompendiumCategoryList
+local declaration = {}
+end
+
+do
 --- /Game/Blueprints/Widgets/ManualProcessing/WBP_ManualTimingProcessingVisualizer.WBP_ManualTimingProcessingVisualizer_C
 ---@class TG.Game_Blueprints_Widgets_ManualProcessing_WBP_ManualTimingProcessingVisualizer_WBP_ManualTimingProcessingVisualizer_C: TG.Script_Angelscript_ManualProcessingTimingVisualizer
 local declaration = {}
 end
 
 do
+--- /Game/Blueprints/Widgets/Menu/WBP_LoadingSpinner.WBP_LoadingSpinner_C
+---@class TG.Game_Blueprints_Widgets_Menu_WBP_LoadingSpinner_WBP_LoadingSpinner_C
+---@field LoadingText any
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Pawn/HUD/PrimaryInfo/WBP_PawnPortraitWidget.WBP_PawnPortraitWidget_C
+---@class TG.Game_Blueprints_Widgets_Pawn_HUD_PrimaryInfo_WBP_PawnPortraitWidget_WBP_PawnPortraitWidget_C: TG.Script_Angelscript_PawnPortraitWidget
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Pawn/HUD/WBP_PawnCharacterDetailsBuffEntry.WBP_PawnCharacterDetailsBuffEntry_C
+---@class TG.Game_Blueprints_Widgets_Pawn_HUD_WBP_PawnCharacterDetailsBuffEntry_WBP_PawnCharacterDetailsBuffEntry_C: TG.Script_Angelscript_PawnCharacterDetailsBuffEntry
+---@field HorizontalBox_9 any
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Pawn/HUD/WBP_PawnCharacterDetailsEffectEntry.WBP_PawnCharacterDetailsEffectEntry_C
+---@class TG.Game_Blueprints_Widgets_Pawn_HUD_WBP_PawnCharacterDetailsEffectEntry_WBP_PawnCharacterDetailsEffectEntry_C: TG.Script_Angelscript_ActiveGameplayEffectWidget_Character_ListEntry
+---@field HorizontalBox_9 any
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Pawn/HUD/WBP_PawnCharacterDetailsNumberEntry.WBP_PawnCharacterDetailsNumberEntry_C
+---@class TG.Game_Blueprints_Widgets_Pawn_HUD_WBP_PawnCharacterDetailsNumberEntry_WBP_PawnCharacterDetailsNumberEntry_C: TG.Script_Angelscript_PawnCharacterDetailsNumberEntry
+---@field HorizontalBox_9 any
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Pawn/HUD/WBP_PawnCharacterDetailsResistanceEntry.WBP_PawnCharacterDetailsResistanceEntry_C
+---@class TG.Game_Blueprints_Widgets_Pawn_HUD_WBP_PawnCharacterDetailsResistanceEntry_WBP_PawnCharacterDetailsResistanceEntry_C: TG.Script_Angelscript_PawnCharacterDetailsResistanceEntry
+---@field VerticalBox_0 any
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Pawn/HUD/WBP_PawnCharacterDetailsWidget.WBP_PawnCharacterDetailsWidget_C
+---@class TG.Game_Blueprints_Widgets_Pawn_HUD_WBP_PawnCharacterDetailsWidget_WBP_PawnCharacterDetailsWidget_C: TG.Script_Angelscript_PawnCharacterDetailsWidget
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Pawn/HUD/WBP_PawnCharacterOverviewWidget.WBP_PawnCharacterOverviewWidget_C
+---@class TG.Game_Blueprints_Widgets_Pawn_HUD_WBP_PawnCharacterOverviewWidget_WBP_PawnCharacterOverviewWidget_C: TG.Script_Angelscript_PawnCharacterOverviewWidget
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Pawn/HUD/WBP_PawnCharacterResistanceWidget.WBP_PawnCharacterResistanceWidget_C
+---@class TG.Game_Blueprints_Widgets_Pawn_HUD_WBP_PawnCharacterResistanceWidget_WBP_PawnCharacterResistanceWidget_C: TG.Script_Angelscript_PawnCharacterResistanceWidget
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Pawn/HUD/WBP_PawnCurrentAbilitiesWidget.WBP_PawnCurrentAbilitiesWidget_C
+---@class TG.Game_Blueprints_Widgets_Pawn_HUD_WBP_PawnCurrentAbilitiesWidget_WBP_PawnCurrentAbilitiesWidget_C: TG.Script_Angelscript_PawnCurrentAbilitiesWidget
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Pawn/HUD/WBP_PawnEquipmentHotbarWidget.WBP_PawnEquipmentHotbarWidget_C
+---@class TG.Game_Blueprints_Widgets_Pawn_HUD_WBP_PawnEquipmentHotbarWidget_WBP_PawnEquipmentHotbarWidget_C: TG.Script_Angelscript_PawnEquipmentHotbarWidget
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Pawn/HUD/WBP_PawnPrimaryInfoWidget.WBP_PawnPrimaryInfoWidget_C
+---@class TG.Game_Blueprints_Widgets_Pawn_HUD_WBP_PawnPrimaryInfoWidget_WBP_PawnPrimaryInfoWidget_C: TG.Script_Angelscript_PawnPrimaryInfoWidget
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Quest/WBP_Button_ShowCompletedQuests.WBP_Button_ShowCompletedQuests_C
+---@class TG.Game_Blueprints_Widgets_Quest_WBP_Button_ShowCompletedQuests_WBP_Button_ShowCompletedQuests_C: TG.Script_Angelscript_QuestCompletedButton
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Quest/WBP_NoQuests.WBP_NoQuests_C
+---@class TG.Game_Blueprints_Widgets_Quest_WBP_NoQuests_WBP_NoQuests_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Quest/WBP_QuestBundleEntry.WBP_QuestBundleEntry_C
+---@class TG.Game_Blueprints_Widgets_Quest_WBP_QuestBundleEntry_WBP_QuestBundleEntry_C: TG.Script_Angelscript_QuestObjectiveBundleEntry
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Quest/WBP_QuestCompleteNotification.WBP_QuestCompleteNotification_C
+---@class TG.Game_Blueprints_Widgets_Quest_WBP_QuestCompleteNotification_WBP_QuestCompleteNotification_C: TG.Script_Angelscript_QuestCompleteNotification
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Quest/WBP_QuestContent.WBP_QuestContent_C
+---@class TG.Game_Blueprints_Widgets_Quest_WBP_QuestContent_WBP_QuestContent_C: TG.Script_Angelscript_QuestEntryContent
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Quest/WBP_QuestListButton.WBP_QuestListButton_C
+---@class TG.Game_Blueprints_Widgets_Quest_WBP_QuestListButton_WBP_QuestListButton_C: TG.Script_Angelscript_QuestEntryButton
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Quest/WBP_QuestList_Entry.WBP_QuestList_Entry_C
+---@class TG.Game_Blueprints_Widgets_Quest_WBP_QuestList_Entry_WBP_QuestList_Entry_C: TG.Script_Angelscript_QuestListEntry
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Quest/WBP_QuestNotification.WBP_QuestNotification_C
+---@class TG.Game_Blueprints_Widgets_Quest_WBP_QuestNotification_WBP_QuestNotification_C: TG.Script_Angelscript_QuestNotification
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Quest/WBP_QuestObjectiveEntry.WBP_QuestObjectiveEntry_C
+---@class TG.Game_Blueprints_Widgets_Quest_WBP_QuestObjectiveEntry_WBP_QuestObjectiveEntry_C: TG.Script_Angelscript_QuestObjectiveEntry
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Quest/WBP_QuestTabSelectionButton.WBP_QuestTabSelectionButton_C
+---@class TG.Game_Blueprints_Widgets_Quest_WBP_QuestTabSelectionButton_WBP_QuestTabSelectionButton_C: TG.Script_Angelscript_QuestTabSelectionButton
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Quest/WBP_QuestTracker.WBP_QuestTracker_C
+---@class TG.Game_Blueprints_Widgets_Quest_WBP_QuestTracker_WBP_QuestTracker_C: TG.Script_Angelscript_QuestTracker
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Quest/WBP_QuestUserInterface.WBP_QuestUserInterface_C
+---@class TG.Game_Blueprints_Widgets_Quest_WBP_QuestUserInterface_WBP_QuestUserInterface_C: TG.Script_Angelscript_QuestUserInterface
+---@field BP_GetDesiredFocusTarget fun(self: TG.Game_Blueprints_Widgets_Quest_WBP_QuestUserInterface_WBP_QuestUserInterface_C, ...: any): any
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Quest/WBP_QuestsTabSelectionEntry.WBP_QuestsTabSelectionEntry_C
+---@class TG.Game_Blueprints_Widgets_Quest_WBP_QuestsTabSelectionEntry_WBP_QuestsTabSelectionEntry_C: TG.Script_Angelscript_QuestTabSelectionEntry
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Recipe/Crafting/WBP_RecipeEntryWidget_Crafting.WBP_RecipeEntryWidget_Crafting_C
+---@class TG.Game_Blueprints_Widgets_Recipe_Crafting_WBP_RecipeEntryWidget_Crafting_WBP_RecipeEntryWidget_Crafting_C: TG.Script_Angelscript_RecipeEntryWidget_Crafting
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Recipe/Crafting/WBP_RecipeGroup_Crafting.WBP_RecipeGroup_Crafting_C
+---@class TG.Game_Blueprints_Widgets_Recipe_Crafting_WBP_RecipeGroup_Crafting_WBP_RecipeGroup_Crafting_C: TG.Game_Blueprints_Widgets_Recipe_WBP_RecipeGroup_WBP_RecipeGroup_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Recipe/Validation/WBP_RecipeEntryValidationWidget.WBP_RecipeEntryValidationWidget_C
+---@class TG.Game_Blueprints_Widgets_Recipe_Validation_WBP_RecipeEntryValidationWidget_WBP_RecipeEntryValidationWidget_C: TG.Script_Angelscript_RecipeEntryValidationWidget
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Recipe/WBP_RecipeAdditionalInformationWidget.WBP_RecipeAdditionalInformationWidget_C
+---@class TG.Game_Blueprints_Widgets_Recipe_WBP_RecipeAdditionalInformationWidget_WBP_RecipeAdditionalInformationWidget_C: TG.Script_Angelscript_RecipeAdditionalInformationWidget
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Recipe/WBP_RecipeGroup.WBP_RecipeGroup_C
+---@class TG.Game_Blueprints_Widgets_Recipe_WBP_RecipeGroup_WBP_RecipeGroup_C: TG.Script_Angelscript_RecipeGroupWidget
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Recipe/WBP_RecipeGroupsBoxWidget.WBP_RecipeGroupsBoxWidget_C
+---@class TG.Game_Blueprints_Widgets_Recipe_WBP_RecipeGroupsBoxWidget_WBP_RecipeGroupsBoxWidget_C: TG.Script_Angelscript_RecipeGroupsBoxWidget
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Recipe/WBP_RecipeInformationWidget.WBP_RecipeInformationWidget_C
+---@class TG.Game_Blueprints_Widgets_Recipe_WBP_RecipeInformationWidget_WBP_RecipeInformationWidget_C: TG.Script_Angelscript_RecipeInformationWidget
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Revel/Entrys/GnomeCard/WBP_GnomeCard_MiniBiography.WBP_GnomeCard_MiniBiography_C
+---@class TG.Game_Blueprints_Widgets_Revel_Entrys_GnomeCard_WBP_GnomeCard_MiniBiography_WBP_GnomeCard_MiniBiography_C: TG.Script_Angelscript_GnomeCard_MiniBiographyWidget
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Revel/Entrys/GnomeCard/WBP_RevelMember_GnomeCard.WBP_RevelMember_GnomeCard_C
+---@class TG.Game_Blueprints_Widgets_Revel_Entrys_GnomeCard_WBP_RevelMember_GnomeCard_WBP_RevelMember_GnomeCard_C: TG.Script_Angelscript_RevelMember_GnomeCardWidget
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Revel/Entrys/WBP_RevelMember_PortraitAndName.WBP_RevelMember_PortraitAndName_C
+---@class TG.Game_Blueprints_Widgets_Revel_Entrys_WBP_RevelMember_PortraitAndName_WBP_RevelMember_PortraitAndName_C: TG.Script_Angelscript_RevelMember_PortraitAndNameWidget
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Revel/Tabs/GnomesTab/WBP_Revel_GnomesTab.WBP_Revel_GnomesTab_C
+---@class TG.Game_Blueprints_Widgets_Revel_Tabs_GnomesTab_WBP_Revel_GnomesTab_WBP_Revel_GnomesTab_C: TG.Script_Angelscript_RevelManager_GnomesTabWidget
+---@field HomedHeaderArrow any
+---@field HomedHeaderPaper any
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Revel/WBP_RevelManagementWidget.WBP_RevelManagementWidget_C
+---@class TG.Game_Blueprints_Widgets_Revel_WBP_RevelManagementWidget_WBP_RevelManagementWidget_C: TG.Script_Angelscript_RevelManagementWidget
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Revel/WBP_RevelMemberDetailsWidget.WBP_RevelMemberDetailsWidget_C
+---@class TG.Game_Blueprints_Widgets_Revel_WBP_RevelMemberDetailsWidget_WBP_RevelMemberDetailsWidget_C: TG.Script_Angelscript_RevelMemberDetailsWidget
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Revel/WBP_RevelMemberList.WBP_RevelMemberList_C
+---@class TG.Game_Blueprints_Widgets_Revel_WBP_RevelMemberList_WBP_RevelMemberList_C: TG.Script_Angelscript_RevelMemberListWidget
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Skills/WBP_SkillEntryWidget.WBP_SkillEntryWidget_C
+---@class TG.Game_Blueprints_Widgets_Skills_WBP_SkillEntryWidget_WBP_SkillEntryWidget_C: TG.Script_Angelscript_SkillEntryWidget
+---@field Overlay_30 any
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Skills/WBP_SkillsListWidget.WBP_SkillsListWidget_C
+---@class TG.Game_Blueprints_Widgets_Skills_WBP_SkillsListWidget_WBP_SkillsListWidget_C: TG.Script_Angelscript_SkillsListWidget
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Stats/WBP_StatsEntry.WBP_StatsEntry_C
+---@class TG.Game_Blueprints_Widgets_Stats_WBP_StatsEntry_WBP_StatsEntry_C: TG.Script_Angelscript_StatsWidgetEntry
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Stats/WBP_StatsEntry_Light.WBP_StatsEntry_Light_C
+---@class TG.Game_Blueprints_Widgets_Stats_WBP_StatsEntry_Light_WBP_StatsEntry_Light_C: TG.Game_Blueprints_Widgets_Stats_WBP_StatsEntry_WBP_StatsEntry_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/BorderStyle/Construction/BP_ConstructionPopupValidation.BP_ConstructionPopupValidation_C
+---@class TG.Game_Blueprints_Widgets_Styles_BorderStyle_Construction_BP_ConstructionPopupValidation_BP_ConstructionPopupValidation_C
+local declaration = {}
+end
+
+do
 --- /Game/Blueprints/Widgets/Styles/BorderStyle/ContextMenu/Style_ContextMenu_Background.Style_ContextMenu_Background_C
 ---@class TG.Game_Blueprints_Widgets_Styles_BorderStyle_ContextMenu_Style_ContextMenu_Background_Style_ContextMenu_Background_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/BorderStyle/Crafting/Style_ValidationResult_Disabled.Style_ValidationResult_Disabled_C
+---@class TG.Game_Blueprints_Widgets_Styles_BorderStyle_Crafting_Style_ValidationResult_Disabled_Style_ValidationResult_Disabled_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/BorderStyle/Crafting/Style_ValidationResult_Error.Style_ValidationResult_Error_C
+---@class TG.Game_Blueprints_Widgets_Styles_BorderStyle_Crafting_Style_ValidationResult_Error_Style_ValidationResult_Error_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/BorderStyle/Crafting/Style_ValidationResult_Success.Style_ValidationResult_Success_C
+---@class TG.Game_Blueprints_Widgets_Styles_BorderStyle_Crafting_Style_ValidationResult_Success_Style_ValidationResult_Success_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/BorderStyle/FIeldGuide/BP_FieldGuide_BorderStyle_PaperBG.BP_FieldGuide_BorderStyle_PaperBG_C
+---@class TG.Game_Blueprints_Widgets_Styles_BorderStyle_FIeldGuide_BP_FieldGuide_BorderStyle_PaperBG_BP_FieldGuide_BorderStyle_PaperBG_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/BorderStyle/HUD/Style_HUDShortcut_GlowBackground.Style_HUDShortcut_GlowBackground_C
+---@class TG.Game_Blueprints_Widgets_Styles_BorderStyle_HUD_Style_HUDShortcut_GlowBackground_Style_HUDShortcut_GlowBackground_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/BorderStyle/QuestJournal/Style_QuestJournal_Tab_GlowBackground.Style_QuestJournal_Tab_GlowBackground_C
+---@class TG.Game_Blueprints_Widgets_Styles_BorderStyle_QuestJournal_Style_QuestJournal_Tab_GlowBackground_Style_QuestJournal_Tab_GlowBackground_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/BorderStyle/QuestJournal/Style_QuestTracker_Background.Style_QuestTracker_Background_C
+---@class TG.Game_Blueprints_Widgets_Styles_BorderStyle_QuestJournal_Style_QuestTracker_Background_Style_QuestTracker_Background_C
 local declaration = {}
 end
 
@@ -4391,14 +5338,62 @@ local declaration = {}
 end
 
 do
+--- /Game/Blueprints/Widgets/Styles/ButtonStyle/BP_DarkMoodyStyle.BP_DarkMoodyStyle_C
+---@class TG.Game_Blueprints_Widgets_Styles_ButtonStyle_BP_DarkMoodyStyle_BP_DarkMoodyStyle_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/ButtonStyle/BP_InventoryBackgroundBorderGreyHoverStyle.BP_InventoryBackgroundBorderGreyHoverStyle_C
+---@class TG.Game_Blueprints_Widgets_Styles_ButtonStyle_BP_InventoryBackgroundBorderGreyHoverStyle_BP_InventoryBackgroundBorderGreyHoverStyle_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/ButtonStyle/BP_InventoryBackgroundBorderGreyStyle.BP_InventoryBackgroundBorderGreyStyle_C
+---@class TG.Game_Blueprints_Widgets_Styles_ButtonStyle_BP_InventoryBackgroundBorderGreyStyle_BP_InventoryBackgroundBorderGreyStyle_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/ButtonStyle/BP_InventoryBackgroundBorderHoverStyle.BP_InventoryBackgroundBorderHoverStyle_C
+---@class TG.Game_Blueprints_Widgets_Styles_ButtonStyle_BP_InventoryBackgroundBorderHoverStyle_BP_InventoryBackgroundBorderHoverStyle_C
+local declaration = {}
+end
+
+do
 --- /Game/Blueprints/Widgets/Styles/ButtonStyle/BP_InventoryBackgroundBorderStyle.BP_InventoryBackgroundBorderStyle_C
 ---@class TG.Game_Blueprints_Widgets_Styles_ButtonStyle_BP_InventoryBackgroundBorderStyle_BP_InventoryBackgroundBorderStyle_C
 local declaration = {}
 end
 
 do
+--- /Game/Blueprints/Widgets/Styles/ButtonStyle/BP_InventorySelectBorderStyle.BP_InventorySelectBorderStyle_C
+---@class TG.Game_Blueprints_Widgets_Styles_ButtonStyle_BP_InventorySelectBorderStyle_BP_InventorySelectBorderStyle_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/ButtonStyle/BP_PaperStyledButton.BP_PaperStyledButton_C
+---@class TG.Game_Blueprints_Widgets_Styles_ButtonStyle_BP_PaperStyledButton_BP_PaperStyledButton_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/ButtonStyle/BP_PaperStyledButton_Gray.BP_PaperStyledButton_Gray_C
+---@class TG.Game_Blueprints_Widgets_Styles_ButtonStyle_BP_PaperStyledButton_Gray_BP_PaperStyledButton_Gray_C
+local declaration = {}
+end
+
+do
 --- /Game/Blueprints/Widgets/Styles/ButtonStyle/BP_ScrollBarButtonStyle.BP_ScrollBarButtonStyle_C
 ---@class TG.Game_Blueprints_Widgets_Styles_ButtonStyle_BP_ScrollBarButtonStyle_BP_ScrollBarButtonStyle_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/ButtonStyle/BP_TrollheimCloseButtonStyle.BP_TrollheimCloseButtonStyle_C
+---@class TG.Game_Blueprints_Widgets_Styles_ButtonStyle_BP_TrollheimCloseButtonStyle_BP_TrollheimCloseButtonStyle_C
 local declaration = {}
 end
 
@@ -4411,6 +5406,36 @@ end
 do
 --- /Game/Blueprints/Widgets/Styles/ButtonStyle/BP_TrollheimMainMenuButtonStyle.BP_TrollheimMainMenuButtonStyle_C
 ---@class TG.Game_Blueprints_Widgets_Styles_ButtonStyle_BP_TrollheimMainMenuButtonStyle_BP_TrollheimMainMenuButtonStyle_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/ButtonStyle/BP_TrollheimMenuSmallButtonStyle.BP_TrollheimMenuSmallButtonStyle_C
+---@class TG.Game_Blueprints_Widgets_Styles_ButtonStyle_BP_TrollheimMenuSmallButtonStyle_BP_TrollheimMenuSmallButtonStyle_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/ButtonStyle/Cooking/BP_ButtonStyle_Crafting.BP_ButtonStyle_Crafting_C
+---@class TG.Game_Blueprints_Widgets_Styles_ButtonStyle_Cooking_BP_ButtonStyle_Crafting_BP_ButtonStyle_Crafting_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/ButtonStyle/FieldGuide/BP_ButtonStyle_FieldGuide_Category.BP_ButtonStyle_FieldGuide_Category_C
+---@class TG.Game_Blueprints_Widgets_Styles_ButtonStyle_FieldGuide_BP_ButtonStyle_FieldGuide_Category_BP_ButtonStyle_FieldGuide_Category_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/ButtonStyle/FieldGuide/BP_ButtonStyle_FieldGuide_SubCategory.BP_ButtonStyle_FieldGuide_SubCategory_C
+---@class TG.Game_Blueprints_Widgets_Styles_ButtonStyle_FieldGuide_BP_ButtonStyle_FieldGuide_SubCategory_BP_ButtonStyle_FieldGuide_SubCategory_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/ButtonStyle/FieldGuide/BP_ButtonStyle_FieldGuide_Unlocked.BP_ButtonStyle_FieldGuide_Unlocked_C
+---@class TG.Game_Blueprints_Widgets_Styles_ButtonStyle_FieldGuide_BP_ButtonStyle_FieldGuide_Unlocked_BP_ButtonStyle_FieldGuide_Unlocked_C
 local declaration = {}
 end
 
@@ -4433,8 +5458,80 @@ local declaration = {}
 end
 
 do
+--- /Game/Blueprints/Widgets/Styles/ButtonStyle/Hope/BP_HopeCounterBorderStyle.BP_HopeCounterBorderStyle_C
+---@class TG.Game_Blueprints_Widgets_Styles_ButtonStyle_Hope_BP_HopeCounterBorderStyle_BP_HopeCounterBorderStyle_C
+local declaration = {}
+end
+
+do
 --- /Game/Blueprints/Widgets/Styles/ButtonStyle/Panel/Style_HUDPanelBackground.Style_HUDPanelBackground_C
 ---@class TG.Game_Blueprints_Widgets_Styles_ButtonStyle_Panel_Style_HUDPanelBackground_Style_HUDPanelBackground_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/ButtonStyle/Quest/Style_QuestList_Button.Style_QuestList_Button_C
+---@class TG.Game_Blueprints_Widgets_Styles_ButtonStyle_Quest_Style_QuestList_Button_Style_QuestList_Button_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/ButtonStyle/Quest/Style_QuestList_TrackQuest_Button.Style_QuestList_TrackQuest_Button_C
+---@class TG.Game_Blueprints_Widgets_Styles_ButtonStyle_Quest_Style_QuestList_TrackQuest_Button_Style_QuestList_TrackQuest_Button_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/ButtonStyle/Quest/Style_QuestTab_Category_All.Style_QuestTab_Category_All_C
+---@class TG.Game_Blueprints_Widgets_Styles_ButtonStyle_Quest_Style_QuestTab_Category_All_Style_QuestTab_Category_All_C: TG.Game_Blueprints_Widgets_Styles_ButtonStyle_BP_DarkMoodyStyle_BP_DarkMoodyStyle_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/ButtonStyle/Quest/Style_QuestTab_Category_Completed.Style_QuestTab_Category_Completed_C
+---@class TG.Game_Blueprints_Widgets_Styles_ButtonStyle_Quest_Style_QuestTab_Category_Completed_Style_QuestTab_Category_Completed_C: TG.Game_Blueprints_Widgets_Styles_ButtonStyle_BP_DarkMoodyStyle_BP_DarkMoodyStyle_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/ButtonStyle/Quest/Style_QuestTab_Category_LostGnomes.Style_QuestTab_Category_LostGnomes_C
+---@class TG.Game_Blueprints_Widgets_Styles_ButtonStyle_Quest_Style_QuestTab_Category_LostGnomes_Style_QuestTab_Category_LostGnomes_C: TG.Game_Blueprints_Widgets_Styles_ButtonStyle_BP_DarkMoodyStyle_BP_DarkMoodyStyle_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/ButtonStyle/Quest/Style_QuestTab_Category_Rumor.Style_QuestTab_Category_Rumor_C
+---@class TG.Game_Blueprints_Widgets_Styles_ButtonStyle_Quest_Style_QuestTab_Category_Rumor_Style_QuestTab_Category_Rumor_C: TG.Game_Blueprints_Widgets_Styles_ButtonStyle_BP_DarkMoodyStyle_BP_DarkMoodyStyle_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/ButtonStyle/Quest/Style_QuestTab_Category_Vaesen.Style_QuestTab_Category_Vaesen_C
+---@class TG.Game_Blueprints_Widgets_Styles_ButtonStyle_Quest_Style_QuestTab_Category_Vaesen_Style_QuestTab_Category_Vaesen_C: TG.Game_Blueprints_Widgets_Styles_ButtonStyle_BP_DarkMoodyStyle_BP_DarkMoodyStyle_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/ButtonStyle/Toaster/Style_ToasterNotification_Border.Style_ToasterNotification_Border_C
+---@class TG.Game_Blueprints_Widgets_Styles_ButtonStyle_Toaster_Style_ToasterNotification_Border_Style_ToasterNotification_Border_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/ButtonStyle/WorldMap/BP_TrollheimMapLegendButtonStyle.BP_TrollheimMapLegendButtonStyle_C
+---@class TG.Game_Blueprints_Widgets_Styles_ButtonStyle_WorldMap_BP_TrollheimMapLegendButtonStyle_BP_TrollheimMapLegendButtonStyle_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Ability/Style_Ability_Active_Name.Style_Ability_Active_Name_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Ability_Style_Ability_Active_Name_Style_Ability_Active_Name_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Ability/Style_Ability_Name.Style_Ability_Name_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Ability_Style_Ability_Name_Style_Ability_Name_C
 local declaration = {}
 end
 
@@ -4457,6 +5554,18 @@ local declaration = {}
 end
 
 do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/BP_MediumLightestTextStyle.BP_MediumLightestTextStyle_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_BP_MediumLightestTextStyle_BP_MediumLightestTextStyle_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/BP_SmallLightTextStyle.BP_SmallLightTextStyle_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_BP_SmallLightTextStyle_BP_SmallLightTextStyle_C
+local declaration = {}
+end
+
+do
 --- /Game/Blueprints/Widgets/Styles/TextStyle/BP_TrollheimMainMenuButtonTextHoveredStyle.BP_TrollheimMainMenuButtonTextHoveredStyle_C
 ---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_BP_TrollheimMainMenuButtonTextHoveredStyle_BP_TrollheimMainMenuButtonTextHoveredStyle_C
 local declaration = {}
@@ -4475,8 +5584,44 @@ local declaration = {}
 end
 
 do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/BP_TrollheimMenuButtonTextStyle.BP_TrollheimMenuButtonTextStyle_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_BP_TrollheimMenuButtonTextStyle_BP_TrollheimMenuButtonTextStyle_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/BP_TrollheimMenuSmallButtonHoveredTextStyle.BP_TrollheimMenuSmallButtonHoveredTextStyle_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_BP_TrollheimMenuSmallButtonHoveredTextStyle_BP_TrollheimMenuSmallButtonHoveredTextStyle_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/BP_TrollheimMenuSmallButtonPressedTextStyle.BP_TrollheimMenuSmallButtonPressedTextStyle_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_BP_TrollheimMenuSmallButtonPressedTextStyle_BP_TrollheimMenuSmallButtonPressedTextStyle_C
+local declaration = {}
+end
+
+do
 --- /Game/Blueprints/Widgets/Styles/TextStyle/BP_TrollheimMenuSmallButtonTextStyle.BP_TrollheimMenuSmallButtonTextStyle_C
 ---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_BP_TrollheimMenuSmallButtonTextStyle_BP_TrollheimMenuSmallButtonTextStyle_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Buffs/Style_BuffName.Style_BuffName_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Buffs_Style_BuffName_Style_BuffName_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Buffs/Style_DebuffName.Style_DebuffName_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Buffs_Style_DebuffName_Style_DebuffName_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Character/Style_CharacterDetails_Attribute_Negative.Style_CharacterDetails_Attribute_Negative_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Character_Style_CharacterDetails_Attribute_Negative_Style_CharacterDetails_Attribute_Negative_C
 local declaration = {}
 end
 
@@ -4487,14 +5632,128 @@ local declaration = {}
 end
 
 do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Character/Style_CharacterDetails_Attribute_Resistance.Style_CharacterDetails_Attribute_Resistance_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Character_Style_CharacterDetails_Attribute_Resistance_Style_CharacterDetails_Attribute_Resistance_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Character/Style_CharacterDetails_Attribute_Resistance_Title.Style_CharacterDetails_Attribute_Resistance_Title_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Character_Style_CharacterDetails_Attribute_Resistance_Title_Style_CharacterDetails_Attribute_Resistance_Title_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Character/Style_CharacterDetails_Attribute_SubTitle.Style_CharacterDetails_Attribute_SubTitle_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Character_Style_CharacterDetails_Attribute_SubTitle_Style_CharacterDetails_Attribute_SubTitle_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Character/Style_CharacterDetails_Attribute_Title.Style_CharacterDetails_Attribute_Title_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Character_Style_CharacterDetails_Attribute_Title_Style_CharacterDetails_Attribute_Title_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Character/Style_CharacterDetails_ExperienceCounter.Style_CharacterDetails_ExperienceCounter_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Character_Style_CharacterDetails_ExperienceCounter_Style_CharacterDetails_ExperienceCounter_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Character/Style_CharacterDetails_Level.Style_CharacterDetails_Level_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Character_Style_CharacterDetails_Level_Style_CharacterDetails_Level_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Character/Style_CharacterDetails_Title.Style_CharacterDetails_Title_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Character_Style_CharacterDetails_Title_Style_CharacterDetails_Title_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Character/Style_CharacterName_Big.Style_CharacterName_Big_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Character_Style_CharacterName_Big_Style_CharacterName_Big_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Character/Style_Character_WornWidget_Title.Style_Character_WornWidget_Title_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Character_Style_Character_WornWidget_Title_Style_Character_WornWidget_Title_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Character/Style_HopeLabel.Style_HopeLabel_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Character_Style_HopeLabel_Style_HopeLabel_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Character/Style_HopeNumber.Style_HopeNumber_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Character_Style_HopeNumber_Style_HopeNumber_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Character/Style_RevelHopeLabel.Style_RevelHopeLabel_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Character_Style_RevelHopeLabel_Style_RevelHopeLabel_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Character/Style_SmallHopeNumber.Style_SmallHopeNumber_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Character_Style_SmallHopeNumber_Style_SmallHopeNumber_C
+local declaration = {}
+end
+
+do
 --- /Game/Blueprints/Widgets/Styles/TextStyle/ConfirmationDialog/BP_Dialog_Description.BP_Dialog_Description_C
 ---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_ConfirmationDialog_BP_Dialog_Description_BP_Dialog_Description_C
 local declaration = {}
 end
 
 do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/ConfirmationDialog/BP_Dialog_Description_NDA.BP_Dialog_Description_NDA_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_ConfirmationDialog_BP_Dialog_Description_NDA_BP_Dialog_Description_NDA_C
+local declaration = {}
+end
+
+do
 --- /Game/Blueprints/Widgets/Styles/TextStyle/ConfirmationDialog/BP_Dialog_Title.BP_Dialog_Title_C
 ---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_ConfirmationDialog_BP_Dialog_Title_BP_Dialog_Title_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Construction/BP_ConstructionMenu_GroupHeader.BP_ConstructionMenu_GroupHeader_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Construction_BP_ConstructionMenu_GroupHeader_BP_ConstructionMenu_GroupHeader_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Construction/BP_ConstructionMenu_RecipeInfoTitle.BP_ConstructionMenu_RecipeInfoTitle_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Construction_BP_ConstructionMenu_RecipeInfoTitle_BP_ConstructionMenu_RecipeInfoTitle_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Construction/BP_ConstructionMenu_RequirementsItemTitle.BP_ConstructionMenu_RequirementsItemTitle_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Construction_BP_ConstructionMenu_RequirementsItemTitle_BP_ConstructionMenu_RequirementsItemTitle_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Construction/BP_ConstructionMenu_ValidationResult_Default.BP_ConstructionMenu_ValidationResult_Default_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Construction_BP_ConstructionMenu_ValidationResult_Default_BP_ConstructionMenu_ValidationResult_Default_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Consumer/Style_ConsumerFeedback_Title_Problem.Style_ConsumerFeedback_Title_Problem_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Consumer_Style_ConsumerFeedback_Title_Problem_Style_ConsumerFeedback_Title_Problem_C
 local declaration = {}
 end
 
@@ -4519,6 +5778,66 @@ end
 do
 --- /Game/Blueprints/Widgets/Styles/TextStyle/ContextMenu/BP_TrollheimContextMenuPressedButtonTextStyle.BP_TrollheimContextMenuPressedButtonTextStyle_C
 ---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_ContextMenu_BP_TrollheimContextMenuPressedButtonTextStyle_BP_TrollheimContextMenuPressedButtonTextStyle_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Cooking/Style_Cooking_Button_Disabled.Style_Cooking_Button_Disabled_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Cooking_Style_Cooking_Button_Disabled_Style_Cooking_Button_Disabled_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Cooking/Style_Cooking_Button_Hovered.Style_Cooking_Button_Hovered_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Cooking_Style_Cooking_Button_Hovered_Style_Cooking_Button_Hovered_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Cooking/Style_Cooking_Button_Normal.Style_Cooking_Button_Normal_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Cooking_Style_Cooking_Button_Normal_Style_Cooking_Button_Normal_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Crafting/Style_CraftingRecipe_Description.Style_CraftingRecipe_Description_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Crafting_Style_CraftingRecipe_Description_Style_CraftingRecipe_Description_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Crafting/Style_CraftingRecipe_Flavour.Style_CraftingRecipe_Flavour_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Crafting_Style_CraftingRecipe_Flavour_Style_CraftingRecipe_Flavour_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Crafting/Style_CraftingStation_AdditionalInfo.Style_CraftingStation_AdditionalInfo_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Crafting_Style_CraftingStation_AdditionalInfo_Style_CraftingStation_AdditionalInfo_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Crafting/Style_CraftingStation_Name.Style_CraftingStation_Name_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Crafting_Style_CraftingStation_Name_Style_CraftingStation_Name_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Crafting/Style_ValidationResult_Disabled.Style_ValidationResult_Disabled_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Crafting_Style_ValidationResult_Disabled_Style_ValidationResult_Disabled_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Crafting/Style_ValidationResult_Error.Style_ValidationResult_Error_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Crafting_Style_ValidationResult_Error_Style_ValidationResult_Error_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Crafting/Style_ValidationResult_Success.Style_ValidationResult_Success_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Crafting_Style_ValidationResult_Success_Style_ValidationResult_Success_C
 local declaration = {}
 end
 
@@ -4559,6 +5878,102 @@ local declaration = {}
 end
 
 do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/FieldGuide/Style_FieldGuideCategory_Hover_Label.Style_FieldGuideCategory_Hover_Label_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_FieldGuide_Style_FieldGuideCategory_Hover_Label_Style_FieldGuideCategory_Hover_Label_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/FieldGuide/Style_FieldGuideCategory_Label.Style_FieldGuideCategory_Label_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_FieldGuide_Style_FieldGuideCategory_Label_Style_FieldGuideCategory_Label_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/FieldGuide/Style_FieldGuideCategory_Pressed_Label.Style_FieldGuideCategory_Pressed_Label_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_FieldGuide_Style_FieldGuideCategory_Pressed_Label_Style_FieldGuideCategory_Pressed_Label_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/FieldGuide/Style_FieldGuideCategory_Selected_Label.Style_FieldGuideCategory_Selected_Label_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_FieldGuide_Style_FieldGuideCategory_Selected_Label_Style_FieldGuideCategory_Selected_Label_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/FieldGuide/Style_FieldGuideGrid_Hover_Label.Style_FieldGuideGrid_Hover_Label_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_FieldGuide_Style_FieldGuideGrid_Hover_Label_Style_FieldGuideGrid_Hover_Label_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/FieldGuide/Style_FieldGuideGrid_Label.Style_FieldGuideGrid_Label_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_FieldGuide_Style_FieldGuideGrid_Label_Style_FieldGuideGrid_Label_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/FieldGuide/Style_FieldGuideGrid_Pressed_Label.Style_FieldGuideGrid_Pressed_Label_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_FieldGuide_Style_FieldGuideGrid_Pressed_Label_Style_FieldGuideGrid_Pressed_Label_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/FieldGuide/Style_FieldGuideGrid_Selected_Hover_Label.Style_FieldGuideGrid_Selected_Hover_Label_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_FieldGuide_Style_FieldGuideGrid_Selected_Hover_Label_Style_FieldGuideGrid_Selected_Hover_Label_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/FieldGuide/Style_FieldGuideGrid_Selected_Label.Style_FieldGuideGrid_Selected_Label_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_FieldGuide_Style_FieldGuideGrid_Selected_Label_Style_FieldGuideGrid_Selected_Label_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/FieldGuide/Style_FieldGuide_Header.Style_FieldGuide_Header_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_FieldGuide_Style_FieldGuide_Header_Style_FieldGuide_Header_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/FieldGuide/Style_FieldGuide_SubHeader.Style_FieldGuide_SubHeader_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_FieldGuide_Style_FieldGuide_SubHeader_Style_FieldGuide_SubHeader_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/FieldGuide/Style_FieldGuide_WarningMessage.Style_FieldGuide_WarningMessage_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_FieldGuide_Style_FieldGuide_WarningMessage_Style_FieldGuide_WarningMessage_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/FieldGuide/SubCategory/Style_FieldGuide_TextStyle_SubCategory_Clicked.Style_FieldGuide_TextStyle_SubCategory_Clicked_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_FieldGuide_SubCategory_Style_FieldGuide_TextStyle_SubCategory_Clicked_Style_FieldGuide_TextStyle_SubCategory_Clicked_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/FieldGuide/SubCategory/Style_FieldGuide_TextStyle_SubCategory_Hovered.Style_FieldGuide_TextStyle_SubCategory_Hovered_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_FieldGuide_SubCategory_Style_FieldGuide_TextStyle_SubCategory_Hovered_Style_FieldGuide_TextStyle_SubCategory_Hovered_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/FieldGuide/SubCategory/Style_FieldGuide_TextStyle_SubCategory_Normal.Style_FieldGuide_TextStyle_SubCategory_Normal_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_FieldGuide_SubCategory_Style_FieldGuide_TextStyle_SubCategory_Normal_Style_FieldGuide_TextStyle_SubCategory_Normal_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/FieldGuide/SubCategory/Style_FieldGuide_TextStyle_SubCategory_Pressed.Style_FieldGuide_TextStyle_SubCategory_Pressed_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_FieldGuide_SubCategory_Style_FieldGuide_TextStyle_SubCategory_Pressed_Style_FieldGuide_TextStyle_SubCategory_Pressed_C
+local declaration = {}
+end
+
+do
 --- /Game/Blueprints/Widgets/Styles/TextStyle/Floater/GnomeName/BP_Style_Gnome_FloaterName.BP_Style_Gnome_FloaterName_C
 ---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Floater_GnomeName_BP_Style_Gnome_FloaterName_BP_Style_Gnome_FloaterName_C
 local declaration = {}
@@ -4577,6 +5992,36 @@ local declaration = {}
 end
 
 do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Frontend/Gate/BP_Frontend_ExtraSmallDescription.BP_Frontend_ExtraSmallDescription_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Frontend_Gate_BP_Frontend_ExtraSmallDescription_BP_Frontend_ExtraSmallDescription_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Frontend/Gate/BP_Frontend_MediumTitle.BP_Frontend_MediumTitle_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Frontend_Gate_BP_Frontend_MediumTitle_BP_Frontend_MediumTitle_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Frontend/Gate/BP_Frontend_SmallTitle.BP_Frontend_SmallTitle_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Frontend_Gate_BP_Frontend_SmallTitle_BP_Frontend_SmallTitle_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/HUD/Inventory/Style_Inventory_EquipmentSlot_Name.Style_Inventory_EquipmentSlot_Name_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_HUD_Inventory_Style_Inventory_EquipmentSlot_Name_Style_Inventory_EquipmentSlot_Name_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/HUD/Inventory/Style_Inventory_EquippedItem.Style_Inventory_EquippedItem_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_HUD_Inventory_Style_Inventory_EquippedItem_Style_Inventory_EquippedItem_C
+local declaration = {}
+end
+
+do
 --- /Game/Blueprints/Widgets/Styles/TextStyle/Input/Style_InputAction_Button.Style_InputAction_Button_C
 ---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Input_Style_InputAction_Button_Style_InputAction_Button_C
 local declaration = {}
@@ -4585,6 +6030,12 @@ end
 do
 --- /Game/Blueprints/Widgets/Styles/TextStyle/Input/Style_InputAction_Label.Style_InputAction_Label_C
 ---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Input_Style_InputAction_Label_Style_InputAction_Label_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Input/Style_InputAction_LabelSmall.Style_InputAction_LabelSmall_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Input_Style_InputAction_LabelSmall_Style_InputAction_LabelSmall_C
 local declaration = {}
 end
 
@@ -4643,6 +6094,24 @@ local declaration = {}
 end
 
 do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Item/Style_Item_Ammo_Count.Style_Item_Ammo_Count_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Item_Style_Item_Ammo_Count_Style_Item_Ammo_Count_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Item/Style_Item_Ammo_Label.Style_Item_Ammo_Label_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Item_Style_Item_Ammo_Label_Style_Item_Ammo_Label_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Item/Style_Item_Count.Style_Item_Count_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Item_Style_Item_Count_Style_Item_Count_C
+local declaration = {}
+end
+
+do
 --- /Game/Blueprints/Widgets/Styles/TextStyle/ItemFeedback/Style_ItemFeedback_Name.Style_ItemFeedback_Name_C
 ---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_ItemFeedback_Style_ItemFeedback_Name_Style_ItemFeedback_Name_C
 local declaration = {}
@@ -4651,6 +6120,66 @@ end
 do
 --- /Game/Blueprints/Widgets/Styles/TextStyle/ItemFeedback/Style_ItemFeedback_Title_Problem.Style_ItemFeedback_Title_Problem_C
 ---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_ItemFeedback_Style_ItemFeedback_Title_Problem_Style_ItemFeedback_Title_Problem_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/ItemInfo/Style_ItemCategory_Bright.Style_ItemCategory_Bright_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_ItemInfo_Style_ItemCategory_Bright_Style_ItemCategory_Bright_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/ItemInfo/Style_ItemCategory_Dark.Style_ItemCategory_Dark_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_ItemInfo_Style_ItemCategory_Dark_Style_ItemCategory_Dark_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/ItemInfo/Style_ItemInfoAdditionalValue_Bright.Style_ItemInfoAdditionalValue_Bright_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_ItemInfo_Style_ItemInfoAdditionalValue_Bright_Style_ItemInfoAdditionalValue_Bright_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/ItemInfo/Style_ItemInfoAdditionalValue_Dark.Style_ItemInfoAdditionalValue_Dark_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_ItemInfo_Style_ItemInfoAdditionalValue_Dark_Style_ItemInfoAdditionalValue_Dark_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/ItemInfo/Style_ItemInfoAdditional_Bright.Style_ItemInfoAdditional_Bright_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_ItemInfo_Style_ItemInfoAdditional_Bright_Style_ItemInfoAdditional_Bright_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/ItemInfo/Style_ItemInfoAdditional_Dark.Style_ItemInfoAdditional_Dark_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_ItemInfo_Style_ItemInfoAdditional_Dark_Style_ItemInfoAdditional_Dark_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/ItemInfo/Style_ItemInfoName_Bright.Style_ItemInfoName_Bright_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_ItemInfo_Style_ItemInfoName_Bright_Style_ItemInfoName_Bright_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/ItemInfo/Style_ItemInfoName_Dark.Style_ItemInfoName_Dark_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_ItemInfo_Style_ItemInfoName_Dark_Style_ItemInfoName_Dark_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/ItemInfo/Style_ItemInfoValue_Bright.Style_ItemInfoValue_Bright_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_ItemInfo_Style_ItemInfoValue_Bright_Style_ItemInfoValue_Bright_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/ItemInfo/Style_ItemInfoValue_Dark.Style_ItemInfoValue_Dark_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_ItemInfo_Style_ItemInfoValue_Dark_Style_ItemInfoValue_Dark_C
 local declaration = {}
 end
 
@@ -4667,8 +6196,212 @@ local declaration = {}
 end
 
 do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Quest/Style_QuestCategory_Label.Style_QuestCategory_Label_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Quest_Style_QuestCategory_Label_Style_QuestCategory_Label_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Quest/Style_QuestContent_Description.Style_QuestContent_Description_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Quest_Style_QuestContent_Description_Style_QuestContent_Description_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Quest/Style_QuestContent_Label.Style_QuestContent_Label_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Quest_Style_QuestContent_Label_Style_QuestContent_Label_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Quest/Style_QuestContent_Objectives.Style_QuestContent_Objectives_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Quest_Style_QuestContent_Objectives_Style_QuestContent_Objectives_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Quest/Style_QuestList_Label.Style_QuestList_Label_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Quest_Style_QuestList_Label_Style_QuestList_Label_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Quest/Style_QuestList_Label_Hovered.Style_QuestList_Label_Hovered_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Quest_Style_QuestList_Label_Hovered_Style_QuestList_Label_Hovered_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Quest/Style_QuestList_Label_Selected.Style_QuestList_Label_Selected_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Quest_Style_QuestList_Label_Selected_Style_QuestList_Label_Selected_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Quest/Style_QuestObjective_Active.Style_QuestObjective_Active_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Quest_Style_QuestObjective_Active_Style_QuestObjective_Active_C: TG.Game_Blueprints_Widgets_Styles_TextStyle_BP_SmallLightTextStyle_BP_SmallLightTextStyle_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Quest/Style_QuestObjective_Active_Light.Style_QuestObjective_Active_Light_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Quest_Style_QuestObjective_Active_Light_Style_QuestObjective_Active_Light_C: TG.Game_Blueprints_Widgets_Styles_TextStyle_BP_SmallLightTextStyle_BP_SmallLightTextStyle_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Quest/Style_QuestObjective_Bundle.Style_QuestObjective_Bundle_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Quest_Style_QuestObjective_Bundle_Style_QuestObjective_Bundle_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Quest/Style_QuestObjective_Bundle_Dark.Style_QuestObjective_Bundle_Dark_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Quest_Style_QuestObjective_Bundle_Dark_Style_QuestObjective_Bundle_Dark_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Quest/Style_QuestObjective_Completed.Style_QuestObjective_Completed_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Quest_Style_QuestObjective_Completed_Style_QuestObjective_Completed_C: TG.Game_Blueprints_Widgets_Styles_TextStyle_BP_SmallLightTextStyle_BP_SmallLightTextStyle_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Quest/Style_QuestObjective_Completed_Light.Style_QuestObjective_Completed_Light_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Quest_Style_QuestObjective_Completed_Light_Style_QuestObjective_Completed_Light_C: TG.Game_Blueprints_Widgets_Styles_TextStyle_BP_SmallLightTextStyle_BP_SmallLightTextStyle_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Quest/Style_QuestObjective_Locked.Style_QuestObjective_Locked_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Quest_Style_QuestObjective_Locked_Style_QuestObjective_Locked_C: TG.Game_Blueprints_Widgets_Styles_TextStyle_BP_SmallLightTextStyle_BP_SmallLightTextStyle_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Quest/Style_QuestObjective_Locked_Light.Style_QuestObjective_Locked_Light_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Quest_Style_QuestObjective_Locked_Light_Style_QuestObjective_Locked_Light_C: TG.Game_Blueprints_Widgets_Styles_TextStyle_BP_SmallLightTextStyle_BP_SmallLightTextStyle_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Quest/Style_QuestTracker_Title.Style_QuestTracker_Title_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Quest_Style_QuestTracker_Title_Style_QuestTracker_Title_C: TG.Game_Blueprints_Widgets_Styles_TextStyle_BP_SmallLightTextStyle_BP_SmallLightTextStyle_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Quest/Style_Quest_Notification_Foundby.Style_Quest_Notification_Foundby_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Quest_Style_Quest_Notification_Foundby_Style_Quest_Notification_Foundby_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Quest/Style_Quest_Notification_Title.Style_Quest_Notification_Title_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Quest_Style_Quest_Notification_Title_Style_Quest_Notification_Title_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Quest/Style_Quest_ShowCompleted.Style_Quest_ShowCompleted_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Quest_Style_Quest_ShowCompleted_Style_Quest_ShowCompleted_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Quest/Style_Quest_ShowCompleted_Hovered.Style_Quest_ShowCompleted_Hovered_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Quest_Style_Quest_ShowCompleted_Hovered_Style_Quest_ShowCompleted_Hovered_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Resistance/Style_ResistanceImpact_Text.Style_ResistanceImpact_Text_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Resistance_Style_ResistanceImpact_Text_Style_ResistanceImpact_Text_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Revel/Style_Revel_Normal_Brown_Body.Style_Revel_Normal_Brown_Body_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Revel_Style_Revel_Normal_Brown_Body_Style_Revel_Normal_Brown_Body_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Revel/Style_Revel_Normal_Brown_Large.Style_Revel_Normal_Brown_Large_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Revel_Style_Revel_Normal_Brown_Large_Style_Revel_Normal_Brown_Large_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Revel/Style_Revel_Normal_Brown_Subtitle.Style_Revel_Normal_Brown_Subtitle_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Revel_Style_Revel_Normal_Brown_Subtitle_Style_Revel_Normal_Brown_Subtitle_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Revel/Style_Revel_Normal_Brown_Title.Style_Revel_Normal_Brown_Title_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Revel_Style_Revel_Normal_Brown_Title_Style_Revel_Normal_Brown_Title_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Revel/Style_Revel_State_Header.Style_Revel_State_Header_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Revel_Style_Revel_State_Header_Style_Revel_State_Header_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Skill/Style_Skill_Level.Style_Skill_Level_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Skill_Style_Skill_Level_Style_Skill_Level_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Stats/Style_StatsValue_Bright.Style_StatsValue_Bright_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Stats_Style_StatsValue_Bright_Style_StatsValue_Bright_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Toaster/Style_ToasterGameplayEvent_Header.Style_ToasterGameplayEvent_Header_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Toaster_Style_ToasterGameplayEvent_Header_Style_ToasterGameplayEvent_Header_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Toaster/Style_ToasterGameplayEvent_Message.Style_ToasterGameplayEvent_Message_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Toaster_Style_ToasterGameplayEvent_Message_Style_ToasterGameplayEvent_Message_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Toaster/Style_Toaster_AdditionalInfo.Style_Toaster_AdditionalInfo_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Toaster_Style_Toaster_AdditionalInfo_Style_Toaster_AdditionalInfo_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Toaster/Style_Toaster_Header.Style_Toaster_Header_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Toaster_Style_Toaster_Header_Style_Toaster_Header_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Toaster/Style_Toaster_Message.Style_Toaster_Message_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Toaster_Style_Toaster_Message_Style_Toaster_Message_C
+local declaration = {}
+end
+
+do
 --- /Game/Blueprints/Widgets/Styles/TextStyle/Tooltip/Style_Tooltip_CharacterScreen_Description.Style_Tooltip_CharacterScreen_Description_C
 ---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Tooltip_Style_Tooltip_CharacterScreen_Description_Style_Tooltip_CharacterScreen_Description_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/Tooltip/Style_Tooltip_CharacterScreen_Flavour.Style_Tooltip_CharacterScreen_Flavour_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_Tooltip_Style_Tooltip_CharacterScreen_Flavour_Style_Tooltip_CharacterScreen_Flavour_C
 local declaration = {}
 end
 
@@ -4697,14 +6430,236 @@ local declaration = {}
 end
 
 do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/WorldMap/Style_MapLegend_Header_Label.Style_MapLegend_Header_Label_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_WorldMap_Style_MapLegend_Header_Label_Style_MapLegend_Header_Label_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/WorldMap/Style_MapLegend_Label.Style_MapLegend_Label_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_WorldMap_Style_MapLegend_Label_Style_MapLegend_Label_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/WorldMap/Style_MapLegend_Pressed_Label.Style_MapLegend_Pressed_Label_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_WorldMap_Style_MapLegend_Pressed_Label_Style_MapLegend_Pressed_Label_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/WorldMap/Style_MapLegend_Selected_Hover_Label.Style_MapLegend_Selected_Hover_Label_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_WorldMap_Style_MapLegend_Selected_Hover_Label_Style_MapLegend_Selected_Hover_Label_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Styles/TextStyle/WorldMap/Style_MapLegend_Selected_Label.Style_MapLegend_Selected_Label_C
+---@class TG.Game_Blueprints_Widgets_Styles_TextStyle_WorldMap_Style_MapLegend_Selected_Label_Style_MapLegend_Selected_Label_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/TimeOfDay/WBP_TimeOfDay.WBP_TimeOfDay_C
+---@class TG.Game_Blueprints_Widgets_TimeOfDay_WBP_TimeOfDay_WBP_TimeOfDay_C: TG.Script_Angelscript_TimeOfDayWidget
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Toaster/Assets/BP_ToasterEventAsset_DiscoveredRecipe.BP_ToasterEventAsset_DiscoveredRecipe_C
+---@class TG.Game_Blueprints_Widgets_Toaster_Assets_BP_ToasterEventAsset_DiscoveredRecipe_BP_ToasterEventAsset_DiscoveredRecipe_C: TG.Script_Angelscript_ToasterEventAsset_Recipe
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Toaster/Assets/BP_ToasterEventAsset_Experience.BP_ToasterEventAsset_Experience_C
+---@class TG.Game_Blueprints_Widgets_Toaster_Assets_BP_ToasterEventAsset_Experience_BP_ToasterEventAsset_Experience_C: TG.Script_Angelscript_ToasterEventAsset_Experience
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Toaster/Assets/BP_ToasterEventAsset_Furniture.BP_ToasterEventAsset_Furniture_C
+---@class TG.Game_Blueprints_Widgets_Toaster_Assets_BP_ToasterEventAsset_Furniture_BP_ToasterEventAsset_Furniture_C: TG.Script_Angelscript_ToasterEventAsset_Generic
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Toaster/Assets/BP_ToasterEventAsset_GameplayEffect.BP_ToasterEventAsset_GameplayEffect_C
+---@class TG.Game_Blueprints_Widgets_Toaster_Assets_BP_ToasterEventAsset_GameplayEffect_BP_ToasterEventAsset_GameplayEffect_C: TG.Script_Angelscript_ToasterEventAsset_GameplayEffects
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Toaster/Assets/BP_ToasterEventAsset_Level.BP_ToasterEventAsset_Level_C
+---@class TG.Game_Blueprints_Widgets_Toaster_Assets_BP_ToasterEventAsset_Level_BP_ToasterEventAsset_Level_C: TG.Script_Angelscript_ToasterEventAsset_Generic
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Toaster/Assets/BP_ToasterEventAsset_Onboarding.BP_ToasterEventAsset_Onboarding_C
+---@class TG.Game_Blueprints_Widgets_Toaster_Assets_BP_ToasterEventAsset_Onboarding_BP_ToasterEventAsset_Onboarding_C: TG.Script_Angelscript_ToasterEventAsset_Onboarding
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Toaster/Assets/BP_ToasterEventAsset_OnlineNotify.BP_ToasterEventAsset_OnlineNotify_C
+---@class TG.Game_Blueprints_Widgets_Toaster_Assets_BP_ToasterEventAsset_OnlineNotify_BP_ToasterEventAsset_OnlineNotify_C: TG.Script_Angelscript_ToasterEventAsset_Generic
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Toaster/Assets/BP_ToasterEventAsset_PickedUpItem.BP_ToasterEventAsset_PickedUpItem_C
+---@class TG.Game_Blueprints_Widgets_Toaster_Assets_BP_ToasterEventAsset_PickedUpItem_BP_ToasterEventAsset_PickedUpItem_C: TG.Script_Angelscript_ToasterEventAsset_Item
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Toaster/Assets/BP_ToasterEventAsset_RevelMember.BP_ToasterEventAsset_RevelMember_C
+---@class TG.Game_Blueprints_Widgets_Toaster_Assets_BP_ToasterEventAsset_RevelMember_BP_ToasterEventAsset_RevelMember_C: TG.Script_Angelscript_ToasterEventAsset_Revel
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Toaster/Assets/BP_ToasterEventAsset_SkillLevel.BP_ToasterEventAsset_SkillLevel_C
+---@class TG.Game_Blueprints_Widgets_Toaster_Assets_BP_ToasterEventAsset_SkillLevel_BP_ToasterEventAsset_SkillLevel_C: TG.Script_Angelscript_ToasterEventAsset_Generic
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Toaster/Types/WBP_ToasterWidget_All.WBP_ToasterWidget_All_C
+---@class TG.Game_Blueprints_Widgets_Toaster_Types_WBP_ToasterWidget_All_WBP_ToasterWidget_All_C: TG.Game_Blueprints_Widgets_Toaster_WBP_ToasterWidget_WBP_ToasterWidget_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Toaster/Types/WBP_ToasterWidget_GameplayEffects.WBP_ToasterWidget_GameplayEffects_C
+---@class TG.Game_Blueprints_Widgets_Toaster_Types_WBP_ToasterWidget_GameplayEffects_WBP_ToasterWidget_GameplayEffects_C: TG.Game_Blueprints_Widgets_Toaster_WBP_ToasterWidget_WBP_ToasterWidget_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Toaster/WBP_ExperienceEventWidget.WBP_ExperienceEventWidget_C
+---@class TG.Game_Blueprints_Widgets_Toaster_WBP_ExperienceEventWidget_WBP_ExperienceEventWidget_C: TG.Script_Angelscript_ExperienceToasterEventWidget
+---@field Juice any
+---@field UberGraphFrame any
+---@field ExecuteUbergraph_WBP_ExperienceEventWidget fun(self: TG.Game_Blueprints_Widgets_Toaster_WBP_ExperienceEventWidget_WBP_ExperienceEventWidget_C, ...: any)
+---@field OnFadeInFinished fun(self: TG.Game_Blueprints_Widgets_Toaster_WBP_ExperienceEventWidget_WBP_ExperienceEventWidget_C, ...: any)
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Toaster/WBP_GameplayEffectEventWidget.WBP_GameplayEffectEventWidget_C
+---@class TG.Game_Blueprints_Widgets_Toaster_WBP_GameplayEffectEventWidget_WBP_GameplayEffectEventWidget_C: TG.Script_Angelscript_GameplayEffectEventWidget
+---@field Juice any
+---@field UberGraphFrame any
+---@field ExecuteUbergraph_WBP_GameplayEffectEventWidget fun(self: TG.Game_Blueprints_Widgets_Toaster_WBP_GameplayEffectEventWidget_WBP_GameplayEffectEventWidget_C, ...: any)
+---@field OnFadeInFinished fun(self: TG.Game_Blueprints_Widgets_Toaster_WBP_GameplayEffectEventWidget_WBP_GameplayEffectEventWidget_C, ...: any)
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Toaster/WBP_GenericEventWidget.WBP_GenericEventWidget_C
+---@class TG.Game_Blueprints_Widgets_Toaster_WBP_GenericEventWidget_WBP_GenericEventWidget_C: TG.Script_Angelscript_GenericToasterEventWidget
+---@field Juice any
+---@field UberGraphFrame any
+---@field ExecuteUbergraph_WBP_GenericEventWidget fun(self: TG.Game_Blueprints_Widgets_Toaster_WBP_GenericEventWidget_WBP_GenericEventWidget_C, ...: any)
+---@field OnFadeInFinished fun(self: TG.Game_Blueprints_Widgets_Toaster_WBP_GenericEventWidget_WBP_GenericEventWidget_C, ...: any)
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Toaster/WBP_ItemEventWidget.WBP_ItemEventWidget_C
+---@class TG.Game_Blueprints_Widgets_Toaster_WBP_ItemEventWidget_WBP_ItemEventWidget_C: TG.Script_Angelscript_ItemToasterEventWidget
+---@field CountChanged any
+---@field Juice any
+---@field UberGraphFrame any
+---@field ExecuteUbergraph_WBP_ItemEventWidget fun(self: TG.Game_Blueprints_Widgets_Toaster_WBP_ItemEventWidget_WBP_ItemEventWidget_C, ...: any)
+---@field OnCountChanged fun(self: TG.Game_Blueprints_Widgets_Toaster_WBP_ItemEventWidget_WBP_ItemEventWidget_C, ...: any)
+---@field OnFadeInFinished fun(self: TG.Game_Blueprints_Widgets_Toaster_WBP_ItemEventWidget_WBP_ItemEventWidget_C, ...: any)
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Toaster/WBP_LevelEventWidget.WBP_LevelEventWidget_C
+---@class TG.Game_Blueprints_Widgets_Toaster_WBP_LevelEventWidget_WBP_LevelEventWidget_C: TG.Script_Angelscript_GenericToasterEventWidget
+---@field Juice any
+---@field UberGraphFrame any
+---@field ExecuteUbergraph_WBP_LevelEventWidget fun(self: TG.Game_Blueprints_Widgets_Toaster_WBP_LevelEventWidget_WBP_LevelEventWidget_C, ...: any)
+---@field OnFadeInFinished fun(self: TG.Game_Blueprints_Widgets_Toaster_WBP_LevelEventWidget_WBP_LevelEventWidget_C, ...: any)
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Toaster/WBP_OnboardingEventWidget.WBP_OnboardingEventWidget_C
+---@class TG.Game_Blueprints_Widgets_Toaster_WBP_OnboardingEventWidget_WBP_OnboardingEventWidget_C: TG.Script_Angelscript_OnboardingEventWidget
+---@field Juice any
+---@field UberGraphFrame any
+---@field ExecuteUbergraph_WBP_OnboardingEventWidget fun(self: TG.Game_Blueprints_Widgets_Toaster_WBP_OnboardingEventWidget_WBP_OnboardingEventWidget_C, ...: any)
+---@field OnFadeInFinished fun(self: TG.Game_Blueprints_Widgets_Toaster_WBP_OnboardingEventWidget_WBP_OnboardingEventWidget_C, ...: any)
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Toaster/WBP_RecipeDiscoveredEventWidget.WBP_RecipeDiscoveredEventWidget_C
+---@class TG.Game_Blueprints_Widgets_Toaster_WBP_RecipeDiscoveredEventWidget_WBP_RecipeDiscoveredEventWidget_C: TG.Script_Angelscript_RecipeToasterEventWidget
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Toaster/WBP_RevelEventWidget.WBP_RevelEventWidget_C
+---@class TG.Game_Blueprints_Widgets_Toaster_WBP_RevelEventWidget_WBP_RevelEventWidget_C: TG.Script_Angelscript_RevelToasterEventWidget
+---@field Juice any
+---@field UberGraphFrame any
+---@field ExecuteUbergraph_WBP_RevelEventWidget fun(self: TG.Game_Blueprints_Widgets_Toaster_WBP_RevelEventWidget_WBP_RevelEventWidget_C, ...: any)
+---@field OnFadeInFinished fun(self: TG.Game_Blueprints_Widgets_Toaster_WBP_RevelEventWidget_WBP_RevelEventWidget_C, ...: any)
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Toaster/WBP_SkillLevelEventWidget.WBP_SkillLevelEventWidget_C
+---@class TG.Game_Blueprints_Widgets_Toaster_WBP_SkillLevelEventWidget_WBP_SkillLevelEventWidget_C: TG.Script_Angelscript_SkillLevelToasterEventWidget
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Toaster/WBP_ToasterWidget.WBP_ToasterWidget_C
+---@class TG.Game_Blueprints_Widgets_Toaster_WBP_ToasterWidget_WBP_ToasterWidget_C: TG.Script_Angelscript_ToasterWidget
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Tooltip/TooltipComponents/WBP_ResistanceValue.WBP_ResistanceValue_C
+---@class TG.Game_Blueprints_Widgets_Tooltip_TooltipComponents_WBP_ResistanceValue_WBP_ResistanceValue_C: TG.Script_Angelscript_TooltipResistanceValue
+local declaration = {}
+end
+
+do
 --- /Game/Blueprints/Widgets/Tooltip/TooltipComponents/WBP_TooltipAttributeValue.WBP_TooltipAttributeValue_C
 ---@class TG.Game_Blueprints_Widgets_Tooltip_TooltipComponents_WBP_TooltipAttributeValue_WBP_TooltipAttributeValue_C: TG.Script_Angelscript_TooltipAttributeValue
 local declaration = {}
 end
 
 do
+--- /Game/Blueprints/Widgets/Tooltip/TooltipComponents/WBP_TooltipConsumerSlotDuration.WBP_TooltipConsumerSlotDuration_C
+---@class TG.Game_Blueprints_Widgets_Tooltip_TooltipComponents_WBP_TooltipConsumerSlotDuration_WBP_TooltipConsumerSlotDuration_C: TG.Script_Angelscript_TooltipConsumerSlotDuration
+local declaration = {}
+end
+
+do
 --- /Game/Blueprints/Widgets/Tooltip/TooltipComponents/WBP_TooltipDividerLine.WBP_TooltipDividerLine_C
 ---@class TG.Game_Blueprints_Widgets_Tooltip_TooltipComponents_WBP_TooltipDividerLine_WBP_TooltipDividerLine_C
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Tooltip/TooltipComponents/WBP_TooltipExperienceCounter.WBP_TooltipExperienceCounter_C
+---@class TG.Game_Blueprints_Widgets_Tooltip_TooltipComponents_WBP_TooltipExperienceCounter_WBP_TooltipExperienceCounter_C: TG.Script_Angelscript_TooltipExperienceCounter
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Tooltip/TooltipComponents/WBP_TooltipFlavour.WBP_TooltipFlavour_C
+---@class TG.Game_Blueprints_Widgets_Tooltip_TooltipComponents_WBP_TooltipFlavour_WBP_TooltipFlavour_C: TG.Script_Angelscript_TooltipFlavour
 local declaration = {}
 end
 
@@ -4728,6 +6683,24 @@ local declaration = {}
 end
 
 do
+--- /Game/Blueprints/Widgets/Tooltip/TooltipComponents/WBP_TooltipInputActions.WBP_TooltipInputActions_C
+---@class TG.Game_Blueprints_Widgets_Tooltip_TooltipComponents_WBP_TooltipInputActions_WBP_TooltipInputActions_C: TG.Script_Angelscript_TooltipInputActions
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Tooltip/TooltipComponents/WBP_TooltipLevel.WBP_TooltipLevel_C
+---@class TG.Game_Blueprints_Widgets_Tooltip_TooltipComponents_WBP_TooltipLevel_WBP_TooltipLevel_C: TG.Script_Angelscript_TooltipValue
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Tooltip/TooltipComponents/WBP_TooltipResistanceImpact.WBP_TooltipResistanceImpact_C
+---@class TG.Game_Blueprints_Widgets_Tooltip_TooltipComponents_WBP_TooltipResistanceImpact_WBP_TooltipResistanceImpact_C: TG.Script_Angelscript_TooltipResistanceImpact
+local declaration = {}
+end
+
+do
 --- /Game/Blueprints/Widgets/Tooltip/TooltipComponents/WBP_TooltipTitle.WBP_TooltipTitle_C
 ---@class TG.Game_Blueprints_Widgets_Tooltip_TooltipComponents_WBP_TooltipTitle_WBP_TooltipTitle_C: TG.Script_Angelscript_TooltipTitle
 local declaration = {}
@@ -4740,8 +6713,68 @@ local declaration = {}
 end
 
 do
+--- /Game/Blueprints/Widgets/Tooltip/Tooltips/WBP_TooltipWidget_Basic.WBP_TooltipWidget_Basic_C
+---@class TG.Game_Blueprints_Widgets_Tooltip_Tooltips_WBP_TooltipWidget_Basic_WBP_TooltipWidget_Basic_C: TG.Script_Angelscript_TooltipWidget_Basic
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Tooltip/Tooltips/WBP_TooltipWidget_Buff.WBP_TooltipWidget_Buff_C
+---@class TG.Game_Blueprints_Widgets_Tooltip_Tooltips_WBP_TooltipWidget_Buff_WBP_TooltipWidget_Buff_C: TG.Script_Angelscript_TooltipWidget_Buff
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Tooltip/Tooltips/WBP_TooltipWidget_ConsumerSlot.WBP_TooltipWidget_ConsumerSlot_C
+---@class TG.Game_Blueprints_Widgets_Tooltip_Tooltips_WBP_TooltipWidget_ConsumerSlot_WBP_TooltipWidget_ConsumerSlot_C: TG.Script_Angelscript_TooltipWidget_ConsumerSlot
+local declaration = {}
+end
+
+do
 --- /Game/Blueprints/Widgets/Tooltip/Tooltips/WBP_TooltipWidget_Counter.WBP_TooltipWidget_Counter_C
 ---@class TG.Game_Blueprints_Widgets_Tooltip_Tooltips_WBP_TooltipWidget_Counter_WBP_TooltipWidget_Counter_C: TG.Script_Angelscript_TooltipWidget_Counter
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Tooltip/Tooltips/WBP_TooltipWidget_InventoryItem.WBP_TooltipWidget_InventoryItem_C
+---@class TG.Game_Blueprints_Widgets_Tooltip_Tooltips_WBP_TooltipWidget_InventoryItem_WBP_TooltipWidget_InventoryItem_C: TG.Script_Angelscript_TooltipWidget_InventoryItem
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Tooltip/Tooltips/WBP_TooltipWidget_MapBiome.WBP_TooltipWidget_MapBiome_C
+---@class TG.Game_Blueprints_Widgets_Tooltip_Tooltips_WBP_TooltipWidget_MapBiome_WBP_TooltipWidget_MapBiome_C: TG.Script_Angelscript_TooltipWidget_MapBiome
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Tooltip/Tooltips/WBP_TooltipWidget_MapPin.WBP_TooltipWidget_MapPin_C
+---@class TG.Game_Blueprints_Widgets_Tooltip_Tooltips_WBP_TooltipWidget_MapPin_WBP_TooltipWidget_MapPin_C: TG.Script_Angelscript_TooltipWidget_MapPin
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Tooltip/Tooltips/WBP_TooltipWidget_Number.WBP_TooltipWidget_Number_C
+---@class TG.Game_Blueprints_Widgets_Tooltip_Tooltips_WBP_TooltipWidget_Number_WBP_TooltipWidget_Number_C: TG.Script_Angelscript_TooltipWidget_Number
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Tooltip/Tooltips/WBP_TooltipWidget_RecipeIngredient.WBP_TooltipWidget_RecipeIngredient_C
+---@class TG.Game_Blueprints_Widgets_Tooltip_Tooltips_WBP_TooltipWidget_RecipeIngredient_WBP_TooltipWidget_RecipeIngredient_C: TG.Script_Angelscript_TooltipWidget_RecipeIngredient
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Tooltip/Tooltips/WBP_TooltipWidget_Resistance.WBP_TooltipWidget_Resistance_C
+---@class TG.Game_Blueprints_Widgets_Tooltip_Tooltips_WBP_TooltipWidget_Resistance_WBP_TooltipWidget_Resistance_C: TG.Script_Angelscript_TooltipWidget_Resistance
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/Tooltip/Tooltips/WBP_TooltipWidget_Skill.WBP_TooltipWidget_Skill_C
+---@class TG.Game_Blueprints_Widgets_Tooltip_Tooltips_WBP_TooltipWidget_Skill_WBP_TooltipWidget_Skill_C: TG.Script_Angelscript_TooltipWidget_Skill
 local declaration = {}
 end
 
@@ -4778,6 +6811,47 @@ end
 do
 --- /Game/Blueprints/Widgets/WBP_ItemIconWidget.WBP_ItemIconWidget_C
 ---@class TG.Game_Blueprints_Widgets_WBP_ItemIconWidget_WBP_ItemIconWidget_C: TG.Script_Angelscript_ItemIconWidget
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/WBP_ItemShowcase.WBP_ItemShowcase_C
+---@class TG.Game_Blueprints_Widgets_WBP_ItemShowcase_WBP_ItemShowcase_C: TG.Script_Angelscript_ItemShowcaseWidget
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/WBP_ItemStatsWidget.WBP_ItemStatsWidget_C
+---@class TG.Game_Blueprints_Widgets_WBP_ItemStatsWidget_WBP_ItemStatsWidget_C: TG.Script_Angelscript_ItemStatsWidget
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/WorldMap/WBP_MarkerWidget.WBP_MarkerWidget_C
+---@class TG.Game_Blueprints_Widgets_WorldMap_WBP_MarkerWidget_WBP_MarkerWidget_C: TG.Script_Angelscript_MarkerWidget
+---@field Overlay_40 any
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/WorldMap/WBP_WorldMapLegendWidget.WBP_WorldMapLegendWidget_C
+---@class TG.Game_Blueprints_Widgets_WorldMap_WBP_WorldMapLegendWidget_WBP_WorldMapLegendWidget_C: TG.Script_Angelscript_WorldMapLegend
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/WorldMap/WBP_WorldMapWidget.WBP_WorldMapWidget_C
+---@class TG.Game_Blueprints_Widgets_WorldMap_WBP_WorldMapWidget_WBP_WorldMapWidget_C: TG.Script_Angelscript_WorldMapWidget
+---@field East TG.Script_VallhundGame_OL_Image
+---@field North TG.Script_VallhundGame_OL_Image
+---@field South TG.Script_VallhundGame_OL_Image
+---@field West TG.Script_VallhundGame_OL_Image
+local declaration = {}
+end
+
+do
+--- /Game/Blueprints/Widgets/WorldMap/WBP_worldMapLegendEntryWidget.WBP_worldMapLegendEntryWidget_C
+---@class TG.Game_Blueprints_Widgets_WorldMap_WBP_worldMapLegendEntryWidget_WBP_worldMapLegendEntryWidget_C: TG.Script_Angelscript_WorldMapLegendEntry
 local declaration = {}
 end
 
@@ -5945,6 +8019,52 @@ local declaration = {}
 end
 
 do
+--- /Game/Characters/Vaesen/SkougTroll/Animation/ABPs/ABP_CinematicSkougTroll.ABP_CinematicSkougTroll_C
+---@class TG.Game_Characters_Vaesen_SkougTroll_Animation_ABPs_ABP_CinematicSkougTroll_ABP_CinematicSkougTroll_C: TG.Script_Angelscript_CinematicCharacterAnimationInstance
+---@field AnimBlueprintExtension_Base any
+---@field AnimBlueprintExtension_PropertyAccess any
+---@field AnimGraphNode_ComponentToLocalSpace any
+---@field AnimGraphNode_LocalToComponentSpace any
+---@field AnimGraphNode_ModifyBone any
+---@field AnimGraphNode_Root any
+---@field AnimGraphNode_SequencePlayer any
+---@field AnimGraphNode_SequencePlayer_1 any
+---@field AnimGraphNode_SequencePlayer_2 any
+---@field AnimGraphNode_SequencePlayer_3 any
+---@field AnimGraphNode_SequencePlayer_4 any
+---@field AnimGraphNode_SequencePlayer_5 any
+---@field AnimGraphNode_StateMachine any
+---@field AnimGraphNode_StateResult any
+---@field AnimGraphNode_StateResult_1 any
+---@field AnimGraphNode_StateResult_2 any
+---@field AnimGraphNode_StateResult_3 any
+---@field AnimGraphNode_StateResult_4 any
+---@field AnimGraphNode_StateResult_5 any
+---@field AnimGraphNode_TransitionResult any
+---@field AnimGraphNode_TransitionResult_1 any
+---@field AnimGraphNode_TransitionResult_2 any
+---@field AnimGraphNode_TransitionResult_3 any
+---@field AnimGraphNode_TransitionResult_4 any
+---@field AnimGraphNode_TransitionResult_5 any
+---@field AnimGraphNode_TransitionResult_6 any
+---@field AnimGraphNode_TransitionResult_7 any
+---@field AnimGraphNode_TransitionResult_8 any
+---@field AnimGraphNode_TransitionResult_9 any
+---@field UberGraphFrame any
+---@field AnimGraph fun(self: TG.Game_Characters_Vaesen_SkougTroll_Animation_ABPs_ABP_CinematicSkougTroll_ABP_CinematicSkougTroll_C, ...: any)
+---@field EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_CinematicSkougTroll_AnimGraphNode_TransitionResult_2530835F45D87252CC65F9A9708960E2 fun(self: TG.Game_Characters_Vaesen_SkougTroll_Animation_ABPs_ABP_CinematicSkougTroll_ABP_CinematicSkougTroll_C, ...: any)
+---@field EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_CinematicSkougTroll_AnimGraphNode_TransitionResult_27EBA22649880B1176A830B6B97953C6 fun(self: TG.Game_Characters_Vaesen_SkougTroll_Animation_ABPs_ABP_CinematicSkougTroll_ABP_CinematicSkougTroll_C, ...: any)
+---@field EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_CinematicSkougTroll_AnimGraphNode_TransitionResult_3F4CBAB940B8F9920A7161B4B569662F fun(self: TG.Game_Characters_Vaesen_SkougTroll_Animation_ABPs_ABP_CinematicSkougTroll_ABP_CinematicSkougTroll_C, ...: any)
+---@field EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_CinematicSkougTroll_AnimGraphNode_TransitionResult_768EFD5049D246D046A1FA848A2E8C44 fun(self: TG.Game_Characters_Vaesen_SkougTroll_Animation_ABPs_ABP_CinematicSkougTroll_ABP_CinematicSkougTroll_C, ...: any)
+---@field EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_CinematicSkougTroll_AnimGraphNode_TransitionResult_79DD7E584D2254B3803335982AC27D1C fun(self: TG.Game_Characters_Vaesen_SkougTroll_Animation_ABPs_ABP_CinematicSkougTroll_ABP_CinematicSkougTroll_C, ...: any)
+---@field EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_CinematicSkougTroll_AnimGraphNode_TransitionResult_7FAB6C374716B36CF7904682BF7FF2B3 fun(self: TG.Game_Characters_Vaesen_SkougTroll_Animation_ABPs_ABP_CinematicSkougTroll_ABP_CinematicSkougTroll_C, ...: any)
+---@field EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_CinematicSkougTroll_AnimGraphNode_TransitionResult_9F1B99B644AB253CC4D51BBDD7D2863D fun(self: TG.Game_Characters_Vaesen_SkougTroll_Animation_ABPs_ABP_CinematicSkougTroll_ABP_CinematicSkougTroll_C, ...: any)
+---@field EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_CinematicSkougTroll_AnimGraphNode_TransitionResult_D60B0103469879AA476ABBBF246E26E6 fun(self: TG.Game_Characters_Vaesen_SkougTroll_Animation_ABPs_ABP_CinematicSkougTroll_ABP_CinematicSkougTroll_C, ...: any)
+---@field ExecuteUbergraph_ABP_CinematicSkougTroll fun(self: TG.Game_Characters_Vaesen_SkougTroll_Animation_ABPs_ABP_CinematicSkougTroll_ABP_CinematicSkougTroll_C, ...: any)
+local declaration = {}
+end
+
+do
 --- /Game/Characters/Vaesen/SkougTroll/BP_SkougTrollCameraShake_Hand.BP_SkougTrollCameraShake_Hand_C
 ---@class TG.Game_Characters_Vaesen_SkougTroll_BP_SkougTrollCameraShake_Hand_BP_SkougTrollCameraShake_Hand_C
 local declaration = {}
@@ -5953,6 +8073,18 @@ end
 do
 --- /Game/Characters/Vaesen/SkougTroll/BP_SkougTrollCameraShake_Step.BP_SkougTrollCameraShake_Step_C
 ---@class TG.Game_Characters_Vaesen_SkougTroll_BP_SkougTrollCameraShake_Step_BP_SkougTrollCameraShake_Step_C
+local declaration = {}
+end
+
+do
+--- /Game/Cinematics/BP_Intro_Light_Manager.BP_Intro_Light_Manager_C
+---@class TG.Game_Cinematics_BP_Intro_Light_Manager_BP_Intro_Light_Manager_C
+---@field DefaultSceneRoot any
+---@field PointLight1 any
+---@field PointLight2 any
+---@field UberGraphFrame any
+---@field ExecuteUbergraph_BP_Intro_Light_Manager fun(self: TG.Game_Cinematics_BP_Intro_Light_Manager_BP_Intro_Light_Manager_C, ...: any)
+---@field TurnOffLight fun(self: TG.Game_Cinematics_BP_Intro_Light_Manager_BP_Intro_Light_Manager_C, ...: any)
 local declaration = {}
 end
 
@@ -6230,6 +8362,13 @@ local declaration = {}
 end
 
 do
+--- /Game/Construction/Props/Lantern/BP_PortableLantern_01.BP_PortableLantern_01_C
+---@class TG.Game_Construction_Props_Lantern_BP_PortableLantern_01_BP_PortableLantern_01_C: TG.Script_Angelscript_Candle
+---@field Audio any
+local declaration = {}
+end
+
+do
 --- /Game/Construction/Zipline/BP_VaesenLeash.BP_VaesenLeash_C
 ---@class TG.Game_Construction_Zipline_BP_VaesenLeash_BP_VaesenLeash_C: TG.Script_Angelscript_VaesenLeash
 local declaration = {}
@@ -6430,6 +8569,28 @@ end
 do
 --- /Game/Data/ActorPopulation/PlayerScalers/PlayerInCellScaler_WoodMouse.PlayerInCellScaler_WoodMouse_C
 ---@class TG.Game_Data_ActorPopulation_PlayerScalers_PlayerInCellScaler_WoodMouse_PlayerInCellScaler_WoodMouse_C: TG.Script_VallhundGame_OL_PlayersInCell_BudgetScaler
+local declaration = {}
+end
+
+do
+--- /Game/Data/Campsite/Actors/BP_CampsiteAnchor_LostGnome.BP_CampsiteAnchor_LostGnome_C
+---@class TG.Game_Data_Campsite_Actors_BP_CampsiteAnchor_LostGnome_BP_CampsiteAnchor_LostGnome_C: TG.Script_OLCampsites_OL_CampsiteAnchorActor
+---@field OL_TaggedScene TG.Script_OLCampsites_OL_TaggedSceneComponent
+local declaration = {}
+end
+
+do
+--- /Game/Data/Campsite/Actors/BP_CampsiteAnchor_Moose.BP_CampsiteAnchor_Moose_C
+---@class TG.Game_Data_Campsite_Actors_BP_CampsiteAnchor_Moose_BP_CampsiteAnchor_Moose_C: TG.Script_OLCampsites_OL_CampsiteAnchorActor
+---@field MooseSocket TG.Script_OLCampsites_OL_TaggedSceneComponent
+local declaration = {}
+end
+
+do
+--- /Game/Data/Campsite/Actors/BP_CampsiteAnchor_Valin.BP_CampsiteAnchor_Valin_C
+---@class TG.Game_Data_Campsite_Actors_BP_CampsiteAnchor_Valin_BP_CampsiteAnchor_Valin_C: TG.Script_Angelscript_CampsiteAnchorActor_Valin
+---@field CampfireSocket TG.Script_OLCampsites_OL_TaggedSceneComponent
+---@field ValinSocket TG.Script_OLCampsites_OL_TaggedSceneComponent
 local declaration = {}
 end
 
@@ -13214,6 +15375,18 @@ local declaration = {}
 end
 
 do
+--- /Game/Data/WorldMap/WorldMapLayer_Biomes.WorldMapLayer_Biomes_C
+---@class TG.Game_Data_WorldMap_WorldMapLayer_Biomes_WorldMapLayer_Biomes_C: TG.Script_VallhundGame_OL_Biomes_WorldMapLayer
+local declaration = {}
+end
+
+do
+--- /Game/Data/WorldMap/WorldMapLayer_Microbiomes.WorldMapLayer_Microbiomes_C
+---@class TG.Game_Data_WorldMap_WorldMapLayer_Microbiomes_WorldMapLayer_Microbiomes_C: TG.Script_VallhundGame_OL_Microbiomes_WorldMapLayer
+local declaration = {}
+end
+
+do
 --- /Game/Levels/Frontend/L_Frontend.L_Frontend_C
 ---@class TG.Game_Levels_Frontend_L_Frontend_L_Frontend_C
 ---@field AudioComponent any
@@ -13226,14 +15399,45 @@ local declaration = {}
 end
 
 do
---- /Game/Levels/PocketWorlds/PocketWorld_CharacterScreen_LevelInstance_2.PocketWorld_CharacterScreen_C
----@class TG.Game_Levels_PocketWorlds_PocketWorld_CharacterScreen_LevelInstance_2_PocketWorld_CharacterScreen_C
+--- /Game/Levels/Game/MainLevel/MainLevel.MainLevel_C
+---@class TG.Game_Levels_Game_MainLevel_MainLevel_MainLevel_C
+---@field DA_POIVariations TG.Game_PCG_PCGHelpers_Structs_PDA_POI_VariationData_PDA_POI_VariationData_C
+---@field UberGraphFrame any
+---@field VariationStringArray any
+---@field ExecuteUbergraph_MainLevel fun(self: TG.Game_Levels_Game_MainLevel_MainLevel_MainLevel_C, ...: any)
+---@field ReceiveBeginPlay fun(self: TG.Game_Levels_Game_MainLevel_MainLevel_MainLevel_C, ...: any)
 local declaration = {}
 end
 
 do
---- /Game/Levels/PocketWorlds/PocketWorld_CustomizationScreen_LevelInstance_1.PocketWorld_CustomizationScreen_C
----@class TG.Game_Levels_PocketWorlds_PocketWorld_CustomizationScreen_LevelInstance_1_PocketWorld_CustomizationScreen_C
+--- /Game/Levels/PocketWorlds/PocketWorld_CharacterScreen_LevelInstance_10.PocketWorld_CharacterScreen_C
+---@class TG.Game_Levels_PocketWorlds_PocketWorld_CharacterScreen_LevelInstance_10_PocketWorld_CharacterScreen_C
+local declaration = {}
+end
+
+do
+--- /Game/Levels/PocketWorlds/PocketWorld_CharacterScreen_LevelInstance_8.PocketWorld_CharacterScreen_C
+---@class TG.Game_Levels_PocketWorlds_PocketWorld_CharacterScreen_LevelInstance_8_PocketWorld_CharacterScreen_C
+local declaration = {}
+end
+
+do
+--- /Game/Levels/PocketWorlds/PocketWorld_CustomizationScreen_LevelInstance_7.PocketWorld_CustomizationScreen_C
+---@class TG.Game_Levels_PocketWorlds_PocketWorld_CustomizationScreen_LevelInstance_7_PocketWorld_CustomizationScreen_C
+local declaration = {}
+end
+
+do
+--- /Game/Levels/PocketWorlds/PocketWorld_CustomizationScreen_LevelInstance_9.PocketWorld_CustomizationScreen_C
+---@class TG.Game_Levels_PocketWorlds_PocketWorld_CustomizationScreen_LevelInstance_9_PocketWorld_CustomizationScreen_C
+local declaration = {}
+end
+
+do
+--- /Game/Materials/Vfx/BP_LocalVolumetricFog_Custom_A.BP_LocalVolumetricFog_Custom_A_C
+---@class TG.Game_Materials_Vfx_BP_LocalVolumetricFog_Custom_A_BP_LocalVolumetricFog_Custom_A_C: TG.Script_Angelscript_CustomVolumetricFog
+---@field Enabled boolean
+---@field UserConstructionScript fun(self: TG.Game_Materials_Vfx_BP_LocalVolumetricFog_Custom_A_BP_LocalVolumetricFog_Custom_A_C, ...: any)
 local declaration = {}
 end
 
@@ -13304,5 +15508,51 @@ do
 ---@field AnimGraphNode_PoseDriver_9 any
 ---@field AnimGraphNode_Root any
 ---@field AnimGraph fun(self: TG.Game_MetaHumans_Common_Male_Medium_OverWeight_Body_m_med_ovw_animbp_m_med_ovw_animbp_C, ...: any)
+local declaration = {}
+end
+
+do
+--- /Game/PCG/Blueprints/ExclusionSpline.ExclusionSpline_C
+---@class TG.Game_PCG_Blueprints_ExclusionSpline_ExclusionSpline_C
+---@field DefaultSceneRoot any
+---@field DetailExclusion boolean
+---@field HugeExclusion boolean
+---@field LargeExclusion boolean
+---@field MediumExclusion boolean
+---@field SmallExclusion boolean
+---@field TinyExclusion boolean
+---@field TreeExclusionSpline any
+---@field UserConstructionScript fun(self: TG.Game_PCG_Blueprints_ExclusionSpline_ExclusionSpline_C, ...: any)
+local declaration = {}
+end
+
+do
+--- /Game/PCG/PCGHelpers/Structs/PDA_POI_VariationData.PDA_POI_VariationData_C
+---@class TG.Game_PCG_PCGHelpers_Structs_PDA_POI_VariationData_PDA_POI_VariationData_C
+---@field ResourceData any
+local declaration = {}
+end
+
+do
+--- /Game/PCG/PCGHelpers/Structs/S_POI_VariationData.S_POI_VariationData
+---@class TG.Game_PCG_PCGHelpers_Structs_S_POI_VariationData_S_POI_VariationData
+---@field Debug_GameAmount_33_A01795D7462B1B2390EC3CACF1DBC7A7 integer
+---@field VariationDL_34_E0C28C2144F5F8F7D08D85930FB6E0A6 any
+---@field VariationTag_37_B945CC094DE7F0C1DB4A9BA038E566C5 string
+---@field VariationWeight_24_8E497072474E22717FF7E793FF92D08A number
+local declaration = {}
+end
+
+do
+--- /Game/PCG/WorldGraphs/Caves/PCG_CaveHall.PCG_CaveHall_C
+---@class TG.Game_PCG_WorldGraphs_Caves_PCG_CaveHall_PCG_CaveHall_C: TG.Script_VallhundGame_OL_CaveHallActor
+---@field PCG any
+local declaration = {}
+end
+
+do
+--- /Game/PCG/WorldGraphs/Caves/PCG_CaveTunnelScatter.PCG_CaveTunnelScatter_C
+---@class TG.Game_PCG_WorldGraphs_Caves_PCG_CaveTunnelScatter_PCG_CaveTunnelScatter_C: TG.Script_VallhundGame_OL_VoxelStampAndPCGVolume
+---@field PCG any
 local declaration = {}
 end

@@ -1,6 +1,6 @@
 #pragma once
 
-// Captured from Trollheim Steam build 27200368.
+// Captured from Trollheim Steam build 27233514.
 namespace trollheim::Angelscript
 {
 struct type_AICharacterBase_AS
@@ -10974,6 +10974,12 @@ struct type_Furnace
     inline static constexpr wchar_t field_FuelStaticMeshComponent[] = L"FuelStaticMeshComponent";
     inline static constexpr wchar_t field_InternalSimpleProcessingComponent[] = L"InternalSimpleProcessingComponent";
     inline static constexpr wchar_t field_StationBonuses[] = L"StationBonuses";
+};
+
+struct type_FurnitureEventHandler
+{
+    inline static constexpr wchar_t path[] = L"/Script/Angelscript.FurnitureEventHandler";
+    inline static constexpr wchar_t fn_OnFurnitureUnreachable[] = L"/Script/Angelscript.FurnitureEventHandler:OnFurnitureUnreachable";
 };
 
 struct type_FurnitureGym
@@ -22355,6 +22361,7 @@ struct type_PawnEquipmentHotbarWidget
 {
     inline static constexpr wchar_t path[] = L"/Script/Angelscript.PawnEquipmentHotbarWidget";
     inline static constexpr wchar_t fn_Destruct[] = L"/Script/Angelscript.PawnEquipmentHotbarWidget:Destruct";
+    inline static constexpr wchar_t fn_OnEquipmentInitialized[] = L"/Script/Angelscript.PawnEquipmentHotbarWidget:OnEquipmentInitialized";
     inline static constexpr wchar_t fn_OnHideTweenComplete[] = L"/Script/Angelscript.PawnEquipmentHotbarWidget:OnHideTweenComplete";
     inline static constexpr wchar_t fn_OnWieldedEquipmentChanged[] = L"/Script/Angelscript.PawnEquipmentHotbarWidget:OnWieldedEquipmentChanged";
     inline static constexpr wchar_t field_CanceledHideLabelAnimationTime[] = L"CanceledHideLabelAnimationTime";
@@ -22778,6 +22785,8 @@ struct type_Placeholder_GameplayMessageComponent
     inline static constexpr wchar_t fn_BroadcastConsumableApplied[] = L"/Script/Angelscript.Placeholder_GameplayMessageComponent:BroadcastConsumableApplied";
     inline static constexpr wchar_t fn_BroadcastFuelConsumed[] = L"/Script/Angelscript.Placeholder_GameplayMessageComponent:BroadcastFuelConsumed";
     inline static constexpr wchar_t fn_BroadcastFuelUnavailable[] = L"/Script/Angelscript.Placeholder_GameplayMessageComponent:BroadcastFuelUnavailable";
+    inline static constexpr wchar_t fn_BroadcastFurnitureUnreachable[] = L"/Script/Angelscript.Placeholder_GameplayMessageComponent:BroadcastFurnitureUnreachable";
+    inline static constexpr wchar_t fn_BroadcastInstrumentPlayed[] = L"/Script/Angelscript.Placeholder_GameplayMessageComponent:BroadcastInstrumentPlayed";
     inline static constexpr wchar_t fn_BroadcastItemFeedbackForItem[] = L"/Script/Angelscript.Placeholder_GameplayMessageComponent:BroadcastItemFeedbackForItem";
     inline static constexpr wchar_t fn_BroadcastItemPickedUp[] = L"/Script/Angelscript.Placeholder_GameplayMessageComponent:BroadcastItemPickedUp";
 };
@@ -22832,6 +22841,7 @@ struct type_PlayAnimationOptions
 struct type_PlayerAchievementComponent
 {
     inline static constexpr wchar_t path[] = L"/Script/Angelscript.PlayerAchievementComponent";
+    inline static constexpr wchar_t fn_Client_AddProcessingAchievementProgress[] = L"/Script/Angelscript.PlayerAchievementComponent:Client_AddProcessingAchievementProgress";
     inline static constexpr wchar_t fn_OnBiomeEntered[] = L"/Script/Angelscript.PlayerAchievementComponent:OnBiomeEntered";
     inline static constexpr wchar_t fn_OnConstructionPlacedTileNewSpawnData[] = L"/Script/Angelscript.PlayerAchievementComponent:OnConstructionPlacedTileNewSpawnData";
     inline static constexpr wchar_t fn_OnConsumableApplied[] = L"/Script/Angelscript.PlayerAchievementComponent:OnConsumableApplied";
@@ -29818,6 +29828,7 @@ struct type_SprygGnomeCharacterMovementComponent
 struct type_SprygGnomePlayer
 {
     inline static constexpr wchar_t path[] = L"/Script/Angelscript.SprygGnomePlayer";
+    inline static constexpr wchar_t fn_Multicast_PlayFootstepCue[] = L"/Script/Angelscript.SprygGnomePlayer:Multicast_PlayFootstepCue";
     inline static constexpr wchar_t fn_OnBiomeTrackingControllerChanged[] = L"/Script/Angelscript.SprygGnomePlayer:OnBiomeTrackingControllerChanged";
     inline static constexpr wchar_t fn_OnIdentityNameChanged[] = L"/Script/Angelscript.SprygGnomePlayer:OnIdentityNameChanged";
     inline static constexpr wchar_t fn_OnMoveDuringMontageReceived[] = L"/Script/Angelscript.SprygGnomePlayer:OnMoveDuringMontageReceived";
@@ -32812,6 +32823,7 @@ struct type_VallhundPlayerController_AS
     inline static constexpr wchar_t fn_Client_FadeInAfterSleep[] = L"/Script/Angelscript.VallhundPlayerController_AS:Client_FadeInAfterSleep";
     inline static constexpr wchar_t fn_Client_FadeOutForSleep[] = L"/Script/Angelscript.VallhundPlayerController_AS:Client_FadeOutForSleep";
     inline static constexpr wchar_t fn_Client_RestoreCustomization[] = L"/Script/Angelscript.VallhundPlayerController_AS:Client_RestoreCustomization";
+    inline static constexpr wchar_t fn_Client_UnlockTriggerAchievement[] = L"/Script/Angelscript.VallhundPlayerController_AS:Client_UnlockTriggerAchievement";
     inline static constexpr wchar_t fn_HandleLightDirectorRegistered[] = L"/Script/Angelscript.VallhundPlayerController_AS:HandleLightDirectorRegistered";
     inline static constexpr wchar_t fn_K2_GenericPlayerInitialization[] = L"/Script/Angelscript.VallhundPlayerController_AS:K2_GenericPlayerInitialization";
     inline static constexpr wchar_t fn_LoadingScreenVisibilityChanged[] = L"/Script/Angelscript.VallhundPlayerController_AS:LoadingScreenVisibilityChanged";

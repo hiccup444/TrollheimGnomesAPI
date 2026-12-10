@@ -3341,12 +3341,14 @@ do
 ---@class TG.Script_VallhundGame_OL_EquipmentComponent: TG.Script_VallhundGame_OL_InventoryComponent
 ---@field EquipmentSlots any
 ---@field OnEquipmentChanged any
+---@field OnEquipmentInitialized any
 ---@field GetAllEquipment fun(self: TG.Script_VallhundGame_OL_EquipmentComponent, OutEntries: any)
 ---@field GetEquipmentByIndex fun(self: TG.Script_VallhundGame_OL_EquipmentComponent, Index: integer, OutEntry: TG.Script_VallhundGame_OL_InventoryEntry): boolean
 ---@field GetEquipmentBySlotTag fun(self: TG.Script_VallhundGame_OL_EquipmentComponent, Tag: any, OutEntry: TG.Script_VallhundGame_OL_InventoryEntry): boolean
 ---@field GetEquipmentSlotBySlotTag fun(self: TG.Script_VallhundGame_OL_EquipmentComponent, Tag: any, OutSlot: TG.Script_VallhundGame_OL_EquipmentSlot): boolean
 ---@field GetEquipmentSlotIndicesByIndex fun(self: TG.Script_VallhundGame_OL_EquipmentComponent, Index: integer, OutIndices: any): boolean
 ---@field GetEquipmentSlotIndicesBySlotTag fun(self: TG.Script_VallhundGame_OL_EquipmentComponent, Tag: any, OutIndices: any): boolean
+---@field GetIsEquipmentInitialized fun(self: TG.Script_VallhundGame_OL_EquipmentComponent): boolean
 ---@field MainSlotSize fun(self: TG.Script_VallhundGame_OL_EquipmentComponent): any
 ---@field OnEquipmentChangedEvent fun(self: TG.Script_VallhundGame_OL_EquipmentComponent): any
 ---@field OnInventoryIndicesChanges fun(self: TG.Script_VallhundGame_OL_EquipmentComponent, InventoryComponent: TG.Script_VallhundGame_OL_InventoryComponent, ChangedIndices: any)
@@ -3628,10 +3630,10 @@ end
 do
 --- /Script/VallhundGame.OL_GameSettingRegistry
 ---@class TG.Script_VallhundGame_OL_GameSettingRegistry
----@field AccessibilitySettings any
 ---@field AudioSettings any
 ---@field ControlSettings any
 ---@field GammaSettings any
+---@field GeneralSettings any
 ---@field VideoSettings any
 local declaration = {}
 end
@@ -9357,6 +9359,7 @@ do
 ---@field SubtitleTextSize integer
 ---@field TimeOfDayVisible boolean
 ---@field ToastersVisible boolean
+---@field UseNewSnapSystem boolean
 ---@field WeaponInfoVisible boolean
 ---@field ApplyDefaultMode fun(self: TG.Script_VallhundGame_VallhundSettingsShared)
 ---@field ApplyImmersiveMode fun(self: TG.Script_VallhundGame_VallhundSettingsShared)
@@ -9381,6 +9384,7 @@ do
 ---@field GetSubtitlesTextSize fun(self: TG.Script_VallhundGame_VallhundSettingsShared): integer
 ---@field GetTimeOfDayVisible fun(self: TG.Script_VallhundGame_VallhundSettingsShared): boolean
 ---@field GetToastersVisible fun(self: TG.Script_VallhundGame_VallhundSettingsShared): boolean
+---@field GetUseNewSnapSystem fun(self: TG.Script_VallhundGame_VallhundSettingsShared): boolean
 ---@field GetWeaponInfoVisible fun(self: TG.Script_VallhundGame_VallhundSettingsShared): boolean
 ---@field HasSeenUITag fun(self: TG.Script_VallhundGame_VallhundSettingsShared, UITag: any): boolean
 ---@field MarkUITagSeen fun(self: TG.Script_VallhundGame_VallhundSettingsShared, UITag: any): boolean
@@ -9404,6 +9408,7 @@ do
 ---@field SetSubtitlesTextSize fun(self: TG.Script_VallhundGame_VallhundSettingsShared, Value: integer)
 ---@field SetTimeOfDayVisible fun(self: TG.Script_VallhundGame_VallhundSettingsShared, Value: boolean)
 ---@field SetToastersVisible fun(self: TG.Script_VallhundGame_VallhundSettingsShared, Value: boolean)
+---@field SetUseNewSnapSystem fun(self: TG.Script_VallhundGame_VallhundSettingsShared, Value: boolean)
 ---@field SetWeaponInfoVisible fun(self: TG.Script_VallhundGame_VallhundSettingsShared, Value: boolean)
 local declaration = {}
 end

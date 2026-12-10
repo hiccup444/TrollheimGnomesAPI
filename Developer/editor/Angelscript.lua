@@ -12238,6 +12238,13 @@ local declaration = {}
 end
 
 do
+--- /Script/Angelscript.FurnitureEventHandler
+---@class TG.Script_Angelscript_FurnitureEventHandler
+---@field OnFurnitureUnreachable fun(self: TG.Script_Angelscript_FurnitureEventHandler, FurnitureName: any)
+local declaration = {}
+end
+
+do
 --- /Script/Angelscript.FurnitureGym
 ---@class TG.Script_Angelscript_FurnitureGym
 ---@field CellSpacing number
@@ -25058,6 +25065,7 @@ do
 ---@field ToolWieldablesWidget TG.Script_Angelscript_ToolWieldablesWidget
 ---@field WieldableWidget TG.Script_Angelscript_WieldableWidget
 ---@field Destruct fun(self: TG.Script_Angelscript_PawnEquipmentHotbarWidget)
+---@field OnEquipmentInitialized fun(self: TG.Script_Angelscript_PawnEquipmentHotbarWidget)
 ---@field OnHideTweenComplete fun(self: TG.Script_Angelscript_PawnEquipmentHotbarWidget)
 ---@field OnWieldedEquipmentChanged fun(self: TG.Script_Angelscript_PawnEquipmentHotbarWidget)
 local declaration = {}
@@ -25506,6 +25514,8 @@ do
 ---@field BroadcastConsumableApplied fun(self: TG.Script_Angelscript_Placeholder_GameplayMessageComponent, ItemInformation: TG.Script_VallhundGame_OL_ItemInformation, ConsumeArchetype: any)
 ---@field BroadcastFuelConsumed fun(self: TG.Script_Angelscript_Placeholder_GameplayMessageComponent, ItemInformation: TG.Script_VallhundGame_OL_ItemInformation)
 ---@field BroadcastFuelUnavailable fun(self: TG.Script_Angelscript_Placeholder_GameplayMessageComponent, ItemInformation: TG.Script_VallhundGame_OL_ItemInformation)
+---@field BroadcastFurnitureUnreachable fun(self: TG.Script_Angelscript_Placeholder_GameplayMessageComponent, FurnitureName: any)
+---@field BroadcastInstrumentPlayed fun(self: TG.Script_Angelscript_Placeholder_GameplayMessageComponent, InstrumentDefinition: TG.Script_VallhundGame_OL_InventoryItemDefinition)
 ---@field BroadcastItemFeedbackForItem fun(self: TG.Script_Angelscript_Placeholder_GameplayMessageComponent, Location: any, Tag: any, ItemInformation: TG.Script_VallhundGame_OL_ItemInformation)
 ---@field BroadcastItemPickedUp fun(self: TG.Script_Angelscript_Placeholder_GameplayMessageComponent, ItemInformation: TG.Script_VallhundGame_OL_ItemInformation)
 local declaration = {}
@@ -25566,6 +25576,7 @@ end
 do
 --- /Script/Angelscript.PlayerAchievementComponent
 ---@class TG.Script_Angelscript_PlayerAchievementComponent
+---@field Client_AddProcessingAchievementProgress fun(self: TG.Script_Angelscript_PlayerAchievementComponent, ProgressTags: any)
 ---@field OnBiomeEntered fun(self: TG.Script_Angelscript_PlayerAchievementComponent, BiomeTag: any)
 ---@field OnConstructionPlacedTileNewSpawnData fun(self: TG.Script_Angelscript_PlayerAchievementComponent, NewSpawnData: TG.Script_Angelscript_StructureSpawnData)
 ---@field OnConsumableApplied fun(self: TG.Script_Angelscript_PlayerAchievementComponent, ItemInformation: TG.Script_VallhundGame_OL_ItemInformation, ConsumeArchetype: any)
@@ -33359,6 +33370,7 @@ do
 ---@field WalkComponent TG.Script_VallhundGame_VallhundWalkComponent
 ---@field WarmthAttributeManager TG.Script_Angelscript_WarmthAttributeManager
 ---@field WetAttributeManager TG.Script_Angelscript_WetAttributeManager
+---@field Multicast_PlayFootstepCue fun(self: TG.Script_Angelscript_SprygGnomePlayer, Cue: any, Location: any)
 ---@field OnBiomeTrackingControllerChanged fun(self: TG.Script_Angelscript_SprygGnomePlayer, Pawn: any, OldController: any, NewController: any)
 ---@field OnIdentityNameChanged fun(self: TG.Script_Angelscript_SprygGnomePlayer)
 ---@field OnMoveDuringMontageReceived fun(self: TG.Script_Angelscript_SprygGnomePlayer, DeltaSeconds: number, OldLocation: any, OldVelocity: any)
@@ -36646,6 +36658,7 @@ do
 ---@field Client_FadeInAfterSleep fun(self: TG.Script_Angelscript_VallhundPlayerController_AS, TransitionId: integer, DawnActor: TG.Script_OLTimeOfDay_OL_TimeOfDaySubsystemActor)
 ---@field Client_FadeOutForSleep fun(self: TG.Script_Angelscript_VallhundPlayerController_AS, TransitionId: integer)
 ---@field Client_RestoreCustomization fun(self: TG.Script_Angelscript_VallhundPlayerController_AS, Descriptor: TG.Script_VallhundGame_OL_CharacterCustomizationDescriptor)
+---@field Client_UnlockTriggerAchievement fun(self: TG.Script_Angelscript_VallhundPlayerController_AS, AchievementTag: any)
 ---@field HandleLightDirectorRegistered fun(self: TG.Script_Angelscript_VallhundPlayerController_AS, InLightDirector: TG.Script_OLLightDirector_OL_LightDirector)
 ---@field K2_GenericPlayerInitialization fun(self: TG.Script_Angelscript_VallhundPlayerController_AS)
 ---@field LoadingScreenVisibilityChanged fun(self: TG.Script_Angelscript_VallhundPlayerController_AS, NewVisibility: boolean)

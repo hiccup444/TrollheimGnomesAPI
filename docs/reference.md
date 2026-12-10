@@ -1,6 +1,6 @@
 # Look up game types
 
-Open [Reference.html](../Developer/Reference.html) locally from the Developer Kit for a searchable list of types, methods, properties and enums. The [JSON reference](../Developer/reference.json), editor definitions and C++ names come from the same Windows capture on Steam build **27200368**, Unreal Engine **5.7.4**. In Lua, `api.version` is the installed API version and `api.referenceBuild` identifies the capture.
+Open [Reference.html](../Developer/Reference.html) locally from the Developer Kit to search types, methods, properties and enums. The [JSON reference](../Developer/reference.json), editor definitions and C++ names include declarations from the main menu and a running world on Steam build **27233514**, Unreal Engine **5.7.4**. In Lua, `api.version` is the installed API version and `api.referenceBuild` identifies the game build used for the reference.
 
 ## Find the method you need
 
@@ -37,6 +37,8 @@ Enter a world and load the screens or assets your mod uses. Run **Dump Objects &
 python tools/build_reference.py UE4SS_ObjectDump.txt --build YOUR_BUILD_ID --out Captures/new
 python tools/compare_builds.py Developer/reference.json Captures/new/reference.json
 ```
+
+For a mod that uses both the main menu and a loaded world, save each dump in `Captures` before taking the next one. Pass both captures to the generator, for example `python tools/build_reference.py Captures/menu.txt Captures/world.txt --build YOUR_BUILD_ID --out Captures/new`. It combines declarations by game path and flags conflicting definitions.
 
 Use the same gameplay state for both captures. A Blueprint missing from the second capture may simply have been unloaded.
 

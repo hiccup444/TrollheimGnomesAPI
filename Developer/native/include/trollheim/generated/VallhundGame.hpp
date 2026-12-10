@@ -1,6 +1,6 @@
 #pragma once
 
-// Captured from Trollheim Steam build 27200368.
+// Captured from Trollheim Steam build 27233514.
 namespace trollheim::VallhundGame
 {
 struct type_AOL_CaveHallActor
@@ -3071,6 +3071,7 @@ struct type_OL_EquipmentComponent
     inline static constexpr wchar_t fn_GetEquipmentSlotBySlotTag[] = L"/Script/VallhundGame.OL_EquipmentComponent:GetEquipmentSlotBySlotTag";
     inline static constexpr wchar_t fn_GetEquipmentSlotIndicesByIndex[] = L"/Script/VallhundGame.OL_EquipmentComponent:GetEquipmentSlotIndicesByIndex";
     inline static constexpr wchar_t fn_GetEquipmentSlotIndicesBySlotTag[] = L"/Script/VallhundGame.OL_EquipmentComponent:GetEquipmentSlotIndicesBySlotTag";
+    inline static constexpr wchar_t fn_GetIsEquipmentInitialized[] = L"/Script/VallhundGame.OL_EquipmentComponent:GetIsEquipmentInitialized";
     inline static constexpr wchar_t fn_MainSlotSize[] = L"/Script/VallhundGame.OL_EquipmentComponent:MainSlotSize";
     inline static constexpr wchar_t fn_OnEquipmentChangedEvent[] = L"/Script/VallhundGame.OL_EquipmentComponent:OnEquipmentChangedEvent";
     inline static constexpr wchar_t fn_OnInventoryIndicesChanges[] = L"/Script/VallhundGame.OL_EquipmentComponent:OnInventoryIndicesChanges";
@@ -3079,6 +3080,7 @@ struct type_OL_EquipmentComponent
     inline static constexpr wchar_t fn_SmallVerticalSlotSize[] = L"/Script/VallhundGame.OL_EquipmentComponent:SmallVerticalSlotSize";
     inline static constexpr wchar_t field_EquipmentSlots[] = L"EquipmentSlots";
     inline static constexpr wchar_t field_OnEquipmentChanged[] = L"OnEquipmentChanged";
+    inline static constexpr wchar_t field_OnEquipmentInitialized[] = L"OnEquipmentInitialized";
 };
 
 struct type_OL_EquipmentSlot
@@ -3323,10 +3325,10 @@ struct type_OL_GameSettingListEntry_KBMInput
 struct type_OL_GameSettingRegistry
 {
     inline static constexpr wchar_t path[] = L"/Script/VallhundGame.OL_GameSettingRegistry";
-    inline static constexpr wchar_t field_AccessibilitySettings[] = L"AccessibilitySettings";
     inline static constexpr wchar_t field_AudioSettings[] = L"AudioSettings";
     inline static constexpr wchar_t field_ControlSettings[] = L"ControlSettings";
     inline static constexpr wchar_t field_GammaSettings[] = L"GammaSettings";
+    inline static constexpr wchar_t field_GeneralSettings[] = L"GeneralSettings";
     inline static constexpr wchar_t field_VideoSettings[] = L"VideoSettings";
 };
 
@@ -8517,6 +8519,7 @@ struct type_VallhundSettingsShared
     inline static constexpr wchar_t fn_GetSubtitlesTextSize[] = L"/Script/VallhundGame.VallhundSettingsShared:GetSubtitlesTextSize";
     inline static constexpr wchar_t fn_GetTimeOfDayVisible[] = L"/Script/VallhundGame.VallhundSettingsShared:GetTimeOfDayVisible";
     inline static constexpr wchar_t fn_GetToastersVisible[] = L"/Script/VallhundGame.VallhundSettingsShared:GetToastersVisible";
+    inline static constexpr wchar_t fn_GetUseNewSnapSystem[] = L"/Script/VallhundGame.VallhundSettingsShared:GetUseNewSnapSystem";
     inline static constexpr wchar_t fn_GetWeaponInfoVisible[] = L"/Script/VallhundGame.VallhundSettingsShared:GetWeaponInfoVisible";
     inline static constexpr wchar_t fn_HasSeenUITag[] = L"/Script/VallhundGame.VallhundSettingsShared:HasSeenUITag";
     inline static constexpr wchar_t fn_MarkUITagSeen[] = L"/Script/VallhundGame.VallhundSettingsShared:MarkUITagSeen";
@@ -8541,6 +8544,7 @@ struct type_VallhundSettingsShared
     inline static constexpr wchar_t fn_SetSubtitlesTextSize[] = L"/Script/VallhundGame.VallhundSettingsShared:SetSubtitlesTextSize";
     inline static constexpr wchar_t fn_SetTimeOfDayVisible[] = L"/Script/VallhundGame.VallhundSettingsShared:SetTimeOfDayVisible";
     inline static constexpr wchar_t fn_SetToastersVisible[] = L"/Script/VallhundGame.VallhundSettingsShared:SetToastersVisible";
+    inline static constexpr wchar_t fn_SetUseNewSnapSystem[] = L"/Script/VallhundGame.VallhundSettingsShared:SetUseNewSnapSystem";
     inline static constexpr wchar_t fn_SetWeaponInfoVisible[] = L"/Script/VallhundGame.VallhundSettingsShared:SetWeaponInfoVisible";
     inline static constexpr wchar_t field_AllowAudioInBackground[] = L"AllowAudioInBackground";
     inline static constexpr wchar_t field_ColorBlindMode[] = L"ColorBlindMode";
@@ -8567,6 +8571,7 @@ struct type_VallhundSettingsShared
     inline static constexpr wchar_t field_SubtitleTextSize[] = L"SubtitleTextSize";
     inline static constexpr wchar_t field_TimeOfDayVisible[] = L"TimeOfDayVisible";
     inline static constexpr wchar_t field_ToastersVisible[] = L"ToastersVisible";
+    inline static constexpr wchar_t field_UseNewSnapSystem[] = L"UseNewSnapSystem";
     inline static constexpr wchar_t field_WeaponInfoVisible[] = L"WeaponInfoVisible";
 };
 

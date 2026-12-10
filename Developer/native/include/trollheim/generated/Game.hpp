@@ -1,6 +1,6 @@
 #pragma once
 
-// Captured from Trollheim Steam build 27200368.
+// Captured from Trollheim Steam build 27233514.
 namespace trollheim::Game
 {
 struct type_Footstep_C
@@ -8,6 +8,16 @@ struct type_Footstep_C
     inline static constexpr wchar_t path[] = L"/Game/Audio/Temp/Footstep.Footstep_C";
     inline static constexpr wchar_t fn_NewEventDispatcher_DelegateSignature[] = L"/Game/Audio/Temp/Footstep.Footstep_C:NewEventDispatcher__DelegateSignature";
     inline static constexpr wchar_t field_NewEventDispatcher[] = L"NewEventDispatcher";
+};
+
+struct type_BP_NavArea_DefaultCost_NavLinks_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/AI/Navigation/BP_NavArea_DefaultCost_NavLinks.BP_NavArea_DefaultCost_NavLinks_C";
+};
+
+struct type_BP_NavArea_HighCostFoliage_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/AI/Navigation/BP_NavArea_HighCostFoliage.BP_NavArea_HighCostFoliage_C";
 };
 
 struct type_BP_NavArea_LowCostFoliage_C
@@ -187,6 +197,13 @@ struct type_BP_SprygGnome_DFGnome06_C
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/Character/SpecificGnomes/BP_SprygGnome_DFGnome06.BP_SprygGnome_DFGnome06_C";
 };
 
+struct type_BP_HildBackdrop_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Cinematic/Hilda/BP_HildBackdrop.BP_HildBackdrop_C";
+    inline static constexpr wchar_t fn_UserConstructionScript[] = L"/Game/Blueprints/Cinematic/Hilda/BP_HildBackdrop.BP_HildBackdrop_C:UserConstructionScript";
+    inline static constexpr wchar_t field_Time[] = L"Time";
+};
+
 struct type_BP_HeatModifier_C
 {
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/Cold/BP_HeatModifier.BP_HeatModifier_C";
@@ -202,6 +219,12 @@ struct type_BP_GameInstance_C
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/Core/GameInstance/BP_GameInstance.BP_GameInstance_C";
 };
 
+struct type_BP_BuildCaptureGameMode_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Core/GameModes/BP_BuildCaptureGameMode.BP_BuildCaptureGameMode_C";
+    inline static constexpr wchar_t field_DefaultSceneRoot[] = L"DefaultSceneRoot";
+};
+
 struct type_BP_FrontendGameMode_C
 {
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/Core/GameModes/BP_FrontendGameMode.BP_FrontendGameMode_C";
@@ -211,9 +234,27 @@ struct type_BP_FrontendGameMode_C
     inline static constexpr wchar_t field_UberGraphFrame[] = L"UberGraphFrame";
 };
 
+struct type_BP_GameMode_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Core/GameModes/BP_GameMode.BP_GameMode_C";
+    inline static constexpr wchar_t field_DefaultSceneRoot[] = L"DefaultSceneRoot";
+};
+
 struct type_BP_FrontendGameState_C
 {
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/Core/GameState/BP_FrontendGameState.BP_FrontendGameState_C";
+    inline static constexpr wchar_t field_DefaultSceneRoot[] = L"DefaultSceneRoot";
+};
+
+struct type_BP_GameState_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Core/GameState/BP_GameState.BP_GameState_C";
+    inline static constexpr wchar_t field_DefaultSceneRoot[] = L"DefaultSceneRoot";
+};
+
+struct type_BP_LocalPlayerHUD_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Core/HUD/BP_LocalPlayerHUD.BP_LocalPlayerHUD_C";
     inline static constexpr wchar_t field_DefaultSceneRoot[] = L"DefaultSceneRoot";
 };
 
@@ -223,6 +264,18 @@ struct type_BP_DroppedLootContainer_C
     inline static constexpr wchar_t field_PointLight[] = L"PointLight";
     inline static constexpr wchar_t field_Scene[] = L"Scene";
     inline static constexpr wchar_t field_StaticMesh[] = L"StaticMesh";
+};
+
+struct type_BP_SpawnDustParticles_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Environment/BP_SpawnDustParticles.BP_SpawnDustParticles_C";
+    inline static constexpr wchar_t fn_ExecuteUbergraph_BP_SpawnDustParticles[] = L"/Game/Blueprints/Environment/BP_SpawnDustParticles.BP_SpawnDustParticles_C:ExecuteUbergraph_BP_SpawnDustParticles";
+    inline static constexpr wchar_t fn_ReceiveTick[] = L"/Game/Blueprints/Environment/BP_SpawnDustParticles.BP_SpawnDustParticles_C:ReceiveTick";
+    inline static constexpr wchar_t field_AttachedPawn[] = L"AttachedPawn";
+    inline static constexpr wchar_t field_DefaultSceneRoot[] = L"DefaultSceneRoot";
+    inline static constexpr wchar_t field_Dust[] = L"Dust";
+    inline static constexpr wchar_t field_PawnFound[] = L"PawnFound";
+    inline static constexpr wchar_t field_UberGraphFrame[] = L"UberGraphFrame";
 };
 
 struct type_GA_Interaction_Blackbird_C
@@ -3221,6 +3274,24 @@ struct type_GE_AnyWetEffects_C
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/GameplayEffects/Wet/GE_AnyWetEffects.GE_AnyWetEffects_C";
 };
 
+struct type_PCG_Tool_SplineFoliageField_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/PCG/Tools/PCG_Tool_SplineFoliageField.PCG_Tool_SplineFoliageField_C";
+    inline static constexpr wchar_t field_DefaultSceneRoot[] = L"DefaultSceneRoot";
+    inline static constexpr wchar_t field_PCG[] = L"PCG";
+    inline static constexpr wchar_t field_Scene[] = L"Scene";
+    inline static constexpr wchar_t field_Spline[] = L"Spline";
+};
+
+struct type_PCG_Tool_SplineItemField_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/PCG/Tools/PCG_Tool_SplineItemField.PCG_Tool_SplineItemField_C";
+    inline static constexpr wchar_t field_DefaultSceneRoot[] = L"DefaultSceneRoot";
+    inline static constexpr wchar_t field_PCG[] = L"PCG";
+    inline static constexpr wchar_t field_Scene[] = L"Scene";
+    inline static constexpr wchar_t field_Spline[] = L"Spline";
+};
+
 struct type_BP_Parachute_C
 {
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/Parachute/BP_Parachute.BP_Parachute_C";
@@ -3229,6 +3300,12 @@ struct type_BP_Parachute_C
 struct type_BP_FrontendPlayerState_C
 {
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/Player/BP_FrontendPlayerState.BP_FrontendPlayerState_C";
+    inline static constexpr wchar_t field_DefaultSceneRoot[] = L"DefaultSceneRoot";
+};
+
+struct type_BP_PlayerState_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Player/BP_PlayerState.BP_PlayerState_C";
     inline static constexpr wchar_t field_DefaultSceneRoot[] = L"DefaultSceneRoot";
 };
 
@@ -3362,6 +3439,21 @@ struct type_BP_TwigEggProjectile_C
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/Weapons/ThrowableProjectiles/BP_TwigEggProjectile.BP_TwigEggProjectile_C";
 };
 
+struct type_WBP_AbilityListWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Ability/WBP_AbilityListWidget.WBP_AbilityListWidget_C";
+};
+
+struct type_WBP_AbilityWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Ability/WBP_AbilityWidget.WBP_AbilityWidget_C";
+};
+
+struct type_WBP_ActorAbilityListWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Ability/WBP_ActorAbilityListWidget.WBP_ActorAbilityListWidget_C";
+};
+
 struct type_WBP_AttributeContributionEntry_C
 {
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Attributes/WBP_AttributeContributionEntry.WBP_AttributeContributionEntry_C";
@@ -3370,6 +3462,11 @@ struct type_WBP_AttributeContributionEntry_C
 struct type_WBP_AttributeContributions_C
 {
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Attributes/WBP_AttributeContributions.WBP_AttributeContributions_C";
+};
+
+struct type_WBP_CharacterRepresentation_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Character/Customization/WBP_CharacterRepresentation.WBP_CharacterRepresentation_C";
 };
 
 struct type_WBP_Bark_C
@@ -3401,14 +3498,102 @@ struct type_WBP_ChatRoot_C
     inline static constexpr wchar_t field_UberGraphFrame[] = L"UberGraphFrame";
 };
 
+struct type_WBP_BreadcrumbGlow_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Common/WBP_BreadcrumbGlow.WBP_BreadcrumbGlow_C";
+};
+
+struct type_WBP_CloseButton_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Common/WBP_CloseButton.WBP_CloseButton_C";
+};
+
+struct type_WBP_CommonTextButton_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Common/WBP_CommonTextButton.WBP_CommonTextButton_C";
+};
+
+struct type_WBP_FrontendBackgroundFrame_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Common/WBP_FrontendBackgroundFrame.WBP_FrontendBackgroundFrame_C";
+};
+
 struct type_WBP_MainBackgroundFrame_C
 {
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Common/WBP_MainBackgroundFrame.WBP_MainBackgroundFrame_C";
 };
 
+struct type_WBP_MainBackgroundFrame_Thin_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Common/WBP_MainBackgroundFrame_Thin.WBP_MainBackgroundFrame_Thin_C";
+};
+
+struct type_WBP_PanelBigBackground_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Common/WBP_PanelBigBackground.WBP_PanelBigBackground_C";
+};
+
 struct type_WBP_ConnectingCableWidget_C
 {
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Construction/OLD/Cable/WBP_ConnectingCableWidget.WBP_ConnectingCableWidget_C";
+};
+
+struct type_WBP_ConsumerSlotWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Consumer/WBP_ConsumerSlotWidget.WBP_ConsumerSlotWidget_C";
+    inline static constexpr wchar_t field_CommonBorder_0[] = L"CommonBorder_0";
+    inline static constexpr wchar_t field_Overlay_0[] = L"Overlay_0";
+};
+
+struct type_WBP_ConsumerWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Consumer/WBP_ConsumerWidget.WBP_ConsumerWidget_C";
+};
+
+struct type_WBP_CraftingRequirementEntry_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Crafting/WBP_CraftingRequirementEntry.WBP_CraftingRequirementEntry_C";
+    inline static constexpr wchar_t field_VerticalBox_0[] = L"VerticalBox_0";
+};
+
+struct type_WBP_CraftingRequirementsPanelWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Crafting/WBP_CraftingRequirementsPanelWidget.WBP_CraftingRequirementsPanelWidget_C";
+};
+
+struct type_WBP_CraftingRequirementsWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Crafting/WBP_CraftingRequirementsWidget.WBP_CraftingRequirementsWidget_C";
+};
+
+struct type_WBP_CraftingWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Crafting/WBP_CraftingWidget.WBP_CraftingWidget_C";
+};
+
+struct type_WBP_ValidationResultWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Crafting/WBP_ValidationResultWidget.WBP_ValidationResultWidget_C";
+};
+
+struct type_WBP_AmmoItemEntryWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Crosshair/WBP_AmmoItemEntryWidget.WBP_AmmoItemEntryWidget_C";
+};
+
+struct type_WBP_AmmoTrackerWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Crosshair/WBP_AmmoTrackerWidget.WBP_AmmoTrackerWidget_C";
+};
+
+struct type_WBP_CrosshairLine_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Crosshair/WBP_CrosshairLine.WBP_CrosshairLine_C";
+};
+
+struct type_WBP_CrosshairWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Crosshair/WBP_CrosshairWidget.WBP_CrosshairWidget_C";
 };
 
 struct type_WBP_Dialogue_C
@@ -3493,6 +3678,59 @@ struct type_WBP_MainMenuButton_C
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Foundation/WBP_MainMenuButton.WBP_MainMenuButton_C";
 };
 
+struct type_WBP_MenuSmallButton_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Foundation/WBP_MenuSmallButton.WBP_MenuSmallButton_C";
+};
+
+struct type_WBP_MenuActionWidget_Credits_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Frontend/Actions/WBP_MenuActionWidget_Credits.WBP_MenuActionWidget_Credits_C";
+};
+
+struct type_WBP_MenuActionWidget_DevMenu_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Frontend/Actions/WBP_MenuActionWidget_DevMenu.WBP_MenuActionWidget_DevMenu_C";
+};
+
+struct type_WBP_MenuActionWidget_LoadGame_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Frontend/Actions/WBP_MenuActionWidget_LoadGame.WBP_MenuActionWidget_LoadGame_C";
+};
+
+struct type_WBP_MenuActionWidget_QuitGame_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Frontend/Actions/WBP_MenuActionWidget_QuitGame.WBP_MenuActionWidget_QuitGame_C";
+};
+
+struct type_WBP_MenuActionWidget_ResumeLastSave_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Frontend/Actions/WBP_MenuActionWidget_ResumeLastSave.WBP_MenuActionWidget_ResumeLastSave_C";
+};
+
+struct type_WBP_MenuActionWidget_Settings_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Frontend/Actions/WBP_MenuActionWidget_Settings.WBP_MenuActionWidget_Settings_C";
+};
+
+struct type_WBP_MenuActionWidget_StartNewGame_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Frontend/Actions/WBP_MenuActionWidget_StartNewGame.WBP_MenuActionWidget_StartNewGame_C";
+};
+
+struct type_WBP_MenuLayout_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Frontend/Layout/WBP_MenuLayout.WBP_MenuLayout_C";
+    inline static constexpr wchar_t field_BackgroundImage[] = L"BackgroundImage";
+    inline static constexpr wchar_t field_LeftSideBottomContainer[] = L"LeftSideBottomContainer";
+    inline static constexpr wchar_t field_MenuButtons[] = L"MenuButtons";
+};
+
+struct type_WBP_Frontend_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Frontend/WBP_Frontend.WBP_Frontend_C";
+};
+
 struct type_WBP_Startup_C
 {
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Frontend/WBP_Startup.WBP_Startup_C";
@@ -3508,6 +3746,11 @@ struct type_WBP_VideoPlayer_C
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Frontend/WBP_VideoPlayer.WBP_VideoPlayer_C";
 };
 
+struct type_WBP_WelcomeWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Frontend/WBP_WelcomeWidget.WBP_WelcomeWidget_C";
+};
+
 struct type_WBP_ActiveGameplayEffectWidget_C
 {
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/GameplayEffects/WBP_ActiveGameplayEffectWidget.WBP_ActiveGameplayEffectWidget_C";
@@ -3517,6 +3760,11 @@ struct type_WBP_ActiveGameplayEffectWidget_C
     inline static constexpr wchar_t field_FadeIn[] = L"FadeIn";
     inline static constexpr wchar_t field_FadeOut[] = L"FadeOut";
     inline static constexpr wchar_t field_UberGraphFrame[] = L"UberGraphFrame";
+};
+
+struct type_WBP_ActiveGameplayEffectWidgetListEntry_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/GameplayEffects/WBP_ActiveGameplayEffectWidgetListEntry.WBP_ActiveGameplayEffectWidgetListEntry_C";
 };
 
 struct type_WBP_CircularDurationVisualizerWidget_C
@@ -3529,6 +3777,11 @@ struct type_WBP_CircularIntensityVisualizerWidget_C
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/GameplayEffects/WBP_CircularIntensityVisualizerWidget.WBP_CircularIntensityVisualizerWidget_C";
 };
 
+struct type_WBP_CircularSkillPorgressBarWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/GameplayEffects/WBP_CircularSkillPorgressBarWidget.WBP_CircularSkillPorgressBarWidget_C";
+};
+
 struct type_WBP_GameplayEffectIconWidget_C
 {
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/GameplayEffects/WBP_GameplayEffectIconWidget.WBP_GameplayEffectIconWidget_C";
@@ -3537,6 +3790,75 @@ struct type_WBP_GameplayEffectIconWidget_C
 struct type_WBP_GameplayEffectsWidget_C
 {
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/GameplayEffects/WBP_GameplayEffectsWidget.WBP_GameplayEffectsWidget_C";
+};
+
+struct type_WBP_GameplayEffectsWidget_List_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/GameplayEffects/WBP_GameplayEffectsWidget_List.WBP_GameplayEffectsWidget_List_C";
+};
+
+struct type_WBP_LifebarSlotDurationVisualizerWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/GameplayEffects/WBP_LifebarSlotDurationVisualizerWidget.WBP_LifebarSlotDurationVisualizerWidget_C";
+};
+
+struct type_WBP_CompassCardinalDirectionMarker_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/HUD/Components/Compass/WBP_CompassCardinalDirectionMarker.WBP_CompassCardinalDirectionMarker_C";
+};
+
+struct type_WBP_CompassPlayerMarker_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/HUD/Components/Compass/WBP_CompassPlayerMarker.WBP_CompassPlayerMarker_C";
+};
+
+struct type_WBP_CompassStructureMarker_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/HUD/Components/Compass/WBP_CompassStructureMarker.WBP_CompassStructureMarker_C";
+};
+
+struct type_WBP_CompassWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/HUD/Components/WBP_CompassWidget.WBP_CompassWidget_C";
+};
+
+struct type_WBP_BiomeEntryNotification_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/HUD/WBP_BiomeEntryNotification.WBP_BiomeEntryNotification_C";
+    inline static constexpr wchar_t fn_ExecuteUbergraph_WBP_BiomeEntryNotification[] = L"/Game/Blueprints/Widgets/HUD/WBP_BiomeEntryNotification.WBP_BiomeEntryNotification_C:ExecuteUbergraph_WBP_BiomeEntryNotification";
+    inline static constexpr wchar_t fn_OnFadeInFinished_1[] = L"/Game/Blueprints/Widgets/HUD/WBP_BiomeEntryNotification.WBP_BiomeEntryNotification_C:OnFadeInFinished_1";
+    inline static constexpr wchar_t field_HideAnimation[] = L"HideAnimation";
+    inline static constexpr wchar_t field_Juice[] = L"Juice";
+    inline static constexpr wchar_t field_ShowAnimation[] = L"ShowAnimation";
+    inline static constexpr wchar_t field_UberGraphFrame[] = L"UberGraphFrame";
+};
+
+struct type_WBP_LocalPlayerHUDWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/HUD/WBP_LocalPlayerHUDWidget.WBP_LocalPlayerHUDWidget_C";
+    inline static constexpr wchar_t field_HUDWidgetVisibilityComponent_0_TimeOfDayWidget[] = L"HUDWidgetVisibilityComponent_0_TimeOfDayWidget";
+    inline static constexpr wchar_t field_HUDWidgetVisibilityComponent_10_ImportantStatusesWidget[] = L"HUDWidgetVisibilityComponent_10_ImportantStatusesWidget";
+    inline static constexpr wchar_t field_HUDWidgetVisibilityComponent_12_CompassWidget[] = L"HUDWidgetVisibilityComponent_12_CompassWidget";
+    inline static constexpr wchar_t field_HUDWidgetVisibilityComponent_13_QuestCompleteNotification[] = L"HUDWidgetVisibilityComponent_13_QuestCompleteNotification";
+    inline static constexpr wchar_t field_HUDWidgetVisibilityComponent_1_AllToasters[] = L"HUDWidgetVisibilityComponent_1_AllToasters";
+    inline static constexpr wchar_t field_HUDWidgetVisibilityComponent_2_CurrentAbilities[] = L"HUDWidgetVisibilityComponent_2_CurrentAbilities";
+    inline static constexpr wchar_t field_HUDWidgetVisibilityComponent_3_EquipmentHotbar[] = L"HUDWidgetVisibilityComponent_3_EquipmentHotbar";
+    inline static constexpr wchar_t field_HUDWidgetVisibilityComponent_4_PrimaryInfo[] = L"HUDWidgetVisibilityComponent_4_PrimaryInfo";
+    inline static constexpr wchar_t field_HUDWidgetVisibilityComponent_5_GameplayEffectToasters[] = L"HUDWidgetVisibilityComponent_5_GameplayEffectToasters";
+    inline static constexpr wchar_t field_HUDWidgetVisibilityComponent_6_QuestTrackerWidget[] = L"HUDWidgetVisibilityComponent_6_QuestTrackerWidget";
+    inline static constexpr wchar_t field_HUDWidgetVisibilityComponent_7_HudShortcuts[] = L"HUDWidgetVisibilityComponent_7_HudShortcuts";
+    inline static constexpr wchar_t field_HUDWidgetVisibilityComponent_8_CrosshairWidget[] = L"HUDWidgetVisibilityComponent_8_CrosshairWidget";
+    inline static constexpr wchar_t field_HUDWidgetVisibilityComponent_9_AmmoTrackerWidget[] = L"HUDWidgetVisibilityComponent_9_AmmoTrackerWidget";
+};
+
+struct type_WBP_PawnPrimaryActivatablePanel_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/HUD/WBP_PawnPrimaryActivatablePanel.WBP_PawnPrimaryActivatablePanel_C";
+};
+
+struct type_WBP_PrimaryHUDShortcuts_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/HUDShortcuts/WBP_PrimaryHUDShortcuts.WBP_PrimaryHUDShortcuts_C";
 };
 
 struct type_WBP_HealthBarCounterVisualizerWidget_C
@@ -3559,9 +3881,49 @@ struct type_WBP_MaxStaminaBarWidget_Fancy_C
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Health/WBP_MaxStaminaBarWidget_Fancy.WBP_MaxStaminaBarWidget_Fancy_C";
 };
 
+struct type_WBP_GenericHighlightingWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Highlighting/WBP_GenericHighlightingWidget.WBP_GenericHighlightingWidget_C";
+};
+
+struct type_WBP_HopeAttributeNumberWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Hope/WBP_HopeAttributeNumberWidget.WBP_HopeAttributeNumberWidget_C";
+};
+
+struct type_WBP_HopeNumberWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Hope/WBP_HopeNumberWidget.WBP_HopeNumberWidget_C";
+};
+
+struct type_WBP_HopeOverviewWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Hope/WBP_HopeOverviewWidget.WBP_HopeOverviewWidget_C";
+};
+
+struct type_WBP_SmallHopeOverviewWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Hope/WBP_SmallHopeOverviewWidget.WBP_SmallHopeOverviewWidget_C";
+};
+
+struct type_WBP_HudShortcut_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Input/WBP_HudShortcut.WBP_HudShortcut_C";
+};
+
 struct type_WBP_InputActionWidget_C
 {
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Input/WBP_InputActionWidget.WBP_InputActionWidget_C";
+};
+
+struct type_WBP_InputHintEntry_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Input/WBP_InputHintEntry.WBP_InputHintEntry_C";
+};
+
+struct type_WBP_InputHintsContainer_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Input/WBP_InputHintsContainer.WBP_InputHintsContainer_C";
 };
 
 struct type_WBP_LabelledInputActionWidget_C
@@ -3654,6 +4016,80 @@ struct type_WBP_Interaction_NoCompatibleFuel_C
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Interaction/UtilityWidgets/WBP_Interaction_NoCompatibleFuel.WBP_Interaction_NoCompatibleFuel_C";
 };
 
+struct type_WBP_EquipmentEntry_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Inventory/WBP_EquipmentEntry.WBP_EquipmentEntry_C";
+};
+
+struct type_WBP_Inventory_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Inventory/WBP_Inventory.WBP_Inventory_C";
+    inline static constexpr wchar_t fn_BP_GetDesiredFocusTarget[] = L"/Game/Blueprints/Widgets/Inventory/WBP_Inventory.WBP_Inventory_C:BP_GetDesiredFocusTarget";
+};
+
+struct type_WBP_InventoryGridItem_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Inventory/WBP_InventoryGridItem.WBP_InventoryGridItem_C";
+    inline static constexpr wchar_t field_ItemShowcaseOverlay[] = L"ItemShowcaseOverlay";
+};
+
+struct type_WBP_InventoryGridItem_Equipment_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Inventory/WBP_InventoryGridItem_Equipment.WBP_InventoryGridItem_Equipment_C";
+};
+
+struct type_WBP_InventorySlot_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Inventory/WBP_InventorySlot.WBP_InventorySlot_C";
+};
+
+struct type_WBP_InventorySlot_Equipment_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Inventory/WBP_InventorySlot_Equipment.WBP_InventorySlot_Equipment_C";
+};
+
+struct type_WBP_Inventory_Equipment_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Inventory/WBP_Inventory_Equipment.WBP_Inventory_Equipment_C";
+};
+
+struct type_WBP_ItemWeightWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Inventory/WBP_ItemWeightWidget.WBP_ItemWeightWidget_C";
+};
+
+struct type_WBP_OnlyActiveSupportWieldablesWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Inventory/WBP_OnlyActiveSupportWieldablesWidget.WBP_OnlyActiveSupportWieldablesWidget_C";
+};
+
+struct type_WBP_WieldSetWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Inventory/WBP_WieldSetWidget.WBP_WieldSetWidget_C";
+};
+
+struct type_WBP_WieldSlotWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Inventory/WBP_WieldSlotWidget.WBP_WieldSlotWidget_C";
+};
+
+struct type_WBP_WieldableWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Inventory/WBP_WieldableWidget.WBP_WieldableWidget_C";
+};
+
+struct type_WBP_WornWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Inventory/WBP_WornWidget.WBP_WornWidget_C";
+    inline static constexpr wchar_t field_ExtraCenter[] = L"ExtraCenter";
+    inline static constexpr wchar_t field_ExtraTop[] = L"ExtraTop";
+};
+
+struct type_WBP_ImportantStatusesWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Invisible/WBP_ImportantStatusesWidget.WBP_ImportantStatusesWidget_C";
+};
+
 struct type_WBP_CategoryItemSummaryWidget_C
 {
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Item/WBP_CategoryItemSummaryWidget.WBP_CategoryItemSummaryWidget_C";
@@ -3689,14 +4125,378 @@ struct type_WBP_ProcessItemSummaryWidget_C
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Item/WBP_ProcessItemSummaryWidget.WBP_ProcessItemSummaryWidget_C";
 };
 
+struct type_WBP_ItemCategoriesWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/ItemCategory/WBP_ItemCategoriesWidget.WBP_ItemCategoriesWidget_C";
+};
+
+struct type_WBP_ItemCategoryEntryWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/ItemCategory/WBP_ItemCategoryEntryWidget.WBP_ItemCategoryEntryWidget_C";
+};
+
+struct type_WBP_ItemInfo_AdditionalInfo_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/ItemInfo/Types/WBP_ItemInfo_AdditionalInfo.WBP_ItemInfo_AdditionalInfo_C";
+};
+
+struct type_WBP_ItemInfo_Generic_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/ItemInfo/Types/WBP_ItemInfo_Generic.WBP_ItemInfo_Generic_C";
+};
+
+struct type_WBP_ItemInfo_GenericEffect_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/ItemInfo/Types/WBP_ItemInfo_GenericEffect.WBP_ItemInfo_GenericEffect_C";
+};
+
+struct type_WBP_ItemInfoListWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/ItemInfo/WBP_ItemInfoListWidget.WBP_ItemInfoListWidget_C";
+};
+
+struct type_WBP_ItemInfoWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/ItemInfo/WBP_ItemInfoWidget.WBP_ItemInfoWidget_C";
+};
+
+struct type_WBP_UnifiedCountersBar_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/LifeBar/WBP_UnifiedCountersBar.WBP_UnifiedCountersBar_C";
+};
+
+struct type_WBP_UnifiedCountersBarEntry_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/LifeBar/WBP_UnifiedCountersBarEntry.WBP_UnifiedCountersBarEntry_C";
+};
+
+struct type_WBP_UnifiedCountersBarEntry_Negative_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/LifeBar/WBP_UnifiedCountersBarEntry_Negative.WBP_UnifiedCountersBarEntry_Negative_C";
+};
+
+struct type_WBP_UnifiedCountersBarEntry_Positive_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/LifeBar/WBP_UnifiedCountersBarEntry_Positive.WBP_UnifiedCountersBarEntry_Positive_C";
+    inline static constexpr wchar_t field_TransitionIn[] = L"TransitionIn";
+};
+
+struct type_WBP_UnifiedCountersBarEntry_StaminaBar_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/LifeBar/WBP_UnifiedCountersBarEntry_StaminaBar.WBP_UnifiedCountersBarEntry_StaminaBar_C";
+    inline static constexpr wchar_t field_TransitionIn[] = L"TransitionIn";
+};
+
+struct type_WBP_UnifiedCountersBarIcon_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/LifeBar/WBP_UnifiedCountersBarIcon.WBP_UnifiedCountersBarIcon_C";
+};
+
+struct type_WBP_LoreCompendium_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Lore/WBP_LoreCompendium.WBP_LoreCompendium_C";
+    inline static constexpr wchar_t fn_BP_GetDesiredFocusTarget[] = L"/Game/Blueprints/Widgets/Lore/WBP_LoreCompendium.WBP_LoreCompendium_C:BP_GetDesiredFocusTarget";
+};
+
+struct type_WBP_LoreCompendiumEntryButton_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Lore/WBP_LoreCompendiumEntryButton.WBP_LoreCompendiumEntryButton_C";
+    inline static constexpr wchar_t field_FirstTimeHighlightAnimation[] = L"FirstTimeHighlightAnimation";
+};
+
+struct type_WBP_LoreCompendiumSubCategroryButton_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Lore/WBP_LoreCompendiumSubCategroryButton.WBP_LoreCompendiumSubCategroryButton_C";
+    inline static constexpr wchar_t field_FirstTimeHighlightAnimation[] = L"FirstTimeHighlightAnimation";
+};
+
+struct type_WBP_LoreCompendium_Category_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Lore/WBP_LoreCompendium_Category.WBP_LoreCompendium_Category_C";
+};
+
+struct type_WBP_LoreCompendium_CategoryEntry_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Lore/WBP_LoreCompendium_CategoryEntry.WBP_LoreCompendium_CategoryEntry_C";
+};
+
+struct type_WBP_LoreCompendium_CategoryList_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Lore/WBP_LoreCompendium_CategoryList.WBP_LoreCompendium_CategoryList_C";
+};
+
 struct type_WBP_ManualTimingProcessingVisualizer_C
 {
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/ManualProcessing/WBP_ManualTimingProcessingVisualizer.WBP_ManualTimingProcessingVisualizer_C";
 };
 
+struct type_WBP_LoadingSpinner_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Menu/WBP_LoadingSpinner.WBP_LoadingSpinner_C";
+    inline static constexpr wchar_t field_LoadingText[] = L"LoadingText";
+};
+
+struct type_WBP_PawnPortraitWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Pawn/HUD/PrimaryInfo/WBP_PawnPortraitWidget.WBP_PawnPortraitWidget_C";
+};
+
+struct type_WBP_PawnCharacterDetailsBuffEntry_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Pawn/HUD/WBP_PawnCharacterDetailsBuffEntry.WBP_PawnCharacterDetailsBuffEntry_C";
+    inline static constexpr wchar_t field_HorizontalBox_9[] = L"HorizontalBox_9";
+};
+
+struct type_WBP_PawnCharacterDetailsEffectEntry_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Pawn/HUD/WBP_PawnCharacterDetailsEffectEntry.WBP_PawnCharacterDetailsEffectEntry_C";
+    inline static constexpr wchar_t field_HorizontalBox_9[] = L"HorizontalBox_9";
+};
+
+struct type_WBP_PawnCharacterDetailsNumberEntry_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Pawn/HUD/WBP_PawnCharacterDetailsNumberEntry.WBP_PawnCharacterDetailsNumberEntry_C";
+    inline static constexpr wchar_t field_HorizontalBox_9[] = L"HorizontalBox_9";
+};
+
+struct type_WBP_PawnCharacterDetailsResistanceEntry_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Pawn/HUD/WBP_PawnCharacterDetailsResistanceEntry.WBP_PawnCharacterDetailsResistanceEntry_C";
+    inline static constexpr wchar_t field_VerticalBox_0[] = L"VerticalBox_0";
+};
+
+struct type_WBP_PawnCharacterDetailsWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Pawn/HUD/WBP_PawnCharacterDetailsWidget.WBP_PawnCharacterDetailsWidget_C";
+};
+
+struct type_WBP_PawnCharacterOverviewWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Pawn/HUD/WBP_PawnCharacterOverviewWidget.WBP_PawnCharacterOverviewWidget_C";
+};
+
+struct type_WBP_PawnCharacterResistanceWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Pawn/HUD/WBP_PawnCharacterResistanceWidget.WBP_PawnCharacterResistanceWidget_C";
+};
+
+struct type_WBP_PawnCurrentAbilitiesWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Pawn/HUD/WBP_PawnCurrentAbilitiesWidget.WBP_PawnCurrentAbilitiesWidget_C";
+};
+
+struct type_WBP_PawnEquipmentHotbarWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Pawn/HUD/WBP_PawnEquipmentHotbarWidget.WBP_PawnEquipmentHotbarWidget_C";
+};
+
+struct type_WBP_PawnPrimaryInfoWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Pawn/HUD/WBP_PawnPrimaryInfoWidget.WBP_PawnPrimaryInfoWidget_C";
+};
+
+struct type_WBP_Button_ShowCompletedQuests_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Quest/WBP_Button_ShowCompletedQuests.WBP_Button_ShowCompletedQuests_C";
+};
+
+struct type_WBP_NoQuests_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Quest/WBP_NoQuests.WBP_NoQuests_C";
+};
+
+struct type_WBP_QuestBundleEntry_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Quest/WBP_QuestBundleEntry.WBP_QuestBundleEntry_C";
+};
+
+struct type_WBP_QuestCompleteNotification_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Quest/WBP_QuestCompleteNotification.WBP_QuestCompleteNotification_C";
+};
+
+struct type_WBP_QuestContent_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Quest/WBP_QuestContent.WBP_QuestContent_C";
+};
+
+struct type_WBP_QuestListButton_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Quest/WBP_QuestListButton.WBP_QuestListButton_C";
+};
+
+struct type_WBP_QuestList_Entry_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Quest/WBP_QuestList_Entry.WBP_QuestList_Entry_C";
+};
+
+struct type_WBP_QuestNotification_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Quest/WBP_QuestNotification.WBP_QuestNotification_C";
+};
+
+struct type_WBP_QuestObjectiveEntry_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Quest/WBP_QuestObjectiveEntry.WBP_QuestObjectiveEntry_C";
+};
+
+struct type_WBP_QuestTabSelectionButton_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Quest/WBP_QuestTabSelectionButton.WBP_QuestTabSelectionButton_C";
+};
+
+struct type_WBP_QuestTracker_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Quest/WBP_QuestTracker.WBP_QuestTracker_C";
+};
+
+struct type_WBP_QuestUserInterface_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Quest/WBP_QuestUserInterface.WBP_QuestUserInterface_C";
+    inline static constexpr wchar_t fn_BP_GetDesiredFocusTarget[] = L"/Game/Blueprints/Widgets/Quest/WBP_QuestUserInterface.WBP_QuestUserInterface_C:BP_GetDesiredFocusTarget";
+};
+
+struct type_WBP_QuestsTabSelectionEntry_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Quest/WBP_QuestsTabSelectionEntry.WBP_QuestsTabSelectionEntry_C";
+};
+
+struct type_WBP_RecipeEntryWidget_Crafting_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Recipe/Crafting/WBP_RecipeEntryWidget_Crafting.WBP_RecipeEntryWidget_Crafting_C";
+};
+
+struct type_WBP_RecipeGroup_Crafting_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Recipe/Crafting/WBP_RecipeGroup_Crafting.WBP_RecipeGroup_Crafting_C";
+};
+
+struct type_WBP_RecipeEntryValidationWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Recipe/Validation/WBP_RecipeEntryValidationWidget.WBP_RecipeEntryValidationWidget_C";
+};
+
+struct type_WBP_RecipeAdditionalInformationWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Recipe/WBP_RecipeAdditionalInformationWidget.WBP_RecipeAdditionalInformationWidget_C";
+};
+
+struct type_WBP_RecipeGroup_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Recipe/WBP_RecipeGroup.WBP_RecipeGroup_C";
+};
+
+struct type_WBP_RecipeGroupsBoxWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Recipe/WBP_RecipeGroupsBoxWidget.WBP_RecipeGroupsBoxWidget_C";
+};
+
+struct type_WBP_RecipeInformationWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Recipe/WBP_RecipeInformationWidget.WBP_RecipeInformationWidget_C";
+};
+
+struct type_WBP_GnomeCard_MiniBiography_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Revel/Entrys/GnomeCard/WBP_GnomeCard_MiniBiography.WBP_GnomeCard_MiniBiography_C";
+};
+
+struct type_WBP_RevelMember_GnomeCard_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Revel/Entrys/GnomeCard/WBP_RevelMember_GnomeCard.WBP_RevelMember_GnomeCard_C";
+};
+
+struct type_WBP_RevelMember_PortraitAndName_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Revel/Entrys/WBP_RevelMember_PortraitAndName.WBP_RevelMember_PortraitAndName_C";
+};
+
+struct type_WBP_Revel_GnomesTab_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Revel/Tabs/GnomesTab/WBP_Revel_GnomesTab.WBP_Revel_GnomesTab_C";
+    inline static constexpr wchar_t field_HomedHeaderArrow[] = L"HomedHeaderArrow";
+    inline static constexpr wchar_t field_HomedHeaderPaper[] = L"HomedHeaderPaper";
+};
+
+struct type_WBP_RevelManagementWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Revel/WBP_RevelManagementWidget.WBP_RevelManagementWidget_C";
+};
+
+struct type_WBP_RevelMemberDetailsWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Revel/WBP_RevelMemberDetailsWidget.WBP_RevelMemberDetailsWidget_C";
+};
+
+struct type_WBP_RevelMemberList_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Revel/WBP_RevelMemberList.WBP_RevelMemberList_C";
+};
+
+struct type_WBP_SkillEntryWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Skills/WBP_SkillEntryWidget.WBP_SkillEntryWidget_C";
+    inline static constexpr wchar_t field_Overlay_30[] = L"Overlay_30";
+};
+
+struct type_WBP_SkillsListWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Skills/WBP_SkillsListWidget.WBP_SkillsListWidget_C";
+};
+
+struct type_WBP_StatsEntry_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Stats/WBP_StatsEntry.WBP_StatsEntry_C";
+};
+
+struct type_WBP_StatsEntry_Light_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Stats/WBP_StatsEntry_Light.WBP_StatsEntry_Light_C";
+};
+
+struct type_BP_ConstructionPopupValidation_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/BorderStyle/Construction/BP_ConstructionPopupValidation.BP_ConstructionPopupValidation_C";
+};
+
 struct type_Style_ContextMenu_Background_C
 {
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/BorderStyle/ContextMenu/Style_ContextMenu_Background.Style_ContextMenu_Background_C";
+};
+
+struct type_Style_ValidationResult_Disabled_C_2a865e2a8ccf
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/BorderStyle/Crafting/Style_ValidationResult_Disabled.Style_ValidationResult_Disabled_C";
+};
+
+struct type_Style_ValidationResult_Error_C_96f6f1b36078
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/BorderStyle/Crafting/Style_ValidationResult_Error.Style_ValidationResult_Error_C";
+};
+
+struct type_Style_ValidationResult_Success_C_61a6fb58b2a5
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/BorderStyle/Crafting/Style_ValidationResult_Success.Style_ValidationResult_Success_C";
+};
+
+struct type_BP_FieldGuide_BorderStyle_PaperBG_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/BorderStyle/FIeldGuide/BP_FieldGuide_BorderStyle_PaperBG.BP_FieldGuide_BorderStyle_PaperBG_C";
+};
+
+struct type_Style_HUDShortcut_GlowBackground_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/BorderStyle/HUD/Style_HUDShortcut_GlowBackground.Style_HUDShortcut_GlowBackground_C";
+};
+
+struct type_Style_QuestJournal_Tab_GlowBackground_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/BorderStyle/QuestJournal/Style_QuestJournal_Tab_GlowBackground.Style_QuestJournal_Tab_GlowBackground_C";
+};
+
+struct type_Style_QuestTracker_Background_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/BorderStyle/QuestJournal/Style_QuestTracker_Background.Style_QuestTracker_Background_C";
 };
 
 struct type_Style_Upgrades_AxisBadge_Default_Background_C
@@ -3714,14 +4514,54 @@ struct type_Style_Upgrades_Axis_Background_C
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/BorderStyle/Upgrades/Style_Upgrades_Axis_Background.Style_Upgrades_Axis_Background_C";
 };
 
+struct type_BP_DarkMoodyStyle_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/ButtonStyle/BP_DarkMoodyStyle.BP_DarkMoodyStyle_C";
+};
+
+struct type_BP_InventoryBackgroundBorderGreyHoverStyle_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/ButtonStyle/BP_InventoryBackgroundBorderGreyHoverStyle.BP_InventoryBackgroundBorderGreyHoverStyle_C";
+};
+
+struct type_BP_InventoryBackgroundBorderGreyStyle_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/ButtonStyle/BP_InventoryBackgroundBorderGreyStyle.BP_InventoryBackgroundBorderGreyStyle_C";
+};
+
+struct type_BP_InventoryBackgroundBorderHoverStyle_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/ButtonStyle/BP_InventoryBackgroundBorderHoverStyle.BP_InventoryBackgroundBorderHoverStyle_C";
+};
+
 struct type_BP_InventoryBackgroundBorderStyle_C
 {
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/ButtonStyle/BP_InventoryBackgroundBorderStyle.BP_InventoryBackgroundBorderStyle_C";
 };
 
+struct type_BP_InventorySelectBorderStyle_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/ButtonStyle/BP_InventorySelectBorderStyle.BP_InventorySelectBorderStyle_C";
+};
+
+struct type_BP_PaperStyledButton_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/ButtonStyle/BP_PaperStyledButton.BP_PaperStyledButton_C";
+};
+
+struct type_BP_PaperStyledButton_Gray_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/ButtonStyle/BP_PaperStyledButton_Gray.BP_PaperStyledButton_Gray_C";
+};
+
 struct type_BP_ScrollBarButtonStyle_C
 {
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/ButtonStyle/BP_ScrollBarButtonStyle.BP_ScrollBarButtonStyle_C";
+};
+
+struct type_BP_TrollheimCloseButtonStyle_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/ButtonStyle/BP_TrollheimCloseButtonStyle.BP_TrollheimCloseButtonStyle_C";
 };
 
 struct type_BP_TrollheimContextMenuButtonStyle_C
@@ -3732,6 +4572,31 @@ struct type_BP_TrollheimContextMenuButtonStyle_C
 struct type_BP_TrollheimMainMenuButtonStyle_C
 {
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/ButtonStyle/BP_TrollheimMainMenuButtonStyle.BP_TrollheimMainMenuButtonStyle_C";
+};
+
+struct type_BP_TrollheimMenuSmallButtonStyle_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/ButtonStyle/BP_TrollheimMenuSmallButtonStyle.BP_TrollheimMenuSmallButtonStyle_C";
+};
+
+struct type_BP_ButtonStyle_Crafting_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/ButtonStyle/Cooking/BP_ButtonStyle_Crafting.BP_ButtonStyle_Crafting_C";
+};
+
+struct type_BP_ButtonStyle_FieldGuide_Category_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/ButtonStyle/FieldGuide/BP_ButtonStyle_FieldGuide_Category.BP_ButtonStyle_FieldGuide_Category_C";
+};
+
+struct type_BP_ButtonStyle_FieldGuide_SubCategory_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/ButtonStyle/FieldGuide/BP_ButtonStyle_FieldGuide_SubCategory.BP_ButtonStyle_FieldGuide_SubCategory_C";
+};
+
+struct type_BP_ButtonStyle_FieldGuide_Unlocked_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/ButtonStyle/FieldGuide/BP_ButtonStyle_FieldGuide_Unlocked.BP_ButtonStyle_FieldGuide_Unlocked_C";
 };
 
 struct type_Style_Floater_ItemInfo_Border_C
@@ -3749,9 +4614,69 @@ struct type_BP_HealthBarBorderStyle_C
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/ButtonStyle/Health/BP_HealthBarBorderStyle.BP_HealthBarBorderStyle_C";
 };
 
+struct type_BP_HopeCounterBorderStyle_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/ButtonStyle/Hope/BP_HopeCounterBorderStyle.BP_HopeCounterBorderStyle_C";
+};
+
 struct type_Style_HUDPanelBackground_C
 {
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/ButtonStyle/Panel/Style_HUDPanelBackground.Style_HUDPanelBackground_C";
+};
+
+struct type_Style_QuestList_Button_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/ButtonStyle/Quest/Style_QuestList_Button.Style_QuestList_Button_C";
+};
+
+struct type_Style_QuestList_TrackQuest_Button_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/ButtonStyle/Quest/Style_QuestList_TrackQuest_Button.Style_QuestList_TrackQuest_Button_C";
+};
+
+struct type_Style_QuestTab_Category_All_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/ButtonStyle/Quest/Style_QuestTab_Category_All.Style_QuestTab_Category_All_C";
+};
+
+struct type_Style_QuestTab_Category_Completed_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/ButtonStyle/Quest/Style_QuestTab_Category_Completed.Style_QuestTab_Category_Completed_C";
+};
+
+struct type_Style_QuestTab_Category_LostGnomes_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/ButtonStyle/Quest/Style_QuestTab_Category_LostGnomes.Style_QuestTab_Category_LostGnomes_C";
+};
+
+struct type_Style_QuestTab_Category_Rumor_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/ButtonStyle/Quest/Style_QuestTab_Category_Rumor.Style_QuestTab_Category_Rumor_C";
+};
+
+struct type_Style_QuestTab_Category_Vaesen_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/ButtonStyle/Quest/Style_QuestTab_Category_Vaesen.Style_QuestTab_Category_Vaesen_C";
+};
+
+struct type_Style_ToasterNotification_Border_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/ButtonStyle/Toaster/Style_ToasterNotification_Border.Style_ToasterNotification_Border_C";
+};
+
+struct type_BP_TrollheimMapLegendButtonStyle_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/ButtonStyle/WorldMap/BP_TrollheimMapLegendButtonStyle.BP_TrollheimMapLegendButtonStyle_C";
+};
+
+struct type_Style_Ability_Active_Name_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Ability/Style_Ability_Active_Name.Style_Ability_Active_Name_C";
+};
+
+struct type_Style_Ability_Name_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Ability/Style_Ability_Name.Style_Ability_Name_C";
 };
 
 struct type_Style_AttributeContributionLabel_Small_C
@@ -3769,6 +4694,16 @@ struct type_Style_AttributeContributionValue_Small_Negative_C
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Attributes/Style_AttributeContributionValue_Small_Negative.Style_AttributeContributionValue_Small_Negative_C";
 };
 
+struct type_BP_MediumLightestTextStyle_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/BP_MediumLightestTextStyle.BP_MediumLightestTextStyle_C";
+};
+
+struct type_BP_SmallLightTextStyle_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/BP_SmallLightTextStyle.BP_SmallLightTextStyle_C";
+};
+
 struct type_BP_TrollheimMainMenuButtonTextHoveredStyle_C
 {
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/BP_TrollheimMainMenuButtonTextHoveredStyle.BP_TrollheimMainMenuButtonTextHoveredStyle_C";
@@ -3784,9 +4719,39 @@ struct type_BP_TrollheimMainMenuButtonTextStyle_C
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/BP_TrollheimMainMenuButtonTextStyle.BP_TrollheimMainMenuButtonTextStyle_C";
 };
 
+struct type_BP_TrollheimMenuButtonTextStyle_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/BP_TrollheimMenuButtonTextStyle.BP_TrollheimMenuButtonTextStyle_C";
+};
+
+struct type_BP_TrollheimMenuSmallButtonHoveredTextStyle_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/BP_TrollheimMenuSmallButtonHoveredTextStyle.BP_TrollheimMenuSmallButtonHoveredTextStyle_C";
+};
+
+struct type_BP_TrollheimMenuSmallButtonPressedTextStyle_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/BP_TrollheimMenuSmallButtonPressedTextStyle.BP_TrollheimMenuSmallButtonPressedTextStyle_C";
+};
+
 struct type_BP_TrollheimMenuSmallButtonTextStyle_C
 {
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/BP_TrollheimMenuSmallButtonTextStyle.BP_TrollheimMenuSmallButtonTextStyle_C";
+};
+
+struct type_Style_BuffName_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Buffs/Style_BuffName.Style_BuffName_C";
+};
+
+struct type_Style_DebuffName_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Buffs/Style_DebuffName.Style_DebuffName_C";
+};
+
+struct type_Style_CharacterDetails_Attribute_Negative_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Character/Style_CharacterDetails_Attribute_Negative.Style_CharacterDetails_Attribute_Negative_C";
 };
 
 struct type_Style_CharacterDetails_Attribute_Positive_C
@@ -3794,14 +4759,109 @@ struct type_Style_CharacterDetails_Attribute_Positive_C
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Character/Style_CharacterDetails_Attribute_Positive.Style_CharacterDetails_Attribute_Positive_C";
 };
 
+struct type_Style_CharacterDetails_Attribute_Resistance_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Character/Style_CharacterDetails_Attribute_Resistance.Style_CharacterDetails_Attribute_Resistance_C";
+};
+
+struct type_Style_CharacterDetails_Attribute_Resistance_Title_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Character/Style_CharacterDetails_Attribute_Resistance_Title.Style_CharacterDetails_Attribute_Resistance_Title_C";
+};
+
+struct type_Style_CharacterDetails_Attribute_SubTitle_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Character/Style_CharacterDetails_Attribute_SubTitle.Style_CharacterDetails_Attribute_SubTitle_C";
+};
+
+struct type_Style_CharacterDetails_Attribute_Title_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Character/Style_CharacterDetails_Attribute_Title.Style_CharacterDetails_Attribute_Title_C";
+};
+
+struct type_Style_CharacterDetails_ExperienceCounter_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Character/Style_CharacterDetails_ExperienceCounter.Style_CharacterDetails_ExperienceCounter_C";
+};
+
+struct type_Style_CharacterDetails_Level_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Character/Style_CharacterDetails_Level.Style_CharacterDetails_Level_C";
+};
+
+struct type_Style_CharacterDetails_Title_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Character/Style_CharacterDetails_Title.Style_CharacterDetails_Title_C";
+};
+
+struct type_Style_CharacterName_Big_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Character/Style_CharacterName_Big.Style_CharacterName_Big_C";
+};
+
+struct type_Style_Character_WornWidget_Title_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Character/Style_Character_WornWidget_Title.Style_Character_WornWidget_Title_C";
+};
+
+struct type_Style_HopeLabel_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Character/Style_HopeLabel.Style_HopeLabel_C";
+};
+
+struct type_Style_HopeNumber_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Character/Style_HopeNumber.Style_HopeNumber_C";
+};
+
+struct type_Style_RevelHopeLabel_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Character/Style_RevelHopeLabel.Style_RevelHopeLabel_C";
+};
+
+struct type_Style_SmallHopeNumber_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Character/Style_SmallHopeNumber.Style_SmallHopeNumber_C";
+};
+
 struct type_BP_Dialog_Description_C
 {
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/ConfirmationDialog/BP_Dialog_Description.BP_Dialog_Description_C";
 };
 
+struct type_BP_Dialog_Description_NDA_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/ConfirmationDialog/BP_Dialog_Description_NDA.BP_Dialog_Description_NDA_C";
+};
+
 struct type_BP_Dialog_Title_C
 {
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/ConfirmationDialog/BP_Dialog_Title.BP_Dialog_Title_C";
+};
+
+struct type_BP_ConstructionMenu_GroupHeader_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Construction/BP_ConstructionMenu_GroupHeader.BP_ConstructionMenu_GroupHeader_C";
+};
+
+struct type_BP_ConstructionMenu_RecipeInfoTitle_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Construction/BP_ConstructionMenu_RecipeInfoTitle.BP_ConstructionMenu_RecipeInfoTitle_C";
+};
+
+struct type_BP_ConstructionMenu_RequirementsItemTitle_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Construction/BP_ConstructionMenu_RequirementsItemTitle.BP_ConstructionMenu_RequirementsItemTitle_C";
+};
+
+struct type_BP_ConstructionMenu_ValidationResult_Default_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Construction/BP_ConstructionMenu_ValidationResult_Default.BP_ConstructionMenu_ValidationResult_Default_C";
+};
+
+struct type_Style_ConsumerFeedback_Title_Problem_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Consumer/Style_ConsumerFeedback_Title_Problem.Style_ConsumerFeedback_Title_Problem_C";
 };
 
 struct type_BP_TrollheimContextMenuButtonTextStyle_C
@@ -3822,6 +4882,56 @@ struct type_BP_TrollheimContextMenuHoverButtonTextStyle_C
 struct type_BP_TrollheimContextMenuPressedButtonTextStyle_C
 {
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/ContextMenu/BP_TrollheimContextMenuPressedButtonTextStyle.BP_TrollheimContextMenuPressedButtonTextStyle_C";
+};
+
+struct type_Style_Cooking_Button_Disabled_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Cooking/Style_Cooking_Button_Disabled.Style_Cooking_Button_Disabled_C";
+};
+
+struct type_Style_Cooking_Button_Hovered_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Cooking/Style_Cooking_Button_Hovered.Style_Cooking_Button_Hovered_C";
+};
+
+struct type_Style_Cooking_Button_Normal_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Cooking/Style_Cooking_Button_Normal.Style_Cooking_Button_Normal_C";
+};
+
+struct type_Style_CraftingRecipe_Description_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Crafting/Style_CraftingRecipe_Description.Style_CraftingRecipe_Description_C";
+};
+
+struct type_Style_CraftingRecipe_Flavour_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Crafting/Style_CraftingRecipe_Flavour.Style_CraftingRecipe_Flavour_C";
+};
+
+struct type_Style_CraftingStation_AdditionalInfo_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Crafting/Style_CraftingStation_AdditionalInfo.Style_CraftingStation_AdditionalInfo_C";
+};
+
+struct type_Style_CraftingStation_Name_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Crafting/Style_CraftingStation_Name.Style_CraftingStation_Name_C";
+};
+
+struct type_Style_ValidationResult_Disabled_C_f408c5520825
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Crafting/Style_ValidationResult_Disabled.Style_ValidationResult_Disabled_C";
+};
+
+struct type_Style_ValidationResult_Error_C_25b577a3e170
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Crafting/Style_ValidationResult_Error.Style_ValidationResult_Error_C";
+};
+
+struct type_Style_ValidationResult_Success_C_78c6f96e5e2d
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Crafting/Style_ValidationResult_Success.Style_ValidationResult_Success_C";
 };
 
 struct type_Style_DamageEffectivenessFeedback_C
@@ -3854,6 +4964,86 @@ struct type_Style_Dialogue_Text_C
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Dialogue/Style_Dialogue_Text.Style_Dialogue_Text_C";
 };
 
+struct type_Style_FieldGuideCategory_Hover_Label_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/FieldGuide/Style_FieldGuideCategory_Hover_Label.Style_FieldGuideCategory_Hover_Label_C";
+};
+
+struct type_Style_FieldGuideCategory_Label_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/FieldGuide/Style_FieldGuideCategory_Label.Style_FieldGuideCategory_Label_C";
+};
+
+struct type_Style_FieldGuideCategory_Pressed_Label_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/FieldGuide/Style_FieldGuideCategory_Pressed_Label.Style_FieldGuideCategory_Pressed_Label_C";
+};
+
+struct type_Style_FieldGuideCategory_Selected_Label_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/FieldGuide/Style_FieldGuideCategory_Selected_Label.Style_FieldGuideCategory_Selected_Label_C";
+};
+
+struct type_Style_FieldGuideGrid_Hover_Label_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/FieldGuide/Style_FieldGuideGrid_Hover_Label.Style_FieldGuideGrid_Hover_Label_C";
+};
+
+struct type_Style_FieldGuideGrid_Label_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/FieldGuide/Style_FieldGuideGrid_Label.Style_FieldGuideGrid_Label_C";
+};
+
+struct type_Style_FieldGuideGrid_Pressed_Label_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/FieldGuide/Style_FieldGuideGrid_Pressed_Label.Style_FieldGuideGrid_Pressed_Label_C";
+};
+
+struct type_Style_FieldGuideGrid_Selected_Hover_Label_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/FieldGuide/Style_FieldGuideGrid_Selected_Hover_Label.Style_FieldGuideGrid_Selected_Hover_Label_C";
+};
+
+struct type_Style_FieldGuideGrid_Selected_Label_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/FieldGuide/Style_FieldGuideGrid_Selected_Label.Style_FieldGuideGrid_Selected_Label_C";
+};
+
+struct type_Style_FieldGuide_Header_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/FieldGuide/Style_FieldGuide_Header.Style_FieldGuide_Header_C";
+};
+
+struct type_Style_FieldGuide_SubHeader_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/FieldGuide/Style_FieldGuide_SubHeader.Style_FieldGuide_SubHeader_C";
+};
+
+struct type_Style_FieldGuide_WarningMessage_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/FieldGuide/Style_FieldGuide_WarningMessage.Style_FieldGuide_WarningMessage_C";
+};
+
+struct type_Style_FieldGuide_TextStyle_SubCategory_Clicked_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/FieldGuide/SubCategory/Style_FieldGuide_TextStyle_SubCategory_Clicked.Style_FieldGuide_TextStyle_SubCategory_Clicked_C";
+};
+
+struct type_Style_FieldGuide_TextStyle_SubCategory_Hovered_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/FieldGuide/SubCategory/Style_FieldGuide_TextStyle_SubCategory_Hovered.Style_FieldGuide_TextStyle_SubCategory_Hovered_C";
+};
+
+struct type_Style_FieldGuide_TextStyle_SubCategory_Normal_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/FieldGuide/SubCategory/Style_FieldGuide_TextStyle_SubCategory_Normal.Style_FieldGuide_TextStyle_SubCategory_Normal_C";
+};
+
+struct type_Style_FieldGuide_TextStyle_SubCategory_Pressed_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/FieldGuide/SubCategory/Style_FieldGuide_TextStyle_SubCategory_Pressed.Style_FieldGuide_TextStyle_SubCategory_Pressed_C";
+};
+
 struct type_BP_Style_Gnome_FloaterName_C
 {
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Floater/GnomeName/BP_Style_Gnome_FloaterName.BP_Style_Gnome_FloaterName_C";
@@ -3869,6 +5059,31 @@ struct type_Style_Floater_Location_Name_C
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Floater/Style_Floater_Location_Name.Style_Floater_Location_Name_C";
 };
 
+struct type_BP_Frontend_ExtraSmallDescription_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Frontend/Gate/BP_Frontend_ExtraSmallDescription.BP_Frontend_ExtraSmallDescription_C";
+};
+
+struct type_BP_Frontend_MediumTitle_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Frontend/Gate/BP_Frontend_MediumTitle.BP_Frontend_MediumTitle_C";
+};
+
+struct type_BP_Frontend_SmallTitle_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Frontend/Gate/BP_Frontend_SmallTitle.BP_Frontend_SmallTitle_C";
+};
+
+struct type_Style_Inventory_EquipmentSlot_Name_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/HUD/Inventory/Style_Inventory_EquipmentSlot_Name.Style_Inventory_EquipmentSlot_Name_C";
+};
+
+struct type_Style_Inventory_EquippedItem_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/HUD/Inventory/Style_Inventory_EquippedItem.Style_Inventory_EquippedItem_C";
+};
+
 struct type_Style_InputAction_Button_C
 {
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Input/Style_InputAction_Button.Style_InputAction_Button_C";
@@ -3877,6 +5092,11 @@ struct type_Style_InputAction_Button_C
 struct type_Style_InputAction_Label_C
 {
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Input/Style_InputAction_Label.Style_InputAction_Label_C";
+};
+
+struct type_Style_InputAction_LabelSmall_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Input/Style_InputAction_LabelSmall.Style_InputAction_LabelSmall_C";
 };
 
 struct type_Style_Interaction_Action_C
@@ -3924,6 +5144,21 @@ struct type_Style_ItemSummary_Name_Disabled_C
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Item/Style_ItemSummary_Name_Disabled.Style_ItemSummary_Name_Disabled_C";
 };
 
+struct type_Style_Item_Ammo_Count_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Item/Style_Item_Ammo_Count.Style_Item_Ammo_Count_C";
+};
+
+struct type_Style_Item_Ammo_Label_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Item/Style_Item_Ammo_Label.Style_Item_Ammo_Label_C";
+};
+
+struct type_Style_Item_Count_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Item/Style_Item_Count.Style_Item_Count_C";
+};
+
 struct type_Style_ItemFeedback_Name_C
 {
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/ItemFeedback/Style_ItemFeedback_Name.Style_ItemFeedback_Name_C";
@@ -3932,6 +5167,56 @@ struct type_Style_ItemFeedback_Name_C
 struct type_Style_ItemFeedback_Title_Problem_C
 {
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/ItemFeedback/Style_ItemFeedback_Title_Problem.Style_ItemFeedback_Title_Problem_C";
+};
+
+struct type_Style_ItemCategory_Bright_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/ItemInfo/Style_ItemCategory_Bright.Style_ItemCategory_Bright_C";
+};
+
+struct type_Style_ItemCategory_Dark_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/ItemInfo/Style_ItemCategory_Dark.Style_ItemCategory_Dark_C";
+};
+
+struct type_Style_ItemInfoAdditionalValue_Bright_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/ItemInfo/Style_ItemInfoAdditionalValue_Bright.Style_ItemInfoAdditionalValue_Bright_C";
+};
+
+struct type_Style_ItemInfoAdditionalValue_Dark_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/ItemInfo/Style_ItemInfoAdditionalValue_Dark.Style_ItemInfoAdditionalValue_Dark_C";
+};
+
+struct type_Style_ItemInfoAdditional_Bright_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/ItemInfo/Style_ItemInfoAdditional_Bright.Style_ItemInfoAdditional_Bright_C";
+};
+
+struct type_Style_ItemInfoAdditional_Dark_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/ItemInfo/Style_ItemInfoAdditional_Dark.Style_ItemInfoAdditional_Dark_C";
+};
+
+struct type_Style_ItemInfoName_Bright_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/ItemInfo/Style_ItemInfoName_Bright.Style_ItemInfoName_Bright_C";
+};
+
+struct type_Style_ItemInfoName_Dark_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/ItemInfo/Style_ItemInfoName_Dark.Style_ItemInfoName_Dark_C";
+};
+
+struct type_Style_ItemInfoValue_Bright_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/ItemInfo/Style_ItemInfoValue_Bright.Style_ItemInfoValue_Bright_C";
+};
+
+struct type_Style_ItemInfoValue_Dark_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/ItemInfo/Style_ItemInfoValue_Dark.Style_ItemInfoValue_Dark_C";
 };
 
 struct type_Style_Processing_OperatingSpeed_C
@@ -3944,9 +5229,179 @@ struct type_Style_Processing_StreakLevel_C
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Processing/Style_Processing_StreakLevel.Style_Processing_StreakLevel_C";
 };
 
+struct type_Style_QuestCategory_Label_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Quest/Style_QuestCategory_Label.Style_QuestCategory_Label_C";
+};
+
+struct type_Style_QuestContent_Description_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Quest/Style_QuestContent_Description.Style_QuestContent_Description_C";
+};
+
+struct type_Style_QuestContent_Label_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Quest/Style_QuestContent_Label.Style_QuestContent_Label_C";
+};
+
+struct type_Style_QuestContent_Objectives_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Quest/Style_QuestContent_Objectives.Style_QuestContent_Objectives_C";
+};
+
+struct type_Style_QuestList_Label_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Quest/Style_QuestList_Label.Style_QuestList_Label_C";
+};
+
+struct type_Style_QuestList_Label_Hovered_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Quest/Style_QuestList_Label_Hovered.Style_QuestList_Label_Hovered_C";
+};
+
+struct type_Style_QuestList_Label_Selected_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Quest/Style_QuestList_Label_Selected.Style_QuestList_Label_Selected_C";
+};
+
+struct type_Style_QuestObjective_Active_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Quest/Style_QuestObjective_Active.Style_QuestObjective_Active_C";
+};
+
+struct type_Style_QuestObjective_Active_Light_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Quest/Style_QuestObjective_Active_Light.Style_QuestObjective_Active_Light_C";
+};
+
+struct type_Style_QuestObjective_Bundle_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Quest/Style_QuestObjective_Bundle.Style_QuestObjective_Bundle_C";
+};
+
+struct type_Style_QuestObjective_Bundle_Dark_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Quest/Style_QuestObjective_Bundle_Dark.Style_QuestObjective_Bundle_Dark_C";
+};
+
+struct type_Style_QuestObjective_Completed_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Quest/Style_QuestObjective_Completed.Style_QuestObjective_Completed_C";
+};
+
+struct type_Style_QuestObjective_Completed_Light_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Quest/Style_QuestObjective_Completed_Light.Style_QuestObjective_Completed_Light_C";
+};
+
+struct type_Style_QuestObjective_Locked_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Quest/Style_QuestObjective_Locked.Style_QuestObjective_Locked_C";
+};
+
+struct type_Style_QuestObjective_Locked_Light_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Quest/Style_QuestObjective_Locked_Light.Style_QuestObjective_Locked_Light_C";
+};
+
+struct type_Style_QuestTracker_Title_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Quest/Style_QuestTracker_Title.Style_QuestTracker_Title_C";
+};
+
+struct type_Style_Quest_Notification_Foundby_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Quest/Style_Quest_Notification_Foundby.Style_Quest_Notification_Foundby_C";
+};
+
+struct type_Style_Quest_Notification_Title_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Quest/Style_Quest_Notification_Title.Style_Quest_Notification_Title_C";
+};
+
+struct type_Style_Quest_ShowCompleted_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Quest/Style_Quest_ShowCompleted.Style_Quest_ShowCompleted_C";
+};
+
+struct type_Style_Quest_ShowCompleted_Hovered_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Quest/Style_Quest_ShowCompleted_Hovered.Style_Quest_ShowCompleted_Hovered_C";
+};
+
+struct type_Style_ResistanceImpact_Text_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Resistance/Style_ResistanceImpact_Text.Style_ResistanceImpact_Text_C";
+};
+
+struct type_Style_Revel_Normal_Brown_Body_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Revel/Style_Revel_Normal_Brown_Body.Style_Revel_Normal_Brown_Body_C";
+};
+
+struct type_Style_Revel_Normal_Brown_Large_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Revel/Style_Revel_Normal_Brown_Large.Style_Revel_Normal_Brown_Large_C";
+};
+
+struct type_Style_Revel_Normal_Brown_Subtitle_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Revel/Style_Revel_Normal_Brown_Subtitle.Style_Revel_Normal_Brown_Subtitle_C";
+};
+
+struct type_Style_Revel_Normal_Brown_Title_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Revel/Style_Revel_Normal_Brown_Title.Style_Revel_Normal_Brown_Title_C";
+};
+
+struct type_Style_Revel_State_Header_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Revel/Style_Revel_State_Header.Style_Revel_State_Header_C";
+};
+
+struct type_Style_Skill_Level_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Skill/Style_Skill_Level.Style_Skill_Level_C";
+};
+
+struct type_Style_StatsValue_Bright_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Stats/Style_StatsValue_Bright.Style_StatsValue_Bright_C";
+};
+
+struct type_Style_ToasterGameplayEvent_Header_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Toaster/Style_ToasterGameplayEvent_Header.Style_ToasterGameplayEvent_Header_C";
+};
+
+struct type_Style_ToasterGameplayEvent_Message_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Toaster/Style_ToasterGameplayEvent_Message.Style_ToasterGameplayEvent_Message_C";
+};
+
+struct type_Style_Toaster_AdditionalInfo_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Toaster/Style_Toaster_AdditionalInfo.Style_Toaster_AdditionalInfo_C";
+};
+
+struct type_Style_Toaster_Header_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Toaster/Style_Toaster_Header.Style_Toaster_Header_C";
+};
+
+struct type_Style_Toaster_Message_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Toaster/Style_Toaster_Message.Style_Toaster_Message_C";
+};
+
 struct type_Style_Tooltip_CharacterScreen_Description_C
 {
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Tooltip/Style_Tooltip_CharacterScreen_Description.Style_Tooltip_CharacterScreen_Description_C";
+};
+
+struct type_Style_Tooltip_CharacterScreen_Flavour_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Tooltip/Style_Tooltip_CharacterScreen_Flavour.Style_Tooltip_CharacterScreen_Flavour_C";
 };
 
 struct type_Style_Tooltip_CharacterScreen_Header_C
@@ -3969,14 +5424,204 @@ struct type_Style_Upgrades_Axis_Name_C
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/Upgrades/Style_Upgrades_Axis_Name.Style_Upgrades_Axis_Name_C";
 };
 
+struct type_Style_MapLegend_Header_Label_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/WorldMap/Style_MapLegend_Header_Label.Style_MapLegend_Header_Label_C";
+};
+
+struct type_Style_MapLegend_Label_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/WorldMap/Style_MapLegend_Label.Style_MapLegend_Label_C";
+};
+
+struct type_Style_MapLegend_Pressed_Label_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/WorldMap/Style_MapLegend_Pressed_Label.Style_MapLegend_Pressed_Label_C";
+};
+
+struct type_Style_MapLegend_Selected_Hover_Label_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/WorldMap/Style_MapLegend_Selected_Hover_Label.Style_MapLegend_Selected_Hover_Label_C";
+};
+
+struct type_Style_MapLegend_Selected_Label_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Styles/TextStyle/WorldMap/Style_MapLegend_Selected_Label.Style_MapLegend_Selected_Label_C";
+};
+
+struct type_WBP_TimeOfDay_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/TimeOfDay/WBP_TimeOfDay.WBP_TimeOfDay_C";
+};
+
+struct type_BP_ToasterEventAsset_DiscoveredRecipe_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Toaster/Assets/BP_ToasterEventAsset_DiscoveredRecipe.BP_ToasterEventAsset_DiscoveredRecipe_C";
+};
+
+struct type_BP_ToasterEventAsset_Experience_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Toaster/Assets/BP_ToasterEventAsset_Experience.BP_ToasterEventAsset_Experience_C";
+};
+
+struct type_BP_ToasterEventAsset_Furniture_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Toaster/Assets/BP_ToasterEventAsset_Furniture.BP_ToasterEventAsset_Furniture_C";
+};
+
+struct type_BP_ToasterEventAsset_GameplayEffect_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Toaster/Assets/BP_ToasterEventAsset_GameplayEffect.BP_ToasterEventAsset_GameplayEffect_C";
+};
+
+struct type_BP_ToasterEventAsset_Level_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Toaster/Assets/BP_ToasterEventAsset_Level.BP_ToasterEventAsset_Level_C";
+};
+
+struct type_BP_ToasterEventAsset_Onboarding_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Toaster/Assets/BP_ToasterEventAsset_Onboarding.BP_ToasterEventAsset_Onboarding_C";
+};
+
+struct type_BP_ToasterEventAsset_OnlineNotify_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Toaster/Assets/BP_ToasterEventAsset_OnlineNotify.BP_ToasterEventAsset_OnlineNotify_C";
+};
+
+struct type_BP_ToasterEventAsset_PickedUpItem_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Toaster/Assets/BP_ToasterEventAsset_PickedUpItem.BP_ToasterEventAsset_PickedUpItem_C";
+};
+
+struct type_BP_ToasterEventAsset_RevelMember_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Toaster/Assets/BP_ToasterEventAsset_RevelMember.BP_ToasterEventAsset_RevelMember_C";
+};
+
+struct type_BP_ToasterEventAsset_SkillLevel_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Toaster/Assets/BP_ToasterEventAsset_SkillLevel.BP_ToasterEventAsset_SkillLevel_C";
+};
+
+struct type_WBP_ToasterWidget_All_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Toaster/Types/WBP_ToasterWidget_All.WBP_ToasterWidget_All_C";
+};
+
+struct type_WBP_ToasterWidget_GameplayEffects_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Toaster/Types/WBP_ToasterWidget_GameplayEffects.WBP_ToasterWidget_GameplayEffects_C";
+};
+
+struct type_WBP_ExperienceEventWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Toaster/WBP_ExperienceEventWidget.WBP_ExperienceEventWidget_C";
+    inline static constexpr wchar_t fn_ExecuteUbergraph_WBP_ExperienceEventWidget[] = L"/Game/Blueprints/Widgets/Toaster/WBP_ExperienceEventWidget.WBP_ExperienceEventWidget_C:ExecuteUbergraph_WBP_ExperienceEventWidget";
+    inline static constexpr wchar_t fn_OnFadeInFinished[] = L"/Game/Blueprints/Widgets/Toaster/WBP_ExperienceEventWidget.WBP_ExperienceEventWidget_C:OnFadeInFinished";
+    inline static constexpr wchar_t field_Juice[] = L"Juice";
+    inline static constexpr wchar_t field_UberGraphFrame[] = L"UberGraphFrame";
+};
+
+struct type_WBP_GameplayEffectEventWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Toaster/WBP_GameplayEffectEventWidget.WBP_GameplayEffectEventWidget_C";
+    inline static constexpr wchar_t fn_ExecuteUbergraph_WBP_GameplayEffectEventWidget[] = L"/Game/Blueprints/Widgets/Toaster/WBP_GameplayEffectEventWidget.WBP_GameplayEffectEventWidget_C:ExecuteUbergraph_WBP_GameplayEffectEventWidget";
+    inline static constexpr wchar_t fn_OnFadeInFinished[] = L"/Game/Blueprints/Widgets/Toaster/WBP_GameplayEffectEventWidget.WBP_GameplayEffectEventWidget_C:OnFadeInFinished";
+    inline static constexpr wchar_t field_Juice[] = L"Juice";
+    inline static constexpr wchar_t field_UberGraphFrame[] = L"UberGraphFrame";
+};
+
+struct type_WBP_GenericEventWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Toaster/WBP_GenericEventWidget.WBP_GenericEventWidget_C";
+    inline static constexpr wchar_t fn_ExecuteUbergraph_WBP_GenericEventWidget[] = L"/Game/Blueprints/Widgets/Toaster/WBP_GenericEventWidget.WBP_GenericEventWidget_C:ExecuteUbergraph_WBP_GenericEventWidget";
+    inline static constexpr wchar_t fn_OnFadeInFinished[] = L"/Game/Blueprints/Widgets/Toaster/WBP_GenericEventWidget.WBP_GenericEventWidget_C:OnFadeInFinished";
+    inline static constexpr wchar_t field_Juice[] = L"Juice";
+    inline static constexpr wchar_t field_UberGraphFrame[] = L"UberGraphFrame";
+};
+
+struct type_WBP_ItemEventWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Toaster/WBP_ItemEventWidget.WBP_ItemEventWidget_C";
+    inline static constexpr wchar_t fn_ExecuteUbergraph_WBP_ItemEventWidget[] = L"/Game/Blueprints/Widgets/Toaster/WBP_ItemEventWidget.WBP_ItemEventWidget_C:ExecuteUbergraph_WBP_ItemEventWidget";
+    inline static constexpr wchar_t fn_OnCountChanged[] = L"/Game/Blueprints/Widgets/Toaster/WBP_ItemEventWidget.WBP_ItemEventWidget_C:OnCountChanged";
+    inline static constexpr wchar_t fn_OnFadeInFinished[] = L"/Game/Blueprints/Widgets/Toaster/WBP_ItemEventWidget.WBP_ItemEventWidget_C:OnFadeInFinished";
+    inline static constexpr wchar_t field_CountChanged[] = L"CountChanged";
+    inline static constexpr wchar_t field_Juice[] = L"Juice";
+    inline static constexpr wchar_t field_UberGraphFrame[] = L"UberGraphFrame";
+};
+
+struct type_WBP_LevelEventWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Toaster/WBP_LevelEventWidget.WBP_LevelEventWidget_C";
+    inline static constexpr wchar_t fn_ExecuteUbergraph_WBP_LevelEventWidget[] = L"/Game/Blueprints/Widgets/Toaster/WBP_LevelEventWidget.WBP_LevelEventWidget_C:ExecuteUbergraph_WBP_LevelEventWidget";
+    inline static constexpr wchar_t fn_OnFadeInFinished[] = L"/Game/Blueprints/Widgets/Toaster/WBP_LevelEventWidget.WBP_LevelEventWidget_C:OnFadeInFinished";
+    inline static constexpr wchar_t field_Juice[] = L"Juice";
+    inline static constexpr wchar_t field_UberGraphFrame[] = L"UberGraphFrame";
+};
+
+struct type_WBP_OnboardingEventWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Toaster/WBP_OnboardingEventWidget.WBP_OnboardingEventWidget_C";
+    inline static constexpr wchar_t fn_ExecuteUbergraph_WBP_OnboardingEventWidget[] = L"/Game/Blueprints/Widgets/Toaster/WBP_OnboardingEventWidget.WBP_OnboardingEventWidget_C:ExecuteUbergraph_WBP_OnboardingEventWidget";
+    inline static constexpr wchar_t fn_OnFadeInFinished[] = L"/Game/Blueprints/Widgets/Toaster/WBP_OnboardingEventWidget.WBP_OnboardingEventWidget_C:OnFadeInFinished";
+    inline static constexpr wchar_t field_Juice[] = L"Juice";
+    inline static constexpr wchar_t field_UberGraphFrame[] = L"UberGraphFrame";
+};
+
+struct type_WBP_RecipeDiscoveredEventWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Toaster/WBP_RecipeDiscoveredEventWidget.WBP_RecipeDiscoveredEventWidget_C";
+};
+
+struct type_WBP_RevelEventWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Toaster/WBP_RevelEventWidget.WBP_RevelEventWidget_C";
+    inline static constexpr wchar_t fn_ExecuteUbergraph_WBP_RevelEventWidget[] = L"/Game/Blueprints/Widgets/Toaster/WBP_RevelEventWidget.WBP_RevelEventWidget_C:ExecuteUbergraph_WBP_RevelEventWidget";
+    inline static constexpr wchar_t fn_OnFadeInFinished[] = L"/Game/Blueprints/Widgets/Toaster/WBP_RevelEventWidget.WBP_RevelEventWidget_C:OnFadeInFinished";
+    inline static constexpr wchar_t field_Juice[] = L"Juice";
+    inline static constexpr wchar_t field_UberGraphFrame[] = L"UberGraphFrame";
+};
+
+struct type_WBP_SkillLevelEventWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Toaster/WBP_SkillLevelEventWidget.WBP_SkillLevelEventWidget_C";
+};
+
+struct type_WBP_ToasterWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Toaster/WBP_ToasterWidget.WBP_ToasterWidget_C";
+};
+
+struct type_WBP_ResistanceValue_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Tooltip/TooltipComponents/WBP_ResistanceValue.WBP_ResistanceValue_C";
+};
+
 struct type_WBP_TooltipAttributeValue_C
 {
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Tooltip/TooltipComponents/WBP_TooltipAttributeValue.WBP_TooltipAttributeValue_C";
 };
 
+struct type_WBP_TooltipConsumerSlotDuration_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Tooltip/TooltipComponents/WBP_TooltipConsumerSlotDuration.WBP_TooltipConsumerSlotDuration_C";
+};
+
 struct type_WBP_TooltipDividerLine_C
 {
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Tooltip/TooltipComponents/WBP_TooltipDividerLine.WBP_TooltipDividerLine_C";
+};
+
+struct type_WBP_TooltipExperienceCounter_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Tooltip/TooltipComponents/WBP_TooltipExperienceCounter.WBP_TooltipExperienceCounter_C";
+};
+
+struct type_WBP_TooltipFlavour_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Tooltip/TooltipComponents/WBP_TooltipFlavour.WBP_TooltipFlavour_C";
 };
 
 struct type_WBP_TooltipFrame_C
@@ -3995,6 +5640,21 @@ struct type_WBP_TooltipGameplayEffectValue_C
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Tooltip/TooltipComponents/WBP_TooltipGameplayEffectValue.WBP_TooltipGameplayEffectValue_C";
 };
 
+struct type_WBP_TooltipInputActions_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Tooltip/TooltipComponents/WBP_TooltipInputActions.WBP_TooltipInputActions_C";
+};
+
+struct type_WBP_TooltipLevel_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Tooltip/TooltipComponents/WBP_TooltipLevel.WBP_TooltipLevel_C";
+};
+
+struct type_WBP_TooltipResistanceImpact_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Tooltip/TooltipComponents/WBP_TooltipResistanceImpact.WBP_TooltipResistanceImpact_C";
+};
+
 struct type_WBP_TooltipTitle_C
 {
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Tooltip/TooltipComponents/WBP_TooltipTitle.WBP_TooltipTitle_C";
@@ -4005,9 +5665,59 @@ struct type_WBP_TooltipWidget_ActiveGameplayEffect_C
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Tooltip/Tooltips/WBP_TooltipWidget_ActiveGameplayEffect.WBP_TooltipWidget_ActiveGameplayEffect_C";
 };
 
+struct type_WBP_TooltipWidget_Basic_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Tooltip/Tooltips/WBP_TooltipWidget_Basic.WBP_TooltipWidget_Basic_C";
+};
+
+struct type_WBP_TooltipWidget_Buff_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Tooltip/Tooltips/WBP_TooltipWidget_Buff.WBP_TooltipWidget_Buff_C";
+};
+
+struct type_WBP_TooltipWidget_ConsumerSlot_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Tooltip/Tooltips/WBP_TooltipWidget_ConsumerSlot.WBP_TooltipWidget_ConsumerSlot_C";
+};
+
 struct type_WBP_TooltipWidget_Counter_C
 {
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Tooltip/Tooltips/WBP_TooltipWidget_Counter.WBP_TooltipWidget_Counter_C";
+};
+
+struct type_WBP_TooltipWidget_InventoryItem_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Tooltip/Tooltips/WBP_TooltipWidget_InventoryItem.WBP_TooltipWidget_InventoryItem_C";
+};
+
+struct type_WBP_TooltipWidget_MapBiome_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Tooltip/Tooltips/WBP_TooltipWidget_MapBiome.WBP_TooltipWidget_MapBiome_C";
+};
+
+struct type_WBP_TooltipWidget_MapPin_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Tooltip/Tooltips/WBP_TooltipWidget_MapPin.WBP_TooltipWidget_MapPin_C";
+};
+
+struct type_WBP_TooltipWidget_Number_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Tooltip/Tooltips/WBP_TooltipWidget_Number.WBP_TooltipWidget_Number_C";
+};
+
+struct type_WBP_TooltipWidget_RecipeIngredient_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Tooltip/Tooltips/WBP_TooltipWidget_RecipeIngredient.WBP_TooltipWidget_RecipeIngredient_C";
+};
+
+struct type_WBP_TooltipWidget_Resistance_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Tooltip/Tooltips/WBP_TooltipWidget_Resistance.WBP_TooltipWidget_Resistance_C";
+};
+
+struct type_WBP_TooltipWidget_Skill_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/Tooltip/Tooltips/WBP_TooltipWidget_Skill.WBP_TooltipWidget_Skill_C";
 };
 
 struct type_WBP_UpgradeAxisLevelBadge_C
@@ -4038,6 +5748,41 @@ struct type_WBP_GenericScrollBar_C
 struct type_WBP_ItemIconWidget_C
 {
     inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/WBP_ItemIconWidget.WBP_ItemIconWidget_C";
+};
+
+struct type_WBP_ItemShowcase_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/WBP_ItemShowcase.WBP_ItemShowcase_C";
+};
+
+struct type_WBP_ItemStatsWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/WBP_ItemStatsWidget.WBP_ItemStatsWidget_C";
+};
+
+struct type_WBP_MarkerWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/WorldMap/WBP_MarkerWidget.WBP_MarkerWidget_C";
+    inline static constexpr wchar_t field_Overlay_40[] = L"Overlay_40";
+};
+
+struct type_WBP_WorldMapLegendWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/WorldMap/WBP_WorldMapLegendWidget.WBP_WorldMapLegendWidget_C";
+};
+
+struct type_WBP_WorldMapWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/WorldMap/WBP_WorldMapWidget.WBP_WorldMapWidget_C";
+    inline static constexpr wchar_t field_East[] = L"East";
+    inline static constexpr wchar_t field_North[] = L"North";
+    inline static constexpr wchar_t field_South[] = L"South";
+    inline static constexpr wchar_t field_West[] = L"West";
+};
+
+struct type_WBP_worldMapLegendEntryWidget_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Blueprints/Widgets/WorldMap/WBP_worldMapLegendEntryWidget.WBP_worldMapLegendEntryWidget_C";
 };
 
 struct type_ABP_ItemAnimationsBase_C
@@ -5193,6 +6938,51 @@ struct type_PPABP_MossTroll_C
     inline static constexpr wchar_t field_CustomProperty_POI_External_Position_8F83CA1E408BB5CAB3BA3F83A1C4AB9B[] = L"__CustomProperty_POI_External_Position_8F83CA1E408BB5CAB3BA3F83A1C4AB9B";
 };
 
+struct type_ABP_CinematicSkougTroll_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Characters/Vaesen/SkougTroll/Animation/ABPs/ABP_CinematicSkougTroll.ABP_CinematicSkougTroll_C";
+    inline static constexpr wchar_t fn_AnimGraph[] = L"/Game/Characters/Vaesen/SkougTroll/Animation/ABPs/ABP_CinematicSkougTroll.ABP_CinematicSkougTroll_C:AnimGraph";
+    inline static constexpr wchar_t fn_EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_CinematicSkougTroll_AnimGraphNode_TransitionResult_2530835F45D87252CC65F9A9708960E2[] = L"/Game/Characters/Vaesen/SkougTroll/Animation/ABPs/ABP_CinematicSkougTroll.ABP_CinematicSkougTroll_C:EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_CinematicSkougTroll_AnimGraphNode_TransitionResult_2530835F45D87252CC65F9A9708960E2";
+    inline static constexpr wchar_t fn_EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_CinematicSkougTroll_AnimGraphNode_TransitionResult_27EBA22649880B1176A830B6B97953C6[] = L"/Game/Characters/Vaesen/SkougTroll/Animation/ABPs/ABP_CinematicSkougTroll.ABP_CinematicSkougTroll_C:EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_CinematicSkougTroll_AnimGraphNode_TransitionResult_27EBA22649880B1176A830B6B97953C6";
+    inline static constexpr wchar_t fn_EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_CinematicSkougTroll_AnimGraphNode_TransitionResult_3F4CBAB940B8F9920A7161B4B569662F[] = L"/Game/Characters/Vaesen/SkougTroll/Animation/ABPs/ABP_CinematicSkougTroll.ABP_CinematicSkougTroll_C:EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_CinematicSkougTroll_AnimGraphNode_TransitionResult_3F4CBAB940B8F9920A7161B4B569662F";
+    inline static constexpr wchar_t fn_EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_CinematicSkougTroll_AnimGraphNode_TransitionResult_768EFD5049D246D046A1FA848A2E8C44[] = L"/Game/Characters/Vaesen/SkougTroll/Animation/ABPs/ABP_CinematicSkougTroll.ABP_CinematicSkougTroll_C:EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_CinematicSkougTroll_AnimGraphNode_TransitionResult_768EFD5049D246D046A1FA848A2E8C44";
+    inline static constexpr wchar_t fn_EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_CinematicSkougTroll_AnimGraphNode_TransitionResult_79DD7E584D2254B3803335982AC27D1C[] = L"/Game/Characters/Vaesen/SkougTroll/Animation/ABPs/ABP_CinematicSkougTroll.ABP_CinematicSkougTroll_C:EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_CinematicSkougTroll_AnimGraphNode_TransitionResult_79DD7E584D2254B3803335982AC27D1C";
+    inline static constexpr wchar_t fn_EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_CinematicSkougTroll_AnimGraphNode_TransitionResult_7FAB6C374716B36CF7904682BF7FF2B3[] = L"/Game/Characters/Vaesen/SkougTroll/Animation/ABPs/ABP_CinematicSkougTroll.ABP_CinematicSkougTroll_C:EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_CinematicSkougTroll_AnimGraphNode_TransitionResult_7FAB6C374716B36CF7904682BF7FF2B3";
+    inline static constexpr wchar_t fn_EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_CinematicSkougTroll_AnimGraphNode_TransitionResult_9F1B99B644AB253CC4D51BBDD7D2863D[] = L"/Game/Characters/Vaesen/SkougTroll/Animation/ABPs/ABP_CinematicSkougTroll.ABP_CinematicSkougTroll_C:EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_CinematicSkougTroll_AnimGraphNode_TransitionResult_9F1B99B644AB253CC4D51BBDD7D2863D";
+    inline static constexpr wchar_t fn_EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_CinematicSkougTroll_AnimGraphNode_TransitionResult_D60B0103469879AA476ABBBF246E26E6[] = L"/Game/Characters/Vaesen/SkougTroll/Animation/ABPs/ABP_CinematicSkougTroll.ABP_CinematicSkougTroll_C:EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_CinematicSkougTroll_AnimGraphNode_TransitionResult_D60B0103469879AA476ABBBF246E26E6";
+    inline static constexpr wchar_t fn_ExecuteUbergraph_ABP_CinematicSkougTroll[] = L"/Game/Characters/Vaesen/SkougTroll/Animation/ABPs/ABP_CinematicSkougTroll.ABP_CinematicSkougTroll_C:ExecuteUbergraph_ABP_CinematicSkougTroll";
+    inline static constexpr wchar_t field_AnimBlueprintExtension_Base[] = L"AnimBlueprintExtension_Base";
+    inline static constexpr wchar_t field_AnimBlueprintExtension_PropertyAccess[] = L"AnimBlueprintExtension_PropertyAccess";
+    inline static constexpr wchar_t field_AnimGraphNode_ComponentToLocalSpace[] = L"AnimGraphNode_ComponentToLocalSpace";
+    inline static constexpr wchar_t field_AnimGraphNode_LocalToComponentSpace[] = L"AnimGraphNode_LocalToComponentSpace";
+    inline static constexpr wchar_t field_AnimGraphNode_ModifyBone[] = L"AnimGraphNode_ModifyBone";
+    inline static constexpr wchar_t field_AnimGraphNode_Root[] = L"AnimGraphNode_Root";
+    inline static constexpr wchar_t field_AnimGraphNode_SequencePlayer[] = L"AnimGraphNode_SequencePlayer";
+    inline static constexpr wchar_t field_AnimGraphNode_SequencePlayer_1[] = L"AnimGraphNode_SequencePlayer_1";
+    inline static constexpr wchar_t field_AnimGraphNode_SequencePlayer_2[] = L"AnimGraphNode_SequencePlayer_2";
+    inline static constexpr wchar_t field_AnimGraphNode_SequencePlayer_3[] = L"AnimGraphNode_SequencePlayer_3";
+    inline static constexpr wchar_t field_AnimGraphNode_SequencePlayer_4[] = L"AnimGraphNode_SequencePlayer_4";
+    inline static constexpr wchar_t field_AnimGraphNode_SequencePlayer_5[] = L"AnimGraphNode_SequencePlayer_5";
+    inline static constexpr wchar_t field_AnimGraphNode_StateMachine[] = L"AnimGraphNode_StateMachine";
+    inline static constexpr wchar_t field_AnimGraphNode_StateResult[] = L"AnimGraphNode_StateResult";
+    inline static constexpr wchar_t field_AnimGraphNode_StateResult_1[] = L"AnimGraphNode_StateResult_1";
+    inline static constexpr wchar_t field_AnimGraphNode_StateResult_2[] = L"AnimGraphNode_StateResult_2";
+    inline static constexpr wchar_t field_AnimGraphNode_StateResult_3[] = L"AnimGraphNode_StateResult_3";
+    inline static constexpr wchar_t field_AnimGraphNode_StateResult_4[] = L"AnimGraphNode_StateResult_4";
+    inline static constexpr wchar_t field_AnimGraphNode_StateResult_5[] = L"AnimGraphNode_StateResult_5";
+    inline static constexpr wchar_t field_AnimGraphNode_TransitionResult[] = L"AnimGraphNode_TransitionResult";
+    inline static constexpr wchar_t field_AnimGraphNode_TransitionResult_1[] = L"AnimGraphNode_TransitionResult_1";
+    inline static constexpr wchar_t field_AnimGraphNode_TransitionResult_2[] = L"AnimGraphNode_TransitionResult_2";
+    inline static constexpr wchar_t field_AnimGraphNode_TransitionResult_3[] = L"AnimGraphNode_TransitionResult_3";
+    inline static constexpr wchar_t field_AnimGraphNode_TransitionResult_4[] = L"AnimGraphNode_TransitionResult_4";
+    inline static constexpr wchar_t field_AnimGraphNode_TransitionResult_5[] = L"AnimGraphNode_TransitionResult_5";
+    inline static constexpr wchar_t field_AnimGraphNode_TransitionResult_6[] = L"AnimGraphNode_TransitionResult_6";
+    inline static constexpr wchar_t field_AnimGraphNode_TransitionResult_7[] = L"AnimGraphNode_TransitionResult_7";
+    inline static constexpr wchar_t field_AnimGraphNode_TransitionResult_8[] = L"AnimGraphNode_TransitionResult_8";
+    inline static constexpr wchar_t field_AnimGraphNode_TransitionResult_9[] = L"AnimGraphNode_TransitionResult_9";
+    inline static constexpr wchar_t field_UberGraphFrame[] = L"UberGraphFrame";
+};
+
 struct type_BP_SkougTrollCameraShake_Hand_C
 {
     inline static constexpr wchar_t path[] = L"/Game/Characters/Vaesen/SkougTroll/BP_SkougTrollCameraShake_Hand.BP_SkougTrollCameraShake_Hand_C";
@@ -5201,6 +6991,17 @@ struct type_BP_SkougTrollCameraShake_Hand_C
 struct type_BP_SkougTrollCameraShake_Step_C
 {
     inline static constexpr wchar_t path[] = L"/Game/Characters/Vaesen/SkougTroll/BP_SkougTrollCameraShake_Step.BP_SkougTrollCameraShake_Step_C";
+};
+
+struct type_BP_Intro_Light_Manager_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Cinematics/BP_Intro_Light_Manager.BP_Intro_Light_Manager_C";
+    inline static constexpr wchar_t fn_ExecuteUbergraph_BP_Intro_Light_Manager[] = L"/Game/Cinematics/BP_Intro_Light_Manager.BP_Intro_Light_Manager_C:ExecuteUbergraph_BP_Intro_Light_Manager";
+    inline static constexpr wchar_t fn_TurnOffLight[] = L"/Game/Cinematics/BP_Intro_Light_Manager.BP_Intro_Light_Manager_C:TurnOffLight";
+    inline static constexpr wchar_t field_DefaultSceneRoot[] = L"DefaultSceneRoot";
+    inline static constexpr wchar_t field_PointLight1[] = L"PointLight1";
+    inline static constexpr wchar_t field_PointLight2[] = L"PointLight2";
+    inline static constexpr wchar_t field_UberGraphFrame[] = L"UberGraphFrame";
 };
 
 struct type_BP_Anvil_C
@@ -5440,6 +7241,12 @@ struct type_BP_Torch_02_C
     inline static constexpr wchar_t field_Audio[] = L"Audio";
 };
 
+struct type_BP_PortableLantern_01_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Construction/Props/Lantern/BP_PortableLantern_01.BP_PortableLantern_01_C";
+    inline static constexpr wchar_t field_Audio[] = L"Audio";
+};
+
 struct type_BP_VaesenLeash_C
 {
     inline static constexpr wchar_t path[] = L"/Game/Construction/Zipline/BP_VaesenLeash.BP_VaesenLeash_C";
@@ -5608,6 +7415,25 @@ struct type_PlayerInCellScaler_MossTroll_C
 struct type_PlayerInCellScaler_WoodMouse_C
 {
     inline static constexpr wchar_t path[] = L"/Game/Data/ActorPopulation/PlayerScalers/PlayerInCellScaler_WoodMouse.PlayerInCellScaler_WoodMouse_C";
+};
+
+struct type_BP_CampsiteAnchor_LostGnome_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Data/Campsite/Actors/BP_CampsiteAnchor_LostGnome.BP_CampsiteAnchor_LostGnome_C";
+    inline static constexpr wchar_t field_OL_TaggedScene[] = L"OL_TaggedScene";
+};
+
+struct type_BP_CampsiteAnchor_Moose_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Data/Campsite/Actors/BP_CampsiteAnchor_Moose.BP_CampsiteAnchor_Moose_C";
+    inline static constexpr wchar_t field_MooseSocket[] = L"MooseSocket";
+};
+
+struct type_BP_CampsiteAnchor_Valin_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Data/Campsite/Actors/BP_CampsiteAnchor_Valin.BP_CampsiteAnchor_Valin_C";
+    inline static constexpr wchar_t field_CampfireSocket[] = L"CampfireSocket";
+    inline static constexpr wchar_t field_ValinSocket[] = L"ValinSocket";
 };
 
 struct type_CharacterDefinition_Gnome_Dev_C
@@ -11260,6 +13086,16 @@ struct type_BP_RuneDefinition_Example10_C
     inline static constexpr wchar_t path[] = L"/Game/Data/RuneDefinitions/BP_RuneDefinition_Example10.BP_RuneDefinition_Example10_C";
 };
 
+struct type_WorldMapLayer_Biomes_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Data/WorldMap/WorldMapLayer_Biomes.WorldMapLayer_Biomes_C";
+};
+
+struct type_WorldMapLayer_Microbiomes_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Data/WorldMap/WorldMapLayer_Microbiomes.WorldMapLayer_Microbiomes_C";
+};
+
 struct type_L_Frontend_C
 {
     inline static constexpr wchar_t path[] = L"/Game/Levels/Frontend/L_Frontend.L_Frontend_C";
@@ -11271,14 +13107,41 @@ struct type_L_Frontend_C
     inline static constexpr wchar_t field_UberGraphFrame[] = L"UberGraphFrame";
 };
 
-struct type_PocketWorld_CharacterScreen_C
+struct type_MainLevel_C
 {
-    inline static constexpr wchar_t path[] = L"/Game/Levels/PocketWorlds/PocketWorld_CharacterScreen_LevelInstance_2.PocketWorld_CharacterScreen_C";
+    inline static constexpr wchar_t path[] = L"/Game/Levels/Game/MainLevel/MainLevel.MainLevel_C";
+    inline static constexpr wchar_t fn_ExecuteUbergraph_MainLevel[] = L"/Game/Levels/Game/MainLevel/MainLevel.MainLevel_C:ExecuteUbergraph_MainLevel";
+    inline static constexpr wchar_t fn_ReceiveBeginPlay[] = L"/Game/Levels/Game/MainLevel/MainLevel.MainLevel_C:ReceiveBeginPlay";
+    inline static constexpr wchar_t field_DA_POIVariations[] = L"DA_POIVariations";
+    inline static constexpr wchar_t field_UberGraphFrame[] = L"UberGraphFrame";
+    inline static constexpr wchar_t field_VariationStringArray[] = L"VariationStringArray";
 };
 
-struct type_PocketWorld_CustomizationScreen_C
+struct type_PocketWorld_CharacterScreen_C_5689db5b8b62
 {
-    inline static constexpr wchar_t path[] = L"/Game/Levels/PocketWorlds/PocketWorld_CustomizationScreen_LevelInstance_1.PocketWorld_CustomizationScreen_C";
+    inline static constexpr wchar_t path[] = L"/Game/Levels/PocketWorlds/PocketWorld_CharacterScreen_LevelInstance_10.PocketWorld_CharacterScreen_C";
+};
+
+struct type_PocketWorld_CharacterScreen_C_133f4d178cd3
+{
+    inline static constexpr wchar_t path[] = L"/Game/Levels/PocketWorlds/PocketWorld_CharacterScreen_LevelInstance_8.PocketWorld_CharacterScreen_C";
+};
+
+struct type_PocketWorld_CustomizationScreen_C_e9ae53bd52d1
+{
+    inline static constexpr wchar_t path[] = L"/Game/Levels/PocketWorlds/PocketWorld_CustomizationScreen_LevelInstance_7.PocketWorld_CustomizationScreen_C";
+};
+
+struct type_PocketWorld_CustomizationScreen_C_4bca57c33ecc
+{
+    inline static constexpr wchar_t path[] = L"/Game/Levels/PocketWorlds/PocketWorld_CustomizationScreen_LevelInstance_9.PocketWorld_CustomizationScreen_C";
+};
+
+struct type_BP_LocalVolumetricFog_Custom_A_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/Materials/Vfx/BP_LocalVolumetricFog_Custom_A.BP_LocalVolumetricFog_Custom_A_C";
+    inline static constexpr wchar_t fn_UserConstructionScript[] = L"/Game/Materials/Vfx/BP_LocalVolumetricFog_Custom_A.BP_LocalVolumetricFog_Custom_A_C:UserConstructionScript";
+    inline static constexpr wchar_t field_Enabled[] = L"Enabled";
 };
 
 struct type_metahuman_proc_ControlRig_C
@@ -11346,6 +13209,47 @@ struct type_m_med_ovw_animbp_C
     inline static constexpr wchar_t field_AnimGraphNode_PoseDriver_8[] = L"AnimGraphNode_PoseDriver_8";
     inline static constexpr wchar_t field_AnimGraphNode_PoseDriver_9[] = L"AnimGraphNode_PoseDriver_9";
     inline static constexpr wchar_t field_AnimGraphNode_Root[] = L"AnimGraphNode_Root";
+};
+
+struct type_ExclusionSpline_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/PCG/Blueprints/ExclusionSpline.ExclusionSpline_C";
+    inline static constexpr wchar_t fn_UserConstructionScript[] = L"/Game/PCG/Blueprints/ExclusionSpline.ExclusionSpline_C:UserConstructionScript";
+    inline static constexpr wchar_t field_DefaultSceneRoot[] = L"DefaultSceneRoot";
+    inline static constexpr wchar_t field_DetailExclusion[] = L"DetailExclusion";
+    inline static constexpr wchar_t field_HugeExclusion[] = L"HugeExclusion";
+    inline static constexpr wchar_t field_LargeExclusion[] = L"LargeExclusion";
+    inline static constexpr wchar_t field_MediumExclusion[] = L"MediumExclusion";
+    inline static constexpr wchar_t field_SmallExclusion[] = L"SmallExclusion";
+    inline static constexpr wchar_t field_TinyExclusion[] = L"TinyExclusion";
+    inline static constexpr wchar_t field_TreeExclusionSpline[] = L"TreeExclusionSpline";
+};
+
+struct type_PDA_POI_VariationData_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/PCG/PCGHelpers/Structs/PDA_POI_VariationData.PDA_POI_VariationData_C";
+    inline static constexpr wchar_t field_ResourceData[] = L"ResourceData";
+};
+
+struct type_S_POI_VariationData
+{
+    inline static constexpr wchar_t path[] = L"/Game/PCG/PCGHelpers/Structs/S_POI_VariationData.S_POI_VariationData";
+    inline static constexpr wchar_t field_Debug_GameAmount_33_A01795D7462B1B2390EC3CACF1DBC7A7[] = L"Debug_GameAmount_33_A01795D7462B1B2390EC3CACF1DBC7A7";
+    inline static constexpr wchar_t field_VariationDL_34_E0C28C2144F5F8F7D08D85930FB6E0A6[] = L"VariationDL_34_E0C28C2144F5F8F7D08D85930FB6E0A6";
+    inline static constexpr wchar_t field_VariationTag_37_B945CC094DE7F0C1DB4A9BA038E566C5[] = L"VariationTag_37_B945CC094DE7F0C1DB4A9BA038E566C5";
+    inline static constexpr wchar_t field_VariationWeight_24_8E497072474E22717FF7E793FF92D08A[] = L"VariationWeight_24_8E497072474E22717FF7E793FF92D08A";
+};
+
+struct type_PCG_CaveHall_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/PCG/WorldGraphs/Caves/PCG_CaveHall.PCG_CaveHall_C";
+    inline static constexpr wchar_t field_PCG[] = L"PCG";
+};
+
+struct type_PCG_CaveTunnelScatter_C
+{
+    inline static constexpr wchar_t path[] = L"/Game/PCG/WorldGraphs/Caves/PCG_CaveTunnelScatter.PCG_CaveTunnelScatter_C";
+    inline static constexpr wchar_t field_PCG[] = L"PCG";
 };
 
 }

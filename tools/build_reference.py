@@ -180,13 +180,20 @@ def write_editor(types, output):
 
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("dump", type=Path)
+    cli.add_argument("dumps", type=Path, nargs="+", metavar="dump", help="One or more captures from the same game build")
     cli.add_argument("--build", required=True, type=int)
     cli.add_argument("--out", type=Path, default=ROOT / "Developer")
     args = cli.parse_args()
-    types = parse(args.dump)
-    if not types or not any(t["path"] == "/Script/VallhundGame.VallhundGameState" for t in types):
-        cli.error("No Trollheim game-state declaration. Check the captured dump and generator compatibility.")
+    declarations = {}
+    for dump in args.dumps:
+        capture = parse(dump)
+        if not any(t["path"] == "/Script/VallhundGame.VallhundGameState" for t in capture):
+            cli.error(f"No Trollheim game-state declaration in {dump.name}. Check the game and capture format.")
+        for t in capture:
+            path = t["path"]
+            if declarations.setdefault(path, t) != t:
+                cli.error(f"Conflicting declaration for {path} in {dump.name}. Use captures from the same build.")
+    types = [declarations[path] for path in sorted(declarations)]
     data = {"schema": 1, "steamBuild": args.build, "loader": "UE4SS 4.0", "types": types}
     target = args.out
     target.mkdir(parents=True, exist_ok=True)

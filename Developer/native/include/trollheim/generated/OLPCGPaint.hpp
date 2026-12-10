@@ -1,6 +1,6 @@
 #pragma once
 
-// Captured from Trollheim Steam build 27200368.
+// Captured from Trollheim Steam build 27233514.
 namespace trollheim::OLPCGPaint
 {
 struct type_EOL_PCGPaintPlacementMode

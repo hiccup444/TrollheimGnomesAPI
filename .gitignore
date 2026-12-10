@@ -1,5 +1,7 @@
 # Release bundles and local build output
 /dist/
+/Captures/
+UE4SS_ObjectDump*.txt
 /Developer/native/build*/
 /Developer/native/stage/
 **/__pycache__/
