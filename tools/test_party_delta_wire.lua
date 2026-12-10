@@ -1,10 +1,7 @@
 -- Run from the kit root with Lua 5.4.
 local runtime = "Binaries/Win64/ue4ss/Mods/TrollheimRuntime/Scripts/main.lua"
-local options, sample, wire, setup, stopped
-local observer = {hud={}}
-function observer.scope()
-    return {defer=function(_,f) setup=f end, close=function() setup() end}
-end
+local options, sample, wire, stopped
+local observer = {hud={}, scope=dofile("Binaries/Win64/ue4ss/Mods/shared/TrollheimAPI/scope.lua")}
 function observer.observe(opts, callback)
     options, sample = opts, callback
     return function() stopped = true end

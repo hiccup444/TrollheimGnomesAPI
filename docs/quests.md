@@ -4,34 +4,30 @@ Use the tracked quest for a HUD label or a journal shortcut. A snapshot reads th
 
 ## Lua
 
-Set `quests=true` on a gameplay observer. This example logs the current quest when the selected title or turn-in status changes.
+To update a HUD after the player changes quests, subscribe to the journal. This example logs the clear, new selection or updated status.
 
 ```lua
 local api = require("TrollheimAPI")
-local previous
-
-local stop = api.observe({intervalMs=1000, quests=true}, function(frame)
-    if not frame.quests then previous = nil; return end
-    local quest = frame.quests.tracked
+local stop, reason = api.events.onTrackedQuestChanged(function(previous, current)
+    local quest = current.tracked
     local label = "No tracked quest"
     if quest then
         label = quest.title or quest.tag
         if quest.readyForTurnIn then label = label .. " (ready to turn in)" end
     end
-    if label ~= previous then
-        print("[QuestJournal] " .. label .. "\n")
-        previous = label
-    end
+    print("[QuestJournal] " .. label .. "\n")
 end)
 
-ModRef.OnUnload = stop
+if stop then ModRef.OnUnload = stop else print("[QuestJournal] " .. tostring(reason) .. "\n") end
 ```
 
-For a single read during a game-thread callback, call `api.quests.snapshot(world)` with that callback's world. The observer does the same read when the playable gnome is ready. Increasing the interval reduces polling for a HUD that updates infrequently.
+Read the initial HUD value with `api.quests.snapshot(world)` from a game-thread callback. Quest subscriptions establish a quiet baseline in each world and compare once per second. The previous and current snapshots include the tracked tag, localized title and any available status flags. A temporarily unavailable snapshot produces no event. You can also set `quests=true` on an existing gameplay observer to include the snapshot on its regular interval.
 
 ## C++
 
-Set `options.quests = true` when you construct a [gameplay observer](observing-gameplay.md). The frame owns the quest's strings. You can retain a snapshot between callbacks.
+For changes only, supply `Callbacks::tracked_quest_changed` when you create an event subscription. Link `Trollheim::Events`. The signature is `void changed(const trollheim::gameplay::QuestSnapshot& previous, const trollheim::gameplay::QuestSnapshot& current)`. A cleared journal has an empty `current.tracked`. Both snapshots can be copied. [Event registration](gameplay-events.md#c)
+
+To sample the quest alongside other player state, set `options.quests = true` when you construct a [gameplay observer](observing-gameplay.md). The frame owns the quest's strings. You can retain a snapshot between callbacks.
 
 ```cpp
 using namespace trollheim::gameplay;

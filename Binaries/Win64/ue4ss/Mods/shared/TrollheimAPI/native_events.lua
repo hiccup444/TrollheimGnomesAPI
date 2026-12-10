@@ -1,60 +1,91 @@
+local function flag(value)
+    if value == nil then return -1 end
+    return value and 1 or 0
+end
+
+local function quest(snapshot)
+    local q = snapshot.tracked
+    if not q then return "", "", -1, -1, -1 end
+    return q.tag, q.title or "", flag(q.active), flag(q.completed), flag(q.readyForTurnIn)
+end
+
+local function deliverQuest(deliver, generation, name, before, current)
+    local tag, title, active, completed, ready = quest(before)
+    return deliver(generation, name, tag, title, active, completed, ready, quest(current))
+end
+
+local function deliverObjects(deliver, generation, name, actor, component)
+    return deliver(generation, name, actor:GetAddress(), component:GetAddress())
+end
+
 return function(api, scope, mods, registry)
-    local running = {}
+    local running, timer, closed = {}, nil, false
+
+    local function remove(id, entry)
+        if running[id] == entry then running[id] = nil end
+        entry.hooks:close()
+        if not next(running) and timer then CancelDelayedAction(timer); timer = nil end
+    end
+
+    local function heartbeat()
+        for id, entry in pairs(running) do
+            local ok, crafted, inventory, tracked = pcall(entry.options, entry.generation)
+            if not ok or not (crafted or inventory or tracked) then remove(id, entry) end
+        end
+    end
+
     local function attach(id, generation)
         assert(type(id) == "string" and id:match("^[A-Za-z][A-Za-z0-9_%-]*$"), "invalid native event mod ID")
+        assert(math.type(generation) == "integer" and generation > 0, "invalid native event owner generation")
+        local prior = running[id]
+        if prior and prior.generation == generation then return end
         local path = mods .. id .. "/dlls/main.dll"
         local options = assert(package.loadlib(path, "TrollheimEventOptionsV1"))
         local deliver = assert(package.loadlib(path, "TrollheimEventDeliverV1"))
-        assert(math.type(generation) == "integer" and generation > 0, "invalid native event owner generation")
-        local crafted, inventory = options(generation)
-        local hooks = api.scope()
-        local entry = {hooks=hooks, options=options, generation=generation, count=0}
+        local crafted, inventory, tracked = options(generation)
+        if not (crafted or inventory or tracked) then return end
+
+        local entry = {hooks=api.scope(), options=options, generation=generation, count=0}
         running[id] = entry
-        local function listen(name, subscribe)
-            local stop, reason = subscribe(function(actor, component)
-                local called, ok, err = pcall(deliver, generation, name, actor:GetAddress(), component:GetAddress())
-                if called and ok == false then
-                    running[id] = nil
-                    hooks:close()
-                elseif not called or not ok then
+        if prior then remove(id, prior) end
+        local function listen(name, subscribe, emit)
+            local ok, stop, reason = pcall(subscribe, function(first, second)
+                if running[id] ~= entry then return end
+                local called, accepted, err = pcall(emit, deliver, generation, name, first, second)
+                if called and accepted == false then remove(id, entry)
+                elseif not called or not accepted then
                     entry.count = entry.count - 1
-                    if entry.count == 0 then running[id] = nil; hooks:close() end
-                    error(called and err or ok)
+                    if entry.count == 0 then remove(id, entry) end
+                    error(called and err or accepted)
                 end
             end)
-            if stop then
+            if ok and stop then
                 entry.count = entry.count + 1
-                hooks:defer(stop)
-            else print("[TrollheimRuntime] " .. id .. " " .. name .. ": " .. tostring(reason) .. "\n") end
+                entry.hooks:defer(stop)
+            else print("[TrollheimRuntime] " .. id .. " " .. name .. ": " .. tostring(ok and reason or stop) .. "\n") end
         end
-        if crafted then listen("crafted", api.events.onCrafted) end
-        if inventory then listen("inventoryChanged", api.events.onInventoryChanged) end
-        if entry.count == 0 then running[id] = nil end
+        if crafted then listen("crafted", api.events.onCrafted, deliverObjects) end
+        if inventory then listen("inventoryChanged", api.events.onInventoryChanged, deliverObjects) end
+        if tracked then listen("trackedQuestChanged", api.events.onTrackedQuestChanged, deliverQuest) end
+        if entry.count == 0 then remove(id, entry)
+        elseif not timer then timer = assert(LoopInGameThreadWithDelay(1000, heartbeat)) end
     end
-    for id, generation in pairs(registry) do
-        local ok, err = pcall(attach, id, generation)
+
+    local function register(id, generation)
+        if closed then return end
+        local before = running[id]
+        local ok, reason = pcall(attach, id, generation)
         if not ok then
-            local entry = running[id]
-            if entry then running[id] = nil; entry.hooks:close() end
-            print("[TrollheimRuntime] " .. tostring(id) .. ": " .. tostring(err) .. "\n")
+            if running[id] and running[id] ~= before then remove(id, running[id]) end
+            print("[TrollheimRuntime] " .. tostring(id) .. ": " .. tostring(reason) .. "\n")
         end
     end
-    if not next(running) then return end
-    -- A native mod can stop while no gameplay events are firing.
-    local timer
-    timer = LoopInGameThreadWithDelay(1000, function()
-        for id, entry in pairs(running) do
-            local ok, crafted, inventory = pcall(entry.options, entry.generation)
-            if not ok or not (crafted or inventory) then
-                running[id] = nil
-                entry.hooks:close()
-            end
-        end
-        if not next(running) and timer then CancelDelayedAction(timer); timer = nil end
-    end)
     scope:defer(function()
+        closed = true
         if timer then CancelDelayedAction(timer); timer = nil end
         for _, entry in pairs(running) do entry.hooks:close() end
         running = {}
     end)
+    for id, generation in pairs(registry) do register(id, generation) end
+    return register
 end

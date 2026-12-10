@@ -1,6 +1,6 @@
 # Sniccup's Trollheim Modding API 1.0.0
 
-I made this kit for people writing mods for Trollheim: Gnomes. Lua and C++ mods can follow the local gnome across travel and respawn, read the party and backpack, listen for completed crafts and inventory changes, and add controls to Settings > Mods. Mods can also save their own data with the host's world. Loading an older backup brings back the mod data from that save.
+I made this kit for people writing mods for Trollheim: Gnomes. Lua and C++ mods can follow the local gnome across travel and respawn, read the party and backpack, react to crafts and journal changes, and add controls to Settings > Mods. Mods can save their own data with the host's world. Loading an older backup brings back the mod data from that save.
 
 ## Table of contents
 
@@ -11,8 +11,8 @@ I made this kit for people writing mods for Trollheim: Gnomes. Lua and C++ mods 
 | [Write your first Lua mod](docs/first-mod.md) | Run PackReport, read a gnome's backpack and package your own mod. |
 | [Add settings to the Mods tab](docs/settings.md) | Register checkboxes, choice selectors and sliders. Set labels, bounds, units and steps. |
 | [Observe gameplay in Lua or C++](docs/observing-gameplay.md) | Follow travel and possession, update a HUD and sample inventory or party positions. |
-| [Listen for gameplay events](docs/gameplay-events.md) | Subscribe to completed crafts and changes to the local backpack from either language. |
-| [Read the tracked quest](docs/quests.md) | Read the quest tag, journal title and progress for the local player. |
+| [Listen for gameplay events](docs/gameplay-events.md) | Subscribe to completed crafts, backpack edits and tracked quest changes from either language. |
+| [Read the tracked quest](docs/quests.md) | Read the quest tag, journal title and progress, or listen for changes. |
 | [Show a HUD notification](docs/hud-notifications.md) | Display a title and message in the local player's notification queue. |
 | [Save data with a world](docs/world-data.md) | Store data under your mod ID and restore it with the selected world save. |
 | [API coverage by language](docs/capabilities.md) | Check which helpers exist and where each part of the runtime lives. |

@@ -1,5 +1,6 @@
 #include <Mod/CppUserModBase.hpp>
 #include <DynamicOutput/Output.hpp>
+#include <Helpers/String.hpp>
 #include <trollheim/events.hpp>
 #include <trollheim/hud.hpp>
 
@@ -15,9 +16,20 @@ void crafted(RC::Unreal::UObject*, RC::Unreal::UObject*) {
 void changed(RC::Unreal::UObject*, RC::Unreal::UObject*) {
     RC::Output::send(STR("[NativeEventLogger] Local backpack changed\n"));
 }
+void quest_changed(const trollheim::gameplay::QuestSnapshot&, const trollheim::gameplay::QuestSnapshot& current) {
+    if (!current.tracked) {
+        RC::Output::send(STR("[NativeEventLogger] Journal selection cleared\n"));
+        return;
+    }
+    const auto& quest = *current.tracked;
+    std::wstring line = L"[NativeEventLogger] Tracking " + RC::to_wstring(quest.title.value_or(quest.tag));
+    if (quest.completed == true) line += L" (completed)";
+    else if (quest.ready_for_turn_in == true) line += L" (ready to turn in)";
+    RC::Output::send(std::wstring_view(line + L"\n"));
+}
 class EventLogger final : public RC::CppUserModBase {
 public:
-    trollheim::events::Subscriptions events{"NativeEventLogger", {crafted, changed}};
+    trollheim::events::Subscriptions events{"NativeEventLogger", {crafted, changed, quest_changed}};
     EventLogger() {
         ModName = STR("NativeEventLogger");
         ModAuthors = STR("Sniccup");

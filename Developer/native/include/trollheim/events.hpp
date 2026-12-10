@@ -1,18 +1,22 @@
 #pragma once
 
 #include <string>
+#include <trollheim/quests.hpp>
 
 namespace RC { struct CStringView; namespace LuaMadeSimple { class Lua; } namespace Unreal { class UObject; } }
 
 namespace trollheim::events {
+// The game owns both objects. Use them during the callback.
 using Callback = void (*)(RC::Unreal::UObject* actor, RC::Unreal::UObject* component);
+// Copy either snapshot to keep it after the callback.
+using QuestCallback = void (*)(const gameplay::QuestSnapshot& previous, const gameplay::QuestSnapshot& current);
 
 struct Callbacks {
     Callback crafted{};
     Callback inventory_changed{};
+    QuestCallback tracked_quest_changed{};
 };
 
-// Pointers belong to the game and may only be used during the callback.
 class Subscriptions {
 public:
     Subscriptions(std::string mod_id, Callbacks handlers);

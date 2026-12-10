@@ -40,7 +40,7 @@ Point `TROLLHEIM_KIT_DIR` to the folder containing the kit's `README.md`. For a 
 | --- | --- |
 | `Trollheim::Names` | Generated class, function and property names. This header-only target can also be used without UE4SS. |
 | `Trollheim::Gameplay` | Player readiness, inventory summaries, party membership and world time. [Gameplay observer](observing-gameplay.md) |
-| `Trollheim::Events` | Completed crafts and local backpack changes. [Gameplay events](gameplay-events.md) |
+| `Trollheim::Events` | Completed crafts, local backpack edits and tracked quest changes. [Gameplay events](gameplay-events.md) |
 | `Trollheim::HUD` | Local HUD notifications. [HUD notifications](hud-notifications.md) |
 | `Trollheim::Settings` | Register a page in the Mods tab and read or update its values. Define `trollheim::settings::page()` once in your DLL. [C++ settings](cpp-settings.md) |
 | `Trollheim::WorldData` | Read and write data that follows the host's world save. [Per-world data](world-data.md) |

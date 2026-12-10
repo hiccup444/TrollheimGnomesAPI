@@ -100,7 +100,8 @@ def check(binary, root, scratch):
             time.sleep(.25)
 
         cases = (
-            ("api.events.|", "onCrafted onInventoryChanged"),
+            ("api.events.|", "onCrafted onInventoryChanged onTrackedQuestChanged"),
+            ("api.events.onTrackedQuestChanged(function(old, new) new.tracked.| end)", "tag title readyForTurnIn"),
             ("api.events.onCrafted(function(s, c) c:| end)", "OnItemCrafted"),
             ("api.crafting.onCrafted(function(s, c) c:| end)", "OnItemCrafted"),
             ("api.events.onInventoryChanged(function(p, bag) bag:| end)", "GetItemCount GetTotalWeight"),

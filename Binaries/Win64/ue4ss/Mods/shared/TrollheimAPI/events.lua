@@ -4,7 +4,10 @@ local source = debug.getinfo(1, "S").source:gsub("\\", "/")
 local mods = assert(source:match("^@(.*/)[^/]+/TrollheimAPI/events%.lua$"))
 local dll = mods .. "TrollheimRuntime/Scripts/CraftEvents.dll"
 
-local events = {onInventoryChanged=require("TrollheimAPI.inventory_events")}
+local events = {
+    onInventoryChanged=require("TrollheimAPI.inventory_events"),
+    onTrackedQuestChanged=require("TrollheimAPI.quest_events"),
+}
 local craftPath = "/Script/Angelscript.CraftingComponent:OnItemCrafted"
 local subscribers = {}
 local definition, weakDefinition, helper, monitor, pump

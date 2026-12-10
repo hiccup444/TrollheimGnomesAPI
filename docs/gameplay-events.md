@@ -1,6 +1,6 @@
 # Gameplay events
 
-Use `api.events` to react to a completed craft or refresh a display after the local backpack changes. Register at mod startup, including from the title screen. Subscriptions follow the player into a world and across travel. A successful registration returns a stop function. If registration fails, for example when the crafting helper is missing, it returns `nil, reason`. Errors discovered later appear in `UE4SS.log`.
+Use `api.events` to react to crafting, backpack edits or changes to the selected journal quest. Register at mod startup, including from the title screen. Subscriptions follow the player into a world and across travel. A successful registration returns a stop function. If registration fails, for example when the crafting helper is missing, it returns `nil, reason`. Errors discovered later appear in `UE4SS.log`.
 
 ## Lua
 
@@ -20,20 +20,23 @@ ModRef.OnUnload = function() scope:close() end
 | --- | --- | --- |
 | `api.events.onCrafted(callback)` | Station actor, crafting component | Runs in singleplayer and on the multiplayer host, including for crafts started by guests. `api.crafting.onCrafted` uses the same listener. |
 | `api.events.onInventoryChanged(callback)` | Local playable pawn, backpack inventory component | One callback when the local backpack's inventory revision changes. This works for the host and for updates a guest receives from the server. It includes stack edits and slot moves that leave the total weight unchanged. |
+| `api.events.onTrackedQuestChanged(callback)` | Previous and current [quest snapshots](quests.md) | Runs when the local journal selection, title or status changes on the host or a guest. Each listener receives its own copies. |
 
 Keep multiplayer craft counters on the host. The callback identifies the station and its crafting component. It does not identify the player who started the craft. Guests can use `onInventoryChanged` to refresh their backpack display as ingredients are consumed and crafted items arrive. A backpack change alone cannot confirm a craft.
 
 Read the starting inventory when the player becomes ready. The listener records the first revision of each new backpack, including after respawn, and reports later changes. While subscribed, it checks one revision value every 250 ms. Listeners in the same Lua state share this check. Several edits between checks produce one callback. Read any fields your HUD needs inside that callback. Chests and other players' inventories have their own revisions.
 
-Both callbacks run on the game thread. Craft subscribers in the same Lua state share a 50 ms timer and a budget of 64 deliveries per tick. Each subscriber receives its completions in order and takes turns with other subscribers when several have work. A subscription starts with the next completion after its native listener attaches. If the crafting function has yet to load, registration waits for it.
+Quest listeners in the same Lua state share one sample per second while subscribed. The first available sample after subscribing or entering another world establishes a baseline. Use `api.quests.snapshot(world)` to draw the initial HUD. An unavailable sample leaves the last known selection in place. A callback with `current.tracked == nil` means the journal selection cleared. Several edits within a second can produce a single change or none if the journal returns to its earlier state.
+
+All callbacks run on the game thread. Craft subscribers in the same Lua state share a 50 ms timer and a budget of 64 deliveries per tick. Each subscriber receives its completions in order and takes turns with other subscribers when several have work. A subscription starts with the next completion after its native listener attaches. If the crafting function has yet to load, registration waits for it.
 
 The native hook retains the latest 1,024 completions once for all subscribers. The dispatcher skips retired components. It stops a subscriber that falls more than 1,024 completions behind or throws from its callback and logs the reason in `UE4SS.log`. Other subscribers keep their place.
 
 ## C++
 
-Copy `Developer/examples/NativeEventLogger` to `ue4ss/Mods` to run the example. Enter a world and pick up an item or complete a craft. Look for `[NativeEventLogger]` in `UE4SS.log`.
+Copy `Developer/examples/NativeEventLogger` to `ue4ss/Mods` to run the example. Enter a world and pick up an item, complete a craft or change the tracked quest. Look for `[NativeEventLogger]` in `UE4SS.log`.
 
-Link your DLL to [Trollheim::Events](cpp.md#link-the-kit-to-your-own-mod) and include [events.hpp](../Developer/native/include/trollheim/events.hpp). Create one `trollheim::events::Subscriptions` member per mod DLL. Supply your installed mod folder ID and the callbacks you want. Leave either callback as `nullptr` to skip that subscription.
+Link your DLL to [Trollheim::Events](cpp.md#link-the-kit-to-your-own-mod) and include [events.hpp](../Developer/native/include/trollheim/events.hpp). Create one `trollheim::events::Subscriptions` member per mod DLL. Supply your installed mod folder ID and the callbacks you want. Leave unused callbacks as `nullptr`.
 
 ```cpp
 void backpack_changed(RC::Unreal::UObject* pawn, RC::Unreal::UObject* backpack) {
@@ -43,6 +46,6 @@ void backpack_changed(RC::Unreal::UObject* pawn, RC::Unreal::UObject* backpack) 
 trollheim::events::Subscriptions events{"MyMod", {nullptr, backpack_changed}};
 ```
 
-Forward the UE4SS Lua-start notification to `events.attach(name, main)` and its matching Lua-stop notification to `events.detach(name, main)`. Use the main Lua instance from each callback. Call `events.stop()` before destroying your mod. The callbacks share the Lua delivery rules and receive borrowed actor and component pointers that are valid during the call. [Complete example](../Developer/native/event_logger.cpp)
+Forward the UE4SS Lua-start notification to `events.attach(name, main)` and its matching Lua-stop notification to `events.detach(name, main)`. Use the main Lua instance from each callback. Call `events.stop()` before destroying your mod. Craft and backpack callbacks receive borrowed game objects valid during the call. The `tracked_quest_changed` callback receives two `const trollheim::gameplay::QuestSnapshot&` values. Copy a snapshot to retain it. [Complete example](../Developer/native/event_logger.cpp)
 
 [Guide contents](../README.md)

@@ -301,12 +301,19 @@ package.loadlib = function(path, symbol)
 end
 local nativeSetup = require("TrollheimAPI.native_world_data")
 local scope = {defer=function(_,stop) runtimeStop=stop end}
-nativeSetup(bridge,scope,"Mods/",{ExampleCpp=liveGeneration})
+local register = nativeSetup(bridge,scope,"Mods/")
+assert(not tick)
+register("ExampleCpp",liveGeneration)
+register("ExampleCpp",liveGeneration)
 tick(); assert(entries == 1 and type(lastToken) == "string")
 current=nil; tick(); assert(leaves == 1)
 newWorld(); tick(); assert(entries == 2)
+liveGeneration = liveGeneration + 1
+register("ExampleCpp", liveGeneration)
+register("ExampleCpp", liveGeneration-1)
+tick(); tick(); assert(entries == 3)
 runtimeStop(); assert(leaves == 2 and not tick)
-nativeSetup(bridge,scope,"Mods/",{ExampleCpp=liveGeneration-1})
+register("ExampleCpp", liveGeneration)
 assert(not tick)
 print = originalPrint
 print("World data Lua fixtures passed")

@@ -88,6 +88,14 @@ std::shared_ptr<Watch> current_watch() {
     std::lock_guard lock(registry_mutex);
     return registry.lock();
 }
+void retire_watch(const std::shared_ptr<Watch>& watch) {
+    watch->enabled = false;
+    {
+        std::lock_guard lock(registry_mutex);
+        if (registry.lock() == watch) registry.reset();
+    }
+    watch->release();
+}
 bool runtime(RC::CStringView name) {
     return RC::StringViewType(name.data, name.size) == STR("TrollheimRuntime");
 }
@@ -150,8 +158,8 @@ Client::Client(std::string id, Ready ready, Leave leave) : id_(std::move(id)), c
 Client::~Client() {
     if (auto watch = connection_->watch) {
         std::lock_guard lock(watch->mutex);
-        watch->enabled = watch->entering = false;
-        watch->release();
+        watch->entering = false;
+        retire_watch(watch);
     }
     connection_->replace({});
 }
@@ -159,30 +167,39 @@ void Client::attach(RC::CStringView name, Lua& main) {
     if (!runtime(name)) return;
     auto binding = std::make_shared<Binding>();
     binding->main = &main;
+    auto watch = connection_->watch;
     auto lock = connection_->lock_watch();
     connection_->replace(binding);
-    if (auto watch = connection_->watch) {
+    if (watch) {
         watch->disconnect();
         // A leave callback can detach or attach another runtime.
         if (watch->enabled && connection_->binding == binding) {
             watch->binding = binding;
             watch->generation = ++next_generation;
-            main.execute_string("TrollheimNativeWorldData = TrollheimNativeWorldData or {}; TrollheimNativeWorldData['"
-                + id_ + "'] = " + std::to_string(watch->generation));
+            const auto generation = watch->generation;
+            const auto number = std::to_string(generation);
+            try {
+                main.execute_string("if TrollheimRegisterWorldDataV1 then TrollheimRegisterWorldDataV1('"
+                    + id_ + "'," + number + ") else TrollheimNativeWorldData = TrollheimNativeWorldData or {}; "
+                    "TrollheimNativeWorldData['" + id_ + "']=" + number + " end");
+            } catch (...) {
+                if (watch->enabled && watch->generation == generation && connection_->replace({}, &main)) watch->disconnect();
+                throw;
+            }
         }
     }
 }
 void Client::detach(RC::CStringView name, Lua& main) {
     if (!runtime(name)) return;
+    auto watch = connection_->watch;
     auto lock = connection_->lock_watch();
     if (!connection_->replace({}, &main)) return;
-    if (auto watch = connection_->watch) watch->disconnect();
+    if (watch) watch->disconnect();
 }
 void Client::stop_watching() {
     if (auto watch = connection_->watch) {
         std::lock_guard lock(watch->mutex);
-        watch->enabled = false;
-        watch->release();
+        retire_watch(watch);
     }
 }
 Store Client::open() const {

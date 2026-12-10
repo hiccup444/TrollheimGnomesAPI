@@ -103,19 +103,37 @@ local function registerObserver(id, generation)
     if not ok then print("[TrollheimRuntime] " .. tostring(id) .. ": " .. tostring(reason) .. "\n") end
 end
 TrollheimRegisterObserverV1 = registerObserver
+local eventRegistry
+local function registerEvents(id, generation)
+    if closed then return end
+    if not eventRegistry then eventRegistry = require("TrollheimAPI.native_events")(api, scope, mods, {}) end
+    eventRegistry(id, generation)
+end
+TrollheimRegisterEventsV1 = registerEvents
 scope:defer(function()
     closed = true
     if TrollheimRegisterObserverV1 == registerObserver then TrollheimRegisterObserverV1 = nil end
+    if TrollheimRegisterEventsV1 == registerEvents then TrollheimRegisterEventsV1 = nil end
     for _, entry in pairs(observers) do entry.stop() end
     observers = {}
 end)
 for id, generation in pairs(TrollheimNativeObservers or {}) do
     registerObserver(id, generation)
 end
-if TrollheimNativeEvents then
-    require("TrollheimAPI.native_events")(api, scope, mods, TrollheimNativeEvents)
+for id, generation in pairs(TrollheimNativeEvents or {}) do
+    registerEvents(id, generation)
 end
-if TrollheimNativeWorldData then
-    require("TrollheimAPI.native_world_data")(worldBridge, scope, mods, TrollheimNativeWorldData)
+local worldDataRegistry
+local function registerWorldData(id, generation)
+    if closed then return end
+    if not worldDataRegistry then worldDataRegistry = require("TrollheimAPI.native_world_data")(worldBridge, scope, mods) end
+    worldDataRegistry(id, generation)
 end
+TrollheimRegisterWorldDataV1 = registerWorldData
+scope:defer(function()
+    if TrollheimRegisterWorldDataV1 == registerWorldData then TrollheimRegisterWorldDataV1 = nil end
+end)
+local pendingWorldData = TrollheimNativeWorldData
+TrollheimNativeWorldData = nil
+for id, generation in pairs(pendingWorldData or {}) do registerWorldData(id, generation) end
 ModRef.OnUnload = function() scope:close() end

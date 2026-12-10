@@ -4,7 +4,7 @@
 #include <optional>
 #include <string>
 #include <map>
-#include <tuple>
+#include <trollheim/quests.hpp>
 #include <vector>
 
 namespace RC { struct CStringView; namespace LuaMadeSimple { class Lua; } namespace Unreal { class UObject; } }
@@ -21,19 +21,6 @@ struct Inventory { std::int64_t count, weight; bool full; };
 struct Position { double x, y, z; };
 struct MapPoint { double x, y; };
 struct TimeOfDay { double fraction; std::int64_t days_passed; double day_length_seconds; };
-struct TrackedQuest {
-    std::string tag;
-    std::optional<std::string> title;
-    std::optional<bool> active, completed, ready_for_turn_in;
-    bool operator==(const TrackedQuest& other) const {
-        return std::tie(tag, title, active, completed, ready_for_turn_in)
-            == std::tie(other.tag, other.title, other.active, other.completed, other.ready_for_turn_in);
-    }
-};
-struct QuestSnapshot {
-    std::optional<TrackedQuest> tracked;
-    bool operator==(const QuestSnapshot& other) const { return tracked == other.tracked; }
-};
 struct Player {
     std::string name;
     std::optional<Position> position;
