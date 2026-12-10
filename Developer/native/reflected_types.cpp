@@ -2,6 +2,7 @@
 #include <Helpers/String.hpp>
 #include <Unreal/CoreUObject/UObject/Class.hpp>
 #include <Unreal/CoreUObject/UObject/UnrealType.hpp>
+#include <chrono>
 #include <cstdint>
 #include <stdexcept>
 #include <string>
@@ -59,4 +60,10 @@ extern "C" __declspec(dllexport) int Describe(lua_State* state) {
     } catch (const std::exception& err) {
         lua.set_nil(); lua.set_string(err.what()); return 2;
     }
+}
+
+extern "C" __declspec(dllexport) int DiagnosticMicroseconds(lua_State* state) {
+    const auto elapsed = std::chrono::steady_clock::now().time_since_epoch();
+    Lua(state).set_integer(std::chrono::duration_cast<std::chrono::microseconds>(elapsed).count());
+    return 1;
 }

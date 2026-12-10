@@ -1,3 +1,4 @@
+local diag = require("TrollheimAPI.diagnostics")
 local helpers = require("UEHelpers")
 local API = {}
 local cache = {}
@@ -17,6 +18,7 @@ local function definition(path)
     -- Blueprint classes can unload and be replaced during travel.
     if path:sub(1, 8) ~= "/Script/" then return API.resolve(path) end
     local object = live(cache[path])
+    diag.count("reflection", object and "hits" or "misses")
     if not object then
         object = API.resolve(path)
         cache[path] = object

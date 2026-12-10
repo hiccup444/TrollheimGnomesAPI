@@ -1,4 +1,6 @@
+local diag = require("TrollheimAPI.diagnostics")
 -- Each Lua VM shares one restore-barrier check across its listeners.
+local scheduleTimer,cancelTimer = diag.timers("worldData.ready",true)
 return function(snapshot, storeFor)
     local listeners, timer, lease, lastError = {}, nil, nil, nil
     local function log(id, reason)
@@ -16,12 +18,13 @@ return function(snapshot, storeFor)
     end
     local function stop(sub)
         if not listeners[sub] then return end
+        if sub.release then sub.release() end
         listeners[sub] = nil
         sub.enter, sub.active = nil, nil
         if not next(listeners) and timer then
             local old = timer
             timer, lease, lastError = nil, nil, nil
-            local ok, message = pcall(CancelDelayedAction, old)
+            local ok, message = pcall(cancelTimer, old)
             if not ok then log(sub.id, message) end
         end
         leave(sub)
@@ -32,7 +35,7 @@ return function(snapshot, storeFor)
         if not ok then log(sub.id, result); return end
         if result ~= nil and type(result) ~= "function" then
             log(sub.id, "World setup must return a cleanup function or nil")
-        elseif listeners[sub] and sub.context == state then sub.cleanup = result
+        elseif listeners[sub] and sub.context == state then sub.cleanup = diag.wrap("worldData.ready",result,"callback",sub.id)
         else cleanup(sub, result) end
     end
     local function tick()
@@ -63,10 +66,12 @@ return function(snapshot, storeFor)
         if not timer then
             local generation = {}
             lease = generation
-            timer = assert(LoopInGameThreadWithDelay(500, function()
+            timer = assert(scheduleTimer(500, function()
                 if lease == generation then tick() end
             end), "Could not schedule world readiness")
         end
+        sub.enter = diag.wrap("worldData.ready",fn,"callback",id)
+        sub.release = diag.lease("worldData.ready","listener:500",id)
         listeners[sub] = true
         return function() stop(sub) end
     end

@@ -1,3 +1,5 @@
+local diag = require("TrollheimAPI.diagnostics")
+local scheduleTimer, cancelTimer = diag.timers("observe", false)
 local api = require("TrollheimAPI.gameplay")
 require("TrollheimAPI.lifecycle")
 
@@ -53,14 +55,17 @@ local function observe(options, sample)
         components[name] = assert(api.components[name], "unknown player component: " .. tostring(name))
     end
     local lastWorld, lastController, lastPawn, lastPhase
+    sample = diag.callback("observe",sample)
+    local release
     local timer, stopped, lastError
     local function stop()
         if stopped then return end
         stopped = true
+        if release then release() end
         trackParty, commitParty = nil, nil
-        CancelDelayedAction(timer)
+        cancelTimer(timer)
     end
-    timer = LoopInGameThreadWithDelay(interval, function()
+    timer = scheduleTimer(interval, function()
         if stopped then return end
         local ok, frame = pcall(function()
             local s = api.session()
@@ -103,6 +108,7 @@ local function observe(options, sample)
             return frame
         end)
         if not ok then
+            diag.count("observe","errors")
             local reason = tostring(frame)
             if reason ~= lastError then print("[TrollheimAPI] Retrying gameplay sample: " .. reason .. "\n") end
             lastError = reason
@@ -115,6 +121,7 @@ local function observe(options, sample)
             print("[TrollheimAPI] Stopped gameplay observer: " .. tostring(message) .. "\n")
         end
     end)
+    release = diag.lease("observe", diag.observerKey(options))
     return stop
 end
 

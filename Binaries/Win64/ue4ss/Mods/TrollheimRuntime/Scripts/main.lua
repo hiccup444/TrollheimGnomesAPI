@@ -1,3 +1,4 @@
+local diag = require("TrollheimAPI.diagnostics")
 local api = require("TrollheimAPI")
 TrollheimCheckRequirementsV1 = api.checkRequirements
 TrollheimHudNotifyV1 = api.hud.notify
@@ -34,7 +35,7 @@ local function attach(id, generation)
     local names = {}
     for name in requested:gmatch("%S+") do names[#names+1] = name end
     local entry = {generation=generation}
-    entry.stop = api.observe({intervalMs=ms, inventory=pack, party=party, map=map, components=names,
+    entry.stop = diag.call(id,"observe.attach","call",api.observe,{intervalMs=ms, inventory=pack, party=party, map=map, components=names,
                         alive=alive, timeOfDay=timeOfDay, partyChanges=partyChanges, quests=quests, partyDeltas=partyDeltas}, function(frame)
         if observers[identity] ~= entry then return end
         local s, inv = frame.session, frame.inventory

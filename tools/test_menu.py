@@ -49,7 +49,7 @@ def verify(minimap):
             assert(nativeCalls==2)
             assert(timerDelay==32); tick(); assert(not tick and scans==1)
             openScreen(false); created(screen); assert(timerDelay==32 and scans==1)
-            tick(); assert(not tabs.button and timerDelay==32 and scans==2)
+            tick(); assert(tabs.button and timerDelay==32 and scans==2)
         """)
         if minimap:
             directory = mods / "TrollheimMinimap"
@@ -72,14 +72,16 @@ def verify(minimap):
                 assert(tabs.page:GetVisibility()==1 and vanilla:GetVisibility()==4)
                 tabs.selected="Mods"; tick()
                 local rows=tabs.page.WidgetTree.RootWidget.children
-                assert(#rows==#settings.describe("TrollheimMinimap")+1 and rows[1].Text_SettingName.text=="Trollheim Minimap (TrollheimMinimap)")
-                assert(rows[2].Text_SettingName.text=="Map size" and rows[2].Text_SettingValue.text=="90%")
-                assert(vanilla:GetVisibility()==1 and pc.focus==rows[2].Slider_SettingValue)
+                assert(#rows==#settings.describe("TrollheimMinimap")+2 and rows[2].Text_SettingName.text=="Trollheim Minimap (TrollheimMinimap)")
+                assert(rows[3].Text_SettingName.text=="Map size" and rows[3].Text_SettingValue.text=="90%")
+                assert(rows[1].Text_SettingName.text=="Performance diagnostics")
+                pressController("Down"); tick(); pressController(nil); tick()
+                assert(vanilla:GetVisibility()==1 and pc.focus==rows[3].Slider_SettingValue)
                 pc.focus.change(.75)
                 pc.focus=assert(pc.focus.nav[3])
                 pc.focus.change(pc.focus.position + pc.focus.step)
-                assert(pc.focus.nav[2]==rows[2].Slider_SettingValue)
-                local colors=rows[6]
+                assert(pc.focus.nav[2]==rows[3].Slider_SettingValue)
+                local colors=rows[7]
                 assert(colors.Text_SettingName.text=="Day and night colors" and colors.CheckBox_Button.style==colors.CheckedStyle)
                 colors.CheckBox_Button:click(); tick()
                 assert(colors.CheckBox_Button.style==colors.UncheckedStyle)
@@ -100,7 +102,7 @@ def verify(minimap):
             """)
             ui.execute("""
                 tabs.selected="Mods"; tick()
-                assert(tabs.page.WidgetTree.RootWidget.children[5].Text_SettingValue.text=="25%")
+                assert(tabs.page.WidgetTree.RootWidget.children[6].Text_SettingValue.text=="25%")
                 screen.dead=true; tick(); assert(not timerDelay)
             """)
             separate = vm()
@@ -129,12 +131,12 @@ def verify(minimap):
         ui.execute("""
             openScreen(true); tick(); tabs.selected="Mods"; tick()
             local rows=tabs.page.WidgetTree.RootWidget.children
-            assert(tabs.switcher.children[1]==tabs.page and rows[1].Text_SettingName.text=="Demo (Demo)")
+            assert(tabs.switcher.children[1]==tabs.page and rows[2].Text_SettingName.text=="Demo (Demo)")
             function tap(key)
                 pressController(key); tick()
                 pressController(nil); tick()
             end
-            local mode, show, depth, scale = rows[2], rows[3], rows[4], rows[5]
+            local mode, show, depth, scale = rows[3], rows[4], rows[5], rows[6]
             assert(mode.Rotator_SettingValue.value=="near" and show.CheckBox_Button.style==show.CheckedStyle)
             mode.Button_Increase:click(); tick()
             assert(mode.Rotator_SettingValue.value=="Café | 50% = 2" and settings.read("Demo","mode")=="far")
@@ -165,10 +167,10 @@ def verify(minimap):
                 row.Slider_SettingValue.change(at); tick()
             end
             for _, case in ipairs({
-                {rows[6], "positive", 9007199254740992, 9007199254740993},
-                {rows[7], "negative", -9007199254740993, -9007199254740992},
-                {rows[8], "low", math.mininteger, math.mininteger + 3},
-                {rows[9], "high", math.maxinteger - 3, math.maxinteger}
+                {rows[7], "positive", 9007199254740992, 9007199254740993},
+                {rows[8], "negative", -9007199254740993, -9007199254740992},
+                {rows[9], "low", math.mininteger, math.mininteger + 3},
+                {rows[10], "high", math.maxinteger - 3, math.maxinteger}
             }) do
                 local row, key, lo, hi = table.unpack(case)
                 slide(row, 0); tap("Right"); expect(row, key, lo + 1)
@@ -176,7 +178,7 @@ def verify(minimap):
                 slide(row, 1); tap("Left"); expect(row, key, hi - 1)
                 tap("Right"); expect(row, key, hi)
             end
-            local wide, coarse, pairsRow = rows[10], rows[11], rows[12]
+            local wide, coarse, pairsRow = rows[11], rows[12], rows[13]
             slide(wide, .75); expect(wide, "wide", 0x4000000000000000)
             tap("Right"); expect(wide, "wide", 0x4000000000000001)
             slide(wide, 1); tap("Right"); expect(wide, "wide", math.maxinteger)
@@ -188,7 +190,7 @@ def verify(minimap):
             slide(pairsRow, .5); expect(pairsRow, "pairs", 0)
             slide(pairsRow, 1); tap("Left"); expect(pairsRow, "pairs", math.maxinteger - 1)
             tap("Right"); expect(pairsRow, "pairs", math.maxinteger)
-            slide(rows[13], 1); expect(rows[13], "big", 9007199254740993)
+            slide(rows[14], 1); expect(rows[14], "big", 9007199254740993)
             pressController("Open"); tick()
             pressController(nil); tick()
             assert(tabs.selected=="Video")
@@ -198,7 +200,7 @@ def verify(minimap):
         refreshed.execute('demo=settings.register("Demo",{mode={kind="choice",options={"far","near"},labels={near="Close range"},default="near",order=1},show={kind="boolean",default=false,order=2}})')
         ui.execute("""
             tabs.selected="Mods"; tick()
-            local mode=tabs.page.WidgetTree.RootWidget.children[2]
+            local mode=tabs.page.WidgetTree.RootWidget.children[3]
             assert(mode.Rotator_SettingValue.value=="far")
             mode.Button_Increase:click(); tick()
             assert(mode.Rotator_SettingValue.value=="Close range" and settings.read("Demo","mode")=="near")
@@ -206,7 +208,7 @@ def verify(minimap):
         ui.execute('''
             tabs.selected="Mods"; tick()
             local rows=tabs.page.WidgetTree.RootWidget.children
-            staleButton=rows[3].CheckBox_Button
+            staleButton=rows[4].CheckBox_Button
             staleButton:click()
         ''')
         reloaded = vm()
@@ -214,8 +216,8 @@ def verify(minimap):
         ui.execute("""
             staleButton:click(); tick()
             local rows=tabs.page.WidgetTree.RootWidget.children
-            assert(rows[1].Text_SettingName.text=="Reloaded (Demo)" and rows[2].Rotator_SettingValue.value=="blue")
-            assert(settings.read("Demo","mode")==nil and pc.focus==rows[3].CheckBox_Button)
+            assert(rows[2].Text_SettingName.text=="Reloaded (Demo)" and rows[3].Rotator_SettingValue.value=="blue")
+            assert(settings.read("Demo","mode")==nil and pc.focus==rows[4].CheckBox_Button)
             assert(settings.read("Demo","show")==false)
         """)
         ui.execute("""
@@ -231,7 +233,7 @@ def verify(minimap):
             slowTick(); fastTick(); assert(timerDelay==32 and scans==before)
 
             local staleScreen, staleTabs = screen, tabs
-            local button = visiblePage.WidgetTree.RootWidget.children[3].CheckBox_Button
+            local button = visiblePage.WidgetTree.RootWidget.children[4].CheckBox_Button
             button:click()
             function button:SetStyle() error("redrew a destroyed menu") end
             function staleScreen:IsActivated() error("queried a recycled settings screen") end
@@ -253,10 +255,35 @@ def verify(minimap):
         reloaded.execute('assert(replacement:isRegistered()); replacement:unregister()')
         ui.execute('tick()')
         if minimap:
-            ui.execute('assert(tabs.button and tabs.page.WidgetTree.RootWidget.children[1].Text_SettingName.text=="Trollheim Minimap (TrollheimMinimap)")')
+            ui.execute('assert(tabs.button and tabs.page.WidgetTree.RootWidget.children[2].Text_SettingName.text=="Trollheim Minimap (TrollheimMinimap)")')
         else:
-            ui.execute('assert(not tabs.button and #tabs.switcher.children==0)')
+            ui.execute('assert(tabs.button and tabs.page.WidgetTree.RootWidget.children[1].Text_SettingName.text=="Performance diagnostics")')
         ui.execute("""
+            tabs.selected="Mods"; tick()
+            local function rows() return tabs.page.WidgetTree.RootWidget.children end
+            rows()[1].Button_Increase:click()
+            assert(rows()[1].Text_SettingName.text=="Mod settings")
+            rows()[2].Button_Increase:click()
+            assert(rows()[2].Text_SettingName.text=="Stop capture")
+            local bus=require("TrollheimAPI.diagnostics")
+            local json=require("TrollheimAPI.world_json")
+            bus.write("states","Fixture")
+            local token=bus.read("record")
+            bus.write("state/Fixture",json.encode({token=token,time=os.clock(),owners={PackReport=true,PartyAlerts=true}}))
+            bus.write("state/Fixture/PackReport",json.encode({token=token,time=os.clock(),
+                rows={observe={calls=8,entries=8}},gauges={observe={["timer:500"]=1}}}))
+            bus.write("state/Fixture/PartyAlerts",json.encode({token=token,time=os.clock(),
+                rows={watchWorld={calls=4,entries=4}},gauges={}}))
+            rows()[2].Button_Increase:click()
+            assert(rows()[3].Text_SettingName.text=="PackReport")
+            rows()[3].Button_Increase:click()
+            assert(rows()[3].Text_SettingName.text=="PartyAlerts")
+            rows()[4].Button_Increase:click()
+            assert(rows()[4].Text_SettingName.text=="watchWorld")
+            rows()[5].Button_Increase:click()
+            assert(rows()[5].Text_SettingName.text:find("Saved in TrollheimModSettings",1,true))
+            tap("Back")
+            assert(rows()[1].Text_SettingName.text=="Performance diagnostics")
             local last=tick
             ModRef.OnUnload(); assert(not timerDelay and not tabs.button and #tabs.switcher.children==0)
             assert(nativeStops==2 and TrollheimRegisterSettingsV1==nil)

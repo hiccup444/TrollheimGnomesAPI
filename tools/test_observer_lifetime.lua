@@ -1,3 +1,4 @@
+package.path = "Binaries/Win64/ue4ss/Mods/shared/?.lua;"..package.path
 -- Run from the kit root with Lua 5.4.
 local script = "Binaries/Win64/ue4ss/Mods/TrollheimRuntime/Scripts/main.lua"
 local timers, delivered = {}, {}

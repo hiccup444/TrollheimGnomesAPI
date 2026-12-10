@@ -1,3 +1,5 @@
+local diag = require("TrollheimAPI.diagnostics")
+local scheduleTimer, cancelTimer = diag.timers("events.craft", true)
 local API = require("TrollheimAPI.gameplay")
 local core = require("TrollheimAPI.core")
 local source = debug.getinfo(1, "S").source:gsub("\\", "/")
@@ -16,7 +18,7 @@ local lastProduced, backlog, turn, reader
 
 local function schedule(ms, task)
     local timer = {active=true}
-    timer.id = assert(LoopInGameThreadWithDelay(ms, function()
+    timer.id = assert(scheduleTimer(ms, function()
         if timer.active then task() end
     end), "Could not schedule craft notifications")
     return timer
@@ -25,7 +27,7 @@ end
 local function cancel(timer)
     if timer then
         timer.active = false
-        local ok, reason = pcall(CancelDelayedAction, timer.id)
+        local ok, reason = pcall(cancelTimer, timer.id)
         if not ok then print("[TrollheimAPI] Could not cancel craft timer: " .. tostring(reason) .. "\n") end
     end
 end
@@ -43,6 +45,7 @@ end
 
 local function stop(sub)
     if not sub.index then return end
+    if sub.release then sub.release() end
     local index = sub.index
     sub.index = nil
     table.remove(subscribers, index)
@@ -80,6 +83,7 @@ local function receive(sub, cache)
     if not path then return end
     local component
     if path == cache.path and address == cache.address then component = core.live(cache.component) end
+    diag.count("events.craft", component and "hits" or "misses")
     if not component then
         component = API.resolve(path)
         if not component or component:GetAddress() ~= address then return end
@@ -172,7 +176,7 @@ local function listen(deliver)
         if not ok then return nil, tostring(result) end
         helper = result
     end
-    local sub = {deliver=deliver, index=#subscribers+1}
+    local sub = {release=diag.lease("events.craft","listener:50"),deliver=diag.callback("events.craft",deliver), index=#subscribers+1}
     subscribers[sub.index] = sub
     local ok, reason = pcall(function()
         if not monitor then monitor = schedule(1000, update) end

@@ -1,3 +1,4 @@
+local diag = require("TrollheimAPI.diagnostics")
 local function flag(value)
     if value == nil then return -1 end
     return value and 1 or 0
@@ -53,7 +54,7 @@ return function(api, scope, mods, registry)
         running[identity] = entry
         if prior then remove(identity, prior) end
         local function listen(name, subscribe, emit)
-            local ok, stop, reason = pcall(subscribe, function(...)
+            local ok, stop, reason = pcall(diag.call,id,"events.attach","call",subscribe, function(...)
                 if running[identity] ~= entry then return end
                 local called, accepted, err = pcall(emit, deliver, generation, name, ...)
                 if called and accepted == false then remove(identity, entry)

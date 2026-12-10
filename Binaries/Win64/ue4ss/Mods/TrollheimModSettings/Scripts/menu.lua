@@ -1,5 +1,7 @@
 local Menu = {}
 Menu.__index = Menu
+local reports = require("TrollheimAPI.diagnostics_report")
+local exportFolder = debug.getinfo(1,"S").source:sub(2):gsub("\\","/"):match("^(.*)/Scripts/[^/]+$")
 local core = require("TrollheimAPI.core")
 local entries = "/Game/Blueprints/Widgets/Settings/Entries/"
 local function valid(obj) return obj and obj:IsValid() end
@@ -98,6 +100,11 @@ function Menu:slide(entry, fraction)
 end
 
 function Menu:adjust(entry, direction)
+    if entry.rule.kind == "info" then return end
+    if entry.command then
+        entry.command(direction)
+        return
+    end
     local value = entry.pending
     if value == nil then value = self.settings.read(entry.mod, entry.rule.key) end
     local rule = entry.rule
@@ -193,7 +200,8 @@ function Menu:build()
     self.rows = {}
     self.highlighted = nil
     self.list:ClearChildren()
-    for _, mod in ipairs(self.settings.list()) do
+    self:buildDiagnostics()
+    for _, mod in ipairs(self.diagnostics and {} or self.settings.list()) do
         local header = self.factory:Create(self.pc, self.headerType, self.pc)
         assert(valid(header) and valid(header.Text_SettingName), "native settings header bindings have changed")
         self.list:AddChild(header)
@@ -260,14 +268,114 @@ function Menu:build()
         end
     end
     for i, entry in ipairs(self.rows) do
-        if i > 1 then entry.focus:SetNavigationRuleExplicit(2, self.rows[i-1].focus) end
-        if i < #self.rows then entry.focus:SetNavigationRuleExplicit(3, self.rows[i+1].focus) end
+        if entry.focus and i > 1 and self.rows[i-1].focus then entry.focus:SetNavigationRuleExplicit(2, self.rows[i-1].focus) end
+        if entry.focus and i < #self.rows and self.rows[i+1].focus then entry.focus:SetNavigationRuleExplicit(3, self.rows[i+1].focus) end
     end
     self.catalogRevision = self.settings.catalogRevision()
     if self.active and #self.rows > 0 then
         self.selected = math.min(self.selected or 1, #self.rows)
-        self.rows[self.selected].focus:SetUserFocus(self.pc)
+        local focus=self.rows[self.selected].focus
+        if focus then focus:SetUserFocus(self.pc) end
     end
+end
+
+local function nextItem(options,current,step)
+    for i,item in ipairs(options) do
+        if item==current then return options[(i-1+step)%#options+1] end
+    end
+    return options[1]
+end
+
+function Menu:diagnosticAction(key,label,command)
+    self.types.Discrete=self.types.Discrete or entryClass("WBP_GameListSettingEntry_Discrete")
+    local row=self.factory:Create(self.pc,self.types.Discrete,self.pc)
+    row.Text_SettingName:SetText(FText(label))
+    local rotator=row.Rotator_SettingValue
+    rotator:PopulateTextLabels({FText(key)})
+    rotator:SetSelectedItem(0)
+    rotator:SetVisibility(3)
+    rotator:SetIsFocusable(false)
+    local entry={menu=self,index=#self.rows+1,row=row,focus=row.Button_Increase,
+        rule={key=key,kind="command"},command=command,addresses={}}
+    for i,button in ipairs({row.Button_Decrease,row.Button_Increase}) do
+        local root=button.WidgetTree.RootWidget
+        root.OnClicked:Remove(button,"HandleButtonClicked")
+        root.OnClicked:Add(button,"StopDoubleClickPropagation")
+        local address=button:GetAddress()
+        entry.addresses[i]=address
+        self.owners[address]={entry=entry,action=i==1 and -1 or 1,widget=core.weakObject(button)}
+    end
+    self.rows[entry.index]=entry
+    self.list:AddChild(row)
+    return entry
+end
+
+function Menu:buildDiagnostics()
+    self.detailLabels={}
+    if not self.diagnostics then
+        self:diagnosticAction("Open","Performance diagnostics",function()
+            self:flush(); self.diagnostics=true; self.selected=1; self:build()
+        end)
+        return
+    end
+    self:diagnosticAction("Back","Mod settings",function()
+        self.diagnostics=false; self.selected=1; self:build()
+    end)
+    self.recordRow=self:diagnosticAction("Capture","",function()
+        reports.toggle(); self.exportMessage=nil; self.nextDiagnostics=nil; self:refresh()
+    end)
+    self.modRow=self:diagnosticAction("Mod","",function(step)
+        self.modId=nextItem(self.modIds,self.modId,step); self.service=nil
+        self.nextDiagnostics=nil; self:refresh()
+    end)
+    self.serviceRow=self:diagnosticAction("Service","",function(step)
+        self.service=nextItem(self.services,self.service,step); self.nextDiagnostics=nil; self:refresh()
+    end)
+    self.exportRow=self:diagnosticAction("Export","Save report",function()
+        local name,err=reports.export(exportFolder)
+        self.exportMessage=name and ("Saved in TrollheimModSettings: "..name) or err
+        self.nextDiagnostics=nil; self:refresh()
+    end)
+    self.nextDiagnostics=nil
+    self:updateDiagnostics()
+end
+
+function Menu:updateDiagnostics()
+    local now=os.clock()
+    if self.nextDiagnostics and now<self.nextDiagnostics then return end
+    self.nextDiagnostics=now+1
+    local mods,seconds=reports.snapshot(self.modId or false)
+    self.modIds=reports.sorted(mods)
+    if not mods[self.modId] then self.modId=self.modIds[1]; self.service=nil end
+    local services=mods[self.modId] or {}
+    self.services=reports.sorted(services)
+    table.insert(self.services,1,"All services")
+    if not services[self.service] then self.service="All services" end
+    local function label(entry,text) entry.row.Text_SettingName:SetText(FText(text)) end
+    label(self.recordRow,reports.recording() and "Stop capture" or "Start new capture")
+    label(self.modRow,self.modId or "No mod samples")
+    label(self.serviceRow,self.service)
+    label(self.exportRow,self.exportMessage or "Export report to TrollheimModSettings")
+    local lines=self.modId and reports.lines(services[self.service] and {[self.service]=services[self.service]} or services,seconds)
+        or {"Start a capture, play until the stutter occurs, then return here."}
+    -- Headers cannot take focus. D-pad navigation scrolls them into view.
+    for i,text in ipairs(lines) do
+        local entry=self.detailLabels[i]
+        if not entry then
+            local header=self.factory:Create(self.pc,self.headerType,self.pc)
+            header.Text_SettingName:SetTextTransformPolicy(0)
+            entry={menu=self,index=#self.rows+1,row=header,
+                rule={kind="info",key=i},addresses={}}
+            self.rows[entry.index]=entry
+            self.list:AddChild(header)
+            self.detailLabels[i]=entry
+        end
+        label(entry,text)
+        entry.row:SetVisibility(0)
+    end
+    for i=#lines+1,#self.detailLabels do self.detailLabels[i].row:SetVisibility(1) end
+    self.visibleCount=#self.rows-#self.detailLabels+#lines
+    self.selected=math.min(self.selected or 1,self.visibleCount)
 end
 
 function Menu:attached(tabs)
@@ -314,7 +422,7 @@ end
 function Menu:highlight(index)
     local function border(i, visibility)
         local entry = self.rows[i]
-        if entry and valid(entry.row) then
+        if entry and entry.focus and valid(entry.row) then
             local background = entry.row.WidgetTree.RootWidget
             if valid(background) and valid(background.HoverOverlay) then
                 background.HoverOverlay:SetVisibility(visibility)
@@ -339,6 +447,9 @@ function Menu:navigate(input, now)
     if self.held == key and (not repeatable or now < self.repeatAt) then return end
     self.repeatAt = now + (self.held == key and 0.16 or 0.42)
     self.held = key
+    if key == "Back" and self.active and self.diagnostics then
+        self.diagnostics=false; self.selected=1; self:build(); return
+    end
     if key == "Open" or key == "Back" then
         if self.active then
             self.tabs:SelectTabByID(self.previousTab or self.tabs:GetTabIdAtIndex(0), false)
@@ -350,14 +461,16 @@ function Menu:navigate(input, now)
     if #self.rows == 0 then return end
     local index = math.min(self.selected or 1, #self.rows)
     if key == "Up" then index = math.max(1, index - 1)
-    elseif key == "Down" then index = math.min(#self.rows, index + 1) end
+    elseif key == "Down" then index = math.min(self.diagnostics and self.visibleCount or #self.rows, index + 1) end
     self.selected = index
     local entry = self.rows[index]
     self:highlight(index)
-    entry.focus:SetUserFocus(self.pc)
+    if entry.focus then entry.focus:SetUserFocus(self.pc) end
     self.list:ScrollWidgetIntoView(entry.row, false, 0, 0)
     if key == "Left" or key == "Right" then
         self:adjust(entry, key == "Right" and 1 or -1)
+    elseif key == "Confirm" and entry.command then
+        entry.command(1)
     elseif key == "Confirm" and entry.rule.kind == "boolean" then
         self:adjust(entry, 0)
     end
@@ -396,9 +509,12 @@ end
 
 function Menu:refresh()
     if self.settings.catalogRevision() ~= self.catalogRevision then self:build() end
+    if self.diagnostics then self:updateDiagnostics(); return end
     for _, entry in ipairs(self.rows) do
-        local value = self.settings.read(entry.mod, entry.rule.key)
-        if value ~= entry.value then render(entry, value) end
+        if not entry.command then
+            local value = self.settings.read(entry.mod, entry.rule.key)
+            if value ~= entry.value then render(entry, value) end
+        end
     end
 end
 

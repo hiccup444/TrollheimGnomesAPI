@@ -1,3 +1,6 @@
+local diag = require("TrollheimAPI.diagnostics")
+local readyTimer,cancelReady = diag.timers("onPlayerReady")
+local worldTimer,cancelWorld = diag.timers("watchWorld")
 local core = require("TrollheimAPI.core")
 local API = core.api
 
@@ -47,7 +50,8 @@ function API.onPlayerReady(enter, intervalMs)
             if not ok then print("[TrollheimAPI] Player cleanup failed: " .. tostring(err) .. "\n") end
         end
     end
-    local timer = LoopInGameThreadWithDelay(delay, function()
+    enter = diag.callback("onPlayerReady",enter)
+    local timer = readyTimer(delay, function()
         if stopped then return end
         local session = API.session()
         if session.phase ~= "ready" then leave(); return end
@@ -63,14 +67,14 @@ function API.onPlayerReady(enter, intervalMs)
         if not ok then
             print("[TrollheimAPI] Player setup failed: " .. tostring(result) .. "\n")
         elseif type(result) == "function" then
-            teardown = result
+            teardown = diag.callback("onPlayerReady",result)
             if stopped then leave() end
         end
     end)
     return function()
         if stopped then return end
         stopped = true
-        CancelDelayedAction(timer)
+        cancelReady(timer)
         leave()
     end
 end
@@ -79,15 +83,18 @@ end
 function API.hook(path, callback, post)
     assert(type(callback) == "function", "expected a hook callback")
     if not API.resolve(path) then return nil, "Function is not loaded: " .. path end
+    callback, post = diag.callback("hook",callback), diag.callback("hook",post)
     local ok, beforeId, afterId
     if post then ok, beforeId, afterId = pcall(RegisterHook, path, callback, post)
     else ok, beforeId, afterId = pcall(RegisterHook, path, callback) end
     if not ok then return nil, tostring(beforeId) end
+    local release = diag.lease("hook","listeners")
     local active = true
     return function()
         if active then
             UnregisterHook(path, beforeId, afterId)
             active = false
+            if release then release() end
         end
     end
 end
@@ -100,7 +107,8 @@ function API.watchWorld(callback, intervalMs)
     local delay = intervalMs or 500
     assert(math.type(delay) == "integer" and delay > 0, "expected a positive interval in milliseconds")
     local active = true
-    local handle = LoopInGameThreadWithDelay(delay, function()
+    callback = diag.callback("watchWorld",callback)
+    local handle = worldTimer(delay, function()
         if not active then return end
         local world = API.world()
         local changed
@@ -111,7 +119,7 @@ function API.watchWorld(callback, intervalMs)
         end
     end)
     return function()
-        if active then active = false; CancelDelayedAction(handle) end
+        if active then active = false; cancelWorld(handle) end
     end
 end
 

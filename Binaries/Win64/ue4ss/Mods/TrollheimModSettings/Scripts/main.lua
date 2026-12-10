@@ -68,10 +68,6 @@ local function update(state, screen)
     if not valid(tabs) or tabs:GetTabCount() == 0 or not valid(screen:GetOwningPlayer()) then return true end
     if state.menu and state.menu.dirty then state.menu:flush() end
     local revision = Settings.catalogRevision()
-    if state.catalogRevision ~= revision then
-        state.catalogRevision, state.hasPages = revision, #Settings.list() > 0
-    end
-    if not state.hasPages then detach(state, screen); return true end
     if not state.menu and not state.failed then
         local menu = Menu.new(screen, tabs, tabId, Settings, owners)
         menu.screenRef, menu.tabsRef = state.ref, assert(core.weakObject(tabs), "could not track settings tabs")
@@ -194,6 +190,7 @@ requestScan()
 ModRef.OnUnload = function()
     closed = true
     unload = true
+    require("TrollheimAPI.diagnostics_report").stop()
     schedule(nil)
     for _, state in pairs(screens) do
         pcall(detach, state, resolve(state.ref))

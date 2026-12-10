@@ -1,14 +1,17 @@
+local diag = require("TrollheimAPI.diagnostics")
+local scheduleTimer, cancelTimer = diag.timers("events.inventory", true)
 local api = require("TrollheimAPI.gameplay")
 local core = require("TrollheimAPI.core")
 local subscribers = {}
 local previousPawn, previousBag, previousRevision, timer
 
 local function reset()
-    if timer then CancelDelayedAction(timer); timer = nil end
+    if timer then cancelTimer(timer); timer = nil end
     previousPawn, previousBag, previousRevision = nil, nil, nil
 end
 
 local function stop(sub)
+    if sub.release then sub.release() end
     subscribers[sub] = nil
     sub.callback = nil
     if not next(subscribers) then reset() end
@@ -51,13 +54,14 @@ end
 ---@return string? error
 local function listen(callback)
     assert(type(callback) == "function", "expected an inventory callback")
-    local sub = {callback=callback}
+    local sub = {callback=diag.callback("events.inventory",callback), release=diag.lease("events.inventory","listener:250")}
     subscribers[sub] = true
     if not timer then
         local handle, lastError
-        local ok, result = pcall(LoopInGameThreadWithDelay, 250, function()
+        local ok, result = pcall(scheduleTimer, 250, function()
             if timer ~= handle then return end
             local sampled, reason = pcall(sample)
+            if not sampled then diag.count("events.inventory","errors") end
             if sampled then
                 lastError = nil
             elseif lastError ~= tostring(reason) then

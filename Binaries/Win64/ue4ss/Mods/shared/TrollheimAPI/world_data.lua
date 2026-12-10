@@ -1,3 +1,4 @@
+local diag = require("TrollheimAPI.diagnostics")
 local core = require("TrollheimAPI.core")
 local api = core.api
 local json = require("TrollheimAPI.world_json")
@@ -83,6 +84,7 @@ local function readDocument(store)
     return doc, bytes
 end
 local function commit(store, before, text)
+    diag.count("worldData","writes",store.id)
     local ok, reason = writer(store.context.root, store.id, before, text)
     if not ok then error(reason or "Could not write world data", 0) end
     return true
@@ -179,6 +181,7 @@ local function discard(job)
     if job.ticket then
         finishWrite(job.ticket, false)
         job.ticket = nil
+        if job.release then job.release() end
     end
 end
 local jobType = {__gc=discard}
@@ -188,6 +191,7 @@ local function startAsync(handle, values, removes, encoded, done, owner)
         local called, err = pcall(done, ok, reason)
         if not called then print("[TrollheimAPI] World data completion failed: " .. tostring(err) .. "\n") end
     end
+    done = diag.wrap("worldData",done,"callback",stores[handle].id)
     local cancel
     update(handle, values, removes, encoded, function(store, before, text)
         if not startWrite then
@@ -199,6 +203,7 @@ local function startAsync(handle, values, removes, encoded, done, owner)
         local ticket, err = startWrite(store.context.root, store.id, before, text, owner)
         if not ticket then error(err, 0) end
         job.ticket = ticket
+        job.release = diag.lease("worldData","pending",store.id)
         local timer, poll
         local function schedule()
             local ok, result = pcall(ExecuteInGameThreadWithDelay, 50, poll)
@@ -222,12 +227,14 @@ local function startAsync(handle, values, removes, encoded, done, owner)
                     return
                 end
                 job.ticket = nil
+                if job.release then job.release() end
             else
                 discard(job)
                 reason = why
             end
             complete(ok, reason)
         end
+        poll = diag.wrap("worldData.poll",poll,"sample",store.id)
         local scheduled, reason = schedule()
         if not scheduled then error(reason, 0) end
         cancel = function()
@@ -288,7 +295,7 @@ local function buffer(handle)
         pending, bytes = {}, 0
         return true
     end
-    return {
+    local buffered = {
         write=function(_, key, value) return guarded(write, key, value) end,
         remove=function(_, key) return guarded(stage, key, false) end,
         flush=function() return guarded(flush) end,
@@ -306,6 +313,10 @@ local function buffer(handle)
             return true
         end
     }
+    for name,method in pairs(buffered) do
+        buffered[name] = diag.wrap("worldData.buffer."..name,method,"call",stores[handle].id)
+    end
+    return buffered
 end
 
 ---@class TrollheimWorldStore
@@ -323,6 +334,12 @@ for _, op in ipairs({"read", "readJson", "write", "writeJson", "remove"}) do
 end
 function methods:readMany(keys) return guarded(readMany, self, keys, false) end
 function methods:update(values, removeKeys) return guarded(update, self, values, removeKeys) end
+for name, method in pairs(methods) do
+    methods[name] = function(self, ...)
+        local store = stores[self]
+        return diag.call(store and store.id, "worldData."..name, "call", method, self, ...)
+    end
+end
 local storeType = {__index=methods, __metatable="TrollheimWorldStore"}
 local function storeFor(id, state)
     local handle = setmetatable({}, storeType)
@@ -355,7 +372,7 @@ local function nativeToken(handle)
     end
     return entry.token
 end
-function bridge.call(op, id, token, key, payload, owner)
+local function nativeCall(op, id, token, key, payload, owner)
     if op == "open" then
         local store, reason = worldData.open(id)
         if not store then return nil, reason end
@@ -400,6 +417,10 @@ function bridge.call(op, id, token, key, payload, owner)
         return nil, reason
     end
     return nil, "Unknown world data operation"
+end
+
+function bridge.call(op,id,...)
+    return diag.call(id,"worldData.bridge","call",nativeCall,op,id,...)
 end
 
 function bridge.stop()

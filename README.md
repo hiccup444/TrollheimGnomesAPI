@@ -31,6 +31,7 @@ Each call to `api.observe()`, `api.onPlayerReady()` or `api.watchWorld()` also s
 | Guide | What you'll find |
 | --- | --- |
 | [Install the runtime](docs/installation.md) | Where to extract the runtime and how to use Settings > Mods. |
+| [Find an expensive mod](docs/diagnostics.md) | Capture API and callback timings in Settings > Mods and export a report for a bug report. |
 | [Developer Quickstart](docs/developer-quickstart.md) | Set up the game and editor for Lua or the C++ toolchain, private submodule and build. |
 | [Example mods](docs/examples.md) | Pick a Lua or C++ example, find its source and see what to look for in game. |
 | [Write your first Lua mod](docs/first-mod.md) | Run PackReport, read a gnome's backpack and package your own mod. |

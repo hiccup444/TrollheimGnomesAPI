@@ -1,0 +1,80 @@
+package.path = "Binaries/Win64/ue4ss/Mods/shared/?.lua;"..package.path
+local now, delayed, shared = 100, nil, {}
+os.clock = function() return now end
+ModRef = {
+    GetSharedVariable=function(_,k) return shared[k] end,
+    SetSharedVariable=function(_,k,v) shared[k]=v end
+}
+function ExecuteInGameThreadWithDelay(ms,fn) assert(ms==1000); delayed=fn; return 1 end
+local function tick()
+    now=now+1
+    local fn=delayed
+    delayed=nil
+    assert(fn)()
+end
+local loadState=assert(load('local m=require("TrollheimAPI.diagnostics"); return m',
+    "@/ue4ss/Mods/PackProbe/Scripts/main.lua"))
+local d=loadState()
+local report=require("TrollheimAPI.diagnostics_report")
+assert(d.owner()=="PackProbe" and not d.poll() and not delayed)
+report.toggle()
+assert(d.poll(true))
+local function apiOp() now=now+0.002; return nil,false,42 end
+local function callback()
+    now=now+0.012
+    local a,b,c=d.call(nil,"inventory.summary","call",apiOp)
+    assert(a==nil and b==false and c==42)
+end
+d.call("NativeProbe","observe","callback",callback)
+local ok,err=pcall(d.call,"NativeProbe","observe","callback",function() error("probe") end)
+assert(not ok and err:find("probe") and d.owner()=="PackProbe")
+local key=d.observerKey({party=true,components={"y","x"}})
+assert(key==d.observerKey({components={"x","y"},party=true}))
+local stop1=d.lease("observe",key,"NativeProbe")
+local stop2=d.lease("observe",key,"NativeProbe")
+local stopTimer=d.lease("observe","timer:500","NativeProbe")
+local cancel=d.lease("worldData","pending","NativeProbe")
+d.count("reflection","hits","NativeProbe"); d.count("reflection","misses","NativeProbe")
+tick()
+local mods,seconds=report.snapshot()
+local r=mods.NativeProbe
+assert(math.abs(r.observe.callbackMs-12)<0.001 and math.abs(r.observe.elapsedPeak-14)<0.001)
+assert(r.observe.errors==1 and r["inventory.summary"].entries==1 and math.abs(r["inventory.summary"].ms-2)<0.001)
+local summary=table.concat(report.lines(r,seconds),"\n")
+for _,text in ipairs({"Active subscriptions: 2","Sampling timers: 1","500","Pending writes: 1","50.0%","Long-running","same sample"}) do
+    assert(summary:find(text,1,true),text)
+end
+for _=1,3 do
+    d.lease("events.inventory","listener:250","NativeProbe")
+    d.lease("events.inventory","listener:250","NativeProbe")
+    tick()
+end
+-- Start a new capture to exercise the growth baseline from zero.
+report.toggle(); tick()
+assert(not report.recording() and not delayed)
+report.toggle(); d.poll(true); tick()
+for _=1,3 do
+    d.lease("events.inventory","listener:250","NativeProbe")
+    d.lease("events.inventory","listener:250","NativeProbe")
+    tick()
+end
+assert(table.concat(report.lines(report.snapshot().NativeProbe,4)," "):find("Subscription count is growing",1,true))
+stop1();stop1(); stop2();stopTimer();cancel();tick()
+local last=report.snapshot().NativeProbe
+assert(not last.observe[key] and not last.worldData.pending)
+local warned=table.concat(report.lines({["inventory.summary"]={calls=100,entries=100,errors=4,writes=8}},4)," ")
+assert(warned:find("Frequent inventory") and warned:find("Repeated API") and warned:find("synchronous writes"))
+report.toggle();tick()
+assert(not delayed)
+report.toggle()
+assert(not next((report.snapshot())))
+d.poll(true)
+for i=1,30 do
+    for j=1,48 do d.call("Native"..i,"operation"..j,"call",function() end) end
+end
+tick()
+local all=report.snapshot()
+for i=1,30 do assert(all["Native"..i].operation48.calls==1) end
+local selected=report.snapshot("Native30")
+assert(selected.Native30.operation48.calls==1 and not next(selected.Native29))
+print("Diagnostics attribution, exclusive timing, resources, warnings and capture isolation passed.")

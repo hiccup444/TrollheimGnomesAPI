@@ -25,6 +25,8 @@ def main():
 
         def vm(mod_id="Demo"):
             lua = LuaRuntime(unpack_returned_tuples=True)
+            lua.globals().shared_lib = SOURCE.parents[1].as_posix()
+            lua.execute('package.path=shared_lib.."/?.lua;"..package.path')
             lua.globals().expected_command = "tg." + mod_id
             lua.globals().put = put
             lua.globals().get = shared.get

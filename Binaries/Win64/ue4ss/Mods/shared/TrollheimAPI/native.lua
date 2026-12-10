@@ -1,3 +1,4 @@
+local diag = require("TrollheimAPI.diagnostics")
 local settings = require("TrollheimAPI.settings")
 local source = debug.getinfo(1, "S").source:gsub("\\", "/")
 local mods = assert(source:match("^@(.*/)[^/]+/TrollheimAPI/native%.lua$"))
@@ -6,7 +7,7 @@ local pages = {}
 
 -- Native callers use the same owning handle as the menu service. An old
 -- menu state or a replaced page cannot edit the current owner's settings.
-function native.access(id, generation, op, arg)
+local function access(id, generation, op, arg)
     local page = pages[id:lower()]
     if not page or page.generation ~= generation or not page.handle:isRegistered() then
         return nil, "Native settings page is not registered"
@@ -26,6 +27,10 @@ function native.access(id, generation, op, arg)
     local ok, reason = page.handle:setMany(arg)
     if ok then return true end
     return nil, reason
+end
+
+function native.access(id,generation,op,arg)
+    return diag.call(id,"settings.nativeAccess","call",access,id,generation,op,arg)
 end
 
 function native.register(id, generation)
@@ -59,6 +64,7 @@ function native.register(id, generation)
     local applied, failures = {}, {}
     local revision, nextRetry, timer
     local active, tick = true, 0
+    local startTimer,cancelTimer = diag.timers("settings.native")
     local function stop()
         if not active then return end
         active = false
@@ -66,7 +72,7 @@ function native.register(id, generation)
         if timer then
             local old = timer
             timer = nil
-            local ok, message = pcall(CancelDelayedAction, old)
+            local ok, message = pcall(cancelTimer, old)
             if not ok then print("[" .. id .. "] Could not cancel settings updates: " .. tostring(message) .. "\n") end
         end
         if handle then handle:unregister() end
@@ -93,7 +99,7 @@ function native.register(id, generation)
                 failure, failures[key] = nil, nil
             end
             if value ~= applied[key] and (not failure or failure.retryAt and tick >= failure.retryAt) then
-                local called, ok, reason = pcall(apply, key, value, generation)
+                local called, ok, reason = pcall(diag.call,id,"settings.apply","callback",apply,key,value,generation)
                 if called and ok == false then stop(); return end
                 if called and ok then
                     applied[key], failures[key], failure = value, nil, nil
@@ -118,7 +124,7 @@ function native.register(id, generation)
         end
     end
     page.stop = stop
-    local scheduled, result = pcall(LoopInGameThreadWithDelay, 100, poll)
+    local scheduled, result = pcall(diag.call,id,"settings.attach","call",startTimer,100,poll)
     if not scheduled or not result then stop(); error(result or "Could not schedule native settings", 0) end
     timer = result
     local options = {label=title, file=file}

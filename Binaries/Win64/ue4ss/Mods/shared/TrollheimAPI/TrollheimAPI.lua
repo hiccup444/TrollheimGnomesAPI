@@ -9,4 +9,15 @@ api.worldData = require("TrollheimAPI.world_data").api
 api.scope = require("TrollheimAPI.scope")
 api.observe = require("TrollheimAPI.observe")
 api.try = require("TrollheimAPI.try")
+-- Wrap public operations once, leaving data objects and metatables intact.
+local diag = require("TrollheimAPI.diagnostics")
+for _, service in ipairs({"inventory","players","components","time","map","quests","crafting","construction",
+    "revel","assets","events","worldData","hud","settings"}) do
+    for name, fn in pairs(api[service] or {}) do
+        if type(fn) == "function" then api[service][name] = diag.wrap(service.."."..name,fn) end
+    end
+end
+for name, fn in pairs(api) do
+    if type(fn) == "function" and name ~= "try" then api[name] = diag.wrap(name,fn) end
+end
 return api
