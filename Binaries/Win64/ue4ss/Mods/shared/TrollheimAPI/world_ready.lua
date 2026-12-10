@@ -17,6 +17,7 @@ return function(snapshot, storeFor)
     local function stop(sub)
         if not listeners[sub] then return end
         listeners[sub] = nil
+        sub.enter, sub.active = nil, nil
         if not next(listeners) and timer then
             local old = timer
             timer, lease, lastError = nil, nil, nil

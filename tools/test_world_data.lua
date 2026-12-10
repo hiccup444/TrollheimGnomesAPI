@@ -315,5 +315,26 @@ tick(); tick(); assert(entries == 3)
 runtimeStop(); assert(leaves == 2 and not tick)
 register("ExampleCpp", liveGeneration)
 assert(not tick)
+-- A mod can keep its stop handles after leaving a world.
+local retained = setmetatable({}, {__mode="v"})
+local function callbacks()
+    local state = {visits=0}
+    retained[1] = state
+    return function() state.visits = state.visits + 1 end,
+        function() return state.visits >= 0 end
+end
+local stopped
+do
+    local onEnter, isActive = callbacks()
+    local watch = require("TrollheimAPI.world_ready")(function() return {} end, function() return {} end)
+    stopped = watch("Lifetime", onEnter, isActive)
+end
+tick()
+collectgarbage()
+assert(retained[1] and retained[1].visits == 1)
+stopped()
+collectgarbage()
+collectgarbage()
+assert(retained[1] == nil and type(stopped) == "function" and not tick)
 print = originalPrint
 print("World data Lua fixtures passed")
