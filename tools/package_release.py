@@ -1,12 +1,21 @@
 """Package the shared runtime and offline developer kit."""
+import argparse
+import hashlib
 from pathlib import Path
 import re
 import tempfile
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-API_MODULE = ROOT / "Binaries/Win64/ue4ss/Mods/shared/TrollheimAPI/TrollheimAPI.lua"
-VERSION = re.search(r'^api\.version = "(\d+\.\d+\.\d+)"$', API_MODULE.read_text(encoding="utf-8"), re.MULTILINE)[1]
+VERSION_MODULE = ROOT / "Binaries/Win64/ue4ss/Mods/shared/TrollheimAPI/version.lua"
+VERSION = re.fullmatch(r'return "(\d+\.\d+\.\d+)"\s*', VERSION_MODULE.read_text(encoding="utf-8"))[1]
+
+
+def checksums(paths, base):
+    return "".join(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.relative_to(base).as_posix()}\n"
+                   for path in sorted(paths, key=lambda p: p.as_posix()) if path.suffix.lower() == ".dll")
+
+
 TEXT = {".cmake", ".cpp", ".hpp", ".html", ".json", ".lua", ".md", ".py", ".txt"}
 
 
@@ -41,7 +50,16 @@ def package(label, paths, readme, base=ROOT):
                 entry.create_system = 3
                 entry.external_attr = 0o100644 << 16
                 archive.writestr(entry, data, compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
+            manifest = zipfile.ZipInfo("SHA256SUMS")
+            manifest.create_system = 3
+            manifest.external_attr = 0o100644 << 16
+            archive.writestr(manifest, checksums(paths, base).encode("utf-8"))
         with zipfile.ZipFile(temp) as archive:
+            published = (ROOT / "SHA256SUMS").read_text(encoding="utf-8").splitlines()
+            packed = [f"{hashlib.sha256(archive.read(name)).hexdigest()}  {name}"
+                      for name in sorted(archive.namelist()) if name.lower().endswith(".dll")]
+            if packed != archive.read("SHA256SUMS").decode("utf-8").splitlines() or not set(packed) <= set(published):
+                raise ValueError("Packaged DLLs differ from the published hashes")
             if archive.testzip() is not None:
                 raise RuntimeError("Archive integrity check failed")
         temp.replace(target)
@@ -68,6 +86,21 @@ if __name__ == "__main__":
         developer.extend(kit.glob(pattern))
     developer.extend(kit / "native" / name for name in ("CMakeLists.txt", "TrollheimAPI.cmake", "README.txt", "enabled.txt"))
     tools = [p for p in (ROOT / "tools").iterdir() if p.suffix in {".py", ".lua", ".html"} and p.is_file()]
-    package("Runtime", runtime, ROOT / "docs/installation.md")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--sync-metadata", action="store_true", help="refresh the README version and tracked DLL checksums")
+    args = parser.parse_args()
     readme = ROOT / "README.md"
+    current = readme.read_text(encoding="utf-8")
+    heading = "# Sniccup's Trollheim Modding API "
+    if not current.startswith(heading):
+        raise ValueError("Missing release heading in README.md")
+    updated = heading + VERSION + "\n" + current.partition("\n")[2]
+    manifest = ROOT / "SHA256SUMS"
+    hashes = checksums(runtime + developer, ROOT)
+    if args.sync_metadata:
+        readme.write_bytes(updated.encode("utf-8"))
+        manifest.write_bytes(hashes.encode("utf-8"))
+    elif updated != current or not manifest.exists() or manifest.read_text(encoding="utf-8") != hashes:
+        raise ValueError("Release metadata is stale. Run with --sync-metadata and review the changes.")
+    package("Runtime", runtime, ROOT / "docs/installation.md")
     package("Developer-Kit", [*runtime, ROOT / ".luarc.json", *developer, *tools, *guide_files(readme)], readme)

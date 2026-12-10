@@ -6,6 +6,8 @@ For a Lua mod, call `api.settings.register` once in your mod's `Scripts/main.lua
 
 Mod IDs use up to 64 ASCII characters. Start with a letter and use letters, digits, underscores or hyphens after it. IDs are case-insensitive across the API. The menu shows the spelling from registration. Setting keys and choice IDs keep their case.
 
+Settings pages are shared between installed mods. A mod that knows a page ID can read its values or submit changes through the settings API. [Mod trust](installation.md#mod-trust)
+
 ## Register a page
 
 For a mod installed in `Mods/TrailMarkers`, this creates the section **Trail Markers (TrailMarkers)**.

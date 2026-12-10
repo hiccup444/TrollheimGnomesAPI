@@ -5,6 +5,12 @@ TrollheimHudNotifyV1 = api.hud.notify
 local worldBridge = require("TrollheimAPI.world_data").bridge
 TrollheimWorldDataV1 = worldBridge.call
 local scope = api.scope()
+if worldBridge.cleanup then
+    ExecuteInGameThreadWithDelay(1000, function()
+        local ok, err = pcall(worldBridge.cleanup)
+        if not ok then print("[TrollheimRuntime] World data cleanup failed: " .. tostring(err) .. "\n") end
+    end)
+end
 local source = debug.getinfo(1, "S").source:gsub("\\", "/")
 local mods = assert(source:match("^@(.*/)TrollheimRuntime/Scripts/main%.lua$"))
 local function address(obj) return obj and obj:GetAddress() or 0 end

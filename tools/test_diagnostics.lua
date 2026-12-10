@@ -1,4 +1,4 @@
-package.path = "Binaries/Win64/ue4ss/Mods/shared/?.lua;"..package.path
+package.path = "Binaries/Win64/ue4ss/Mods/shared/?.lua;Binaries/Win64/ue4ss/Mods/shared/?/?.lua;"..package.path
 local now, delayed, shared = 100, nil, {}
 os.clock = function() return now end
 ModRef = {
@@ -40,6 +40,22 @@ local mods,seconds=report.snapshot()
 local r=mods.NativeProbe
 assert(math.abs(r.observe.callbackMs-12)<0.001 and math.abs(r.observe.elapsedPeak-14)<0.001)
 assert(r.observe.errors==1 and r["inventory.summary"].entries==1 and math.abs(r["inventory.summary"].ms-2)<0.001)
+-- Exercise the installed facade and real nested helper, including the lower-level component call.
+package.preload.UEHelpers=function() return {} end
+local api=require("TrollheimAPI")
+local valid=function() return true end
+StaticFindObject=function() return {IsValid=valid} end
+local bag={IsValid=valid,GetItemCount=function() return 2 end,GetTotalWeight=function() return 3 end,
+    IsFull=function() return false end}
+local actor={IsValid=valid,GetComponentByClass=function() now=now+0.003; return bag end}
+assert(api.inventory.summary(actor).weight==3)
+tick()
+local facade=report.snapshot().PackProbe
+assert(facade["inventory.summary"].entries==1 and facade["inventory.summary"].calls==1)
+for _,name in ipairs({"components.backpack","component","resolve"}) do
+    assert(facade[name].calls==1 and (facade[name].entries or 0)==0,name)
+end
+assert(math.abs(facade.component.ms-3)<0.001 and (facade["inventory.summary"].ms or 0)<0.001)
 local summary=table.concat(report.lines(r,seconds),"\n")
 for _,text in ipairs({"Active subscriptions: 2","Sampling timers: 1","500","Pending writes: 1","50.0%","Long-running","same sample"}) do
     assert(summary:find(text,1,true),text)

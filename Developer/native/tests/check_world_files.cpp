@@ -86,6 +86,16 @@ void test(const fs::path& temp) {
         auto prepared = trollheim::world_files::prepare(root, b);
         check(prepared->path.parent_path() == fs::canonical(root) && read(root, "Example") == a,
               "Preparing bytes changed live data or wrote inside Staging");
+        const auto orphan = root / L".trollheim-write-4294967295-2.tmp";
+        const auto unrelated = root / L".trollheim-write-not-a-ticket.tmp";
+        const auto nested = stage / orphan.filename();
+        const auto folder = root / L".trollheim-write-4294967295-3.tmp";
+        set_bytes(orphan, "unfinished"); set_bytes(unrelated, "keep"); set_bytes(nested, "keep");
+        fs::create_directory(folder);
+        trollheim::world_files::sweep_orphans(root);
+        check(!fs::exists(orphan) && fs::exists(prepared->path) && fs::exists(unrelated) &&
+              fs::exists(nested) && fs::is_directory(folder), "Startup sweep selected the wrong files");
+        fs::remove(unrelated); fs::remove(nested); fs::remove(folder);
         commit(root, "Example", a, "other");
         rejects([&] { trollheim::world_files::publish(root, "Example", a, *prepared); },
                 "A delayed write overwrote a newer checkpoint");

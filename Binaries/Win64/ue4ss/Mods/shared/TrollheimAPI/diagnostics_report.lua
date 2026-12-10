@@ -128,7 +128,7 @@ end
 function report.export(folder)
     local mods,seconds=report.snapshot()
     if not next(mods) then return nil,"No samples to export yet" end
-    local lines={"Trollheim API 1.0.0 | mod performance diagnostics",os.date("Captured %Y-%m-%d %H:%M:%S"),
+    local lines={"Trollheim API "..require("TrollheimAPI.version").." | mod performance diagnostics",os.date("Captured %Y-%m-%d %H:%M:%S"),
         string.format("Capture length: %.1f seconds. Rates are capture averages.",seconds),
         "Measured API work only. Times exclude nested measured work. Shared sampler costs appear under their owning Lua state."}
     for _,id in ipairs(sorted(mods)) do

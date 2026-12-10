@@ -3,6 +3,7 @@
 #include <windows.h>
 #include "world_files.hpp"
 #include <atomic>
+#include <charconv>
 #include <mutex>
 #include <stdexcept>
 #include <system_error>
@@ -115,6 +116,56 @@ std::optional<std::string> read_file(const fs::path& path) {
 
 std::optional<std::string> read(const fs::path& root, std::string_view id) {
     return read_file(data_path(resolve_root(root), id));
+}
+
+static bool owner_exited(DWORD pid) {
+    HANDLE process = OpenProcess(SYNCHRONIZE, FALSE, pid);
+    if (!process) return GetLastError() == ERROR_INVALID_PARAMETER;
+    const auto status = WaitForSingleObject(process, 0);
+    CloseHandle(process);
+    return status == WAIT_OBJECT_0;
+}
+
+void sweep_orphans(const fs::path& root) {
+    if (!root.is_absolute() || root.filename() != L"SaveGames")
+        throw std::invalid_argument("Expected the game's absolute SaveGames directory");
+    if (!fs::exists(root)) return;
+    const auto resolved = fs::canonical(root);
+    directory(resolved);
+    for (const auto& entry : fs::directory_iterator(resolved)) {
+        const auto filename = entry.path().filename().native();
+        constexpr std::wstring_view prefix = L".trollheim-write-";
+        std::wstring_view name(filename);
+        if (name.size() <= prefix.size() + 4 || name.substr(0, prefix.size()) != prefix ||
+            name.substr(name.size() - 4) != L".tmp") continue;
+        name.remove_prefix(prefix.size());
+        name.remove_suffix(4);
+        if (name.find_first_not_of(L"0123456789-") != name.npos) continue;
+        const std::string digits(name.begin(), name.end());
+        const auto dash = digits.find('-');
+        if (dash == digits.npos || dash == 0 || dash + 1 == digits.size() ||
+            digits.front() == '0' || digits[dash + 1] == '0') continue;
+        const auto begin = digits.data(), end = begin + digits.size();
+        DWORD pid{};
+        unsigned long long sequence{};
+        const auto owner = std::from_chars(begin, begin + dash, pid);
+        const auto suffix = std::from_chars(begin + dash + 1, end, sequence);
+        if (owner.ec != std::errc{} || owner.ptr != begin + dash ||
+            suffix.ec != std::errc{} || suffix.ptr != end) continue;
+
+        if (!owner_exited(pid)) continue;
+        // Pin the entry and recheck in case Windows recycled the PID between checks.
+        Handle file(CreateFileW(entry.path().c_str(), DELETE | FILE_READ_ATTRIBUTES, FILE_SHARE_READ,
+            nullptr, OPEN_EXISTING, FILE_FLAG_OPEN_REPARSE_POINT, nullptr));
+        if (file.value == INVALID_HANDLE_VALUE) continue;
+        BY_HANDLE_FILE_INFORMATION info{};
+        if (!GetFileInformationByHandle(file.value, &info) ||
+            (info.dwFileAttributes & (FILE_ATTRIBUTE_REPARSE_POINT | FILE_ATTRIBUTE_DIRECTORY))) continue;
+        if (!owner_exited(pid)) continue;
+        FILE_DISPOSITION_INFO disposition{TRUE};
+        if (!SetFileInformationByHandle(file.value, FileDispositionInfo, &disposition, sizeof(disposition)))
+            fail("Remove orphaned world data temporary file");
+    }
 }
 
 Prepared::Prepared(fs::path file) : path(std::move(file)) {}

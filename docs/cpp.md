@@ -2,6 +2,8 @@
 
 Start with [example.cpp](../Developer/native/example.cpp). It resolves game functions after Unreal initializes and writes the result to `UE4SS.log`. A native-only mod needs the Trollheim UE4SS loader. To put settings in the game menu, use the [C++ settings guide and working example](cpp-settings.md).
 
+World, controller, pawn and component pointers in an observer callback are borrowed. Never retain their addresses across callbacks or pass them to a worker. Read the current `Context` each time, even when `world_changed` is false. Copy the values you need from `Frame`. [Gameplay observers](observing-gameplay.md)
+
 ## Build and install the example
 
 Follow the [Developer Quickstart](developer-quickstart.md) to install the compiler, link your Epic and GitHub accounts and fetch the pinned Unreal submodule. For a gameplay DLL that follows the player, start with [NativePartyReport](observing-gameplay.md).

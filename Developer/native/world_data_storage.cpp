@@ -56,6 +56,18 @@ int run(lua_State* state, Fn fn) {
 }
 }
 
+extern "C" __declspec(dllexport) int SweepWorldDataV1(lua_State* state) {
+    Lua lua(state);
+    try {
+        if (!lua.is_string()) throw std::invalid_argument("Missing save directory");
+        files::sweep_orphans(std::filesystem::u8path(lua.get_string()));
+        lua.set_bool(true);
+        return 1;
+    } catch (const std::exception& error) {
+        lua.set_nil(); lua.set_string(error.what()); return 2;
+    }
+}
+
 extern "C" __declspec(dllexport) int ReadWorldDataV1(lua_State* state) {
     return run(state, [](Lua& lua, const auto& root, const auto& id) {
         const auto bytes = trollheim::world_files::read(root, id);

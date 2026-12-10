@@ -1,5 +1,5 @@
 local api = require("TrollheimAPI.gameplay")
-api.version = "1.0.0"
+api.version = require("TrollheimAPI.version")
 api.referenceBuild = 27233514
 api.checkRequirements = require("TrollheimAPI.requirements")(api)
 api.settings = require("TrollheimAPI.settings")

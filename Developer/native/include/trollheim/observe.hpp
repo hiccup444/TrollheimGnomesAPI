@@ -13,6 +13,7 @@ namespace RC { struct CStringView; namespace LuaMadeSimple { class Lua; } namesp
 namespace trollheim::gameplay {
 enum class Phase { awaiting_world, awaiting_controller, awaiting_player, ready };
 
+// Pointers are borrowed for this callback only. Read the new context on every frame.
 struct Context {
     RC::Unreal::UObject *world, *controller, *pawn;
     std::map<std::string, RC::Unreal::UObject*> components;

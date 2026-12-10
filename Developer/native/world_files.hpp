@@ -9,6 +9,7 @@
 namespace trollheim::world_files {
 inline constexpr size_t max_bytes = 256 * 1024;
 std::optional<std::string> read(const std::filesystem::path& root, std::string_view id);
+void sweep_orphans(const std::filesystem::path& root);
 struct Prepared {
     explicit Prepared(std::filesystem::path path);
     ~Prepared();

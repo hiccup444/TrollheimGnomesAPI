@@ -20,6 +20,14 @@ The runtime adds these three folders under `Binaries/Win64/ue4ss/Mods`. UE4SS an
 
 ![File Explorer showing shared, TrollheimModSettings and TrollheimRuntime in Mods](images/installed-folders.png)
 
+## Verify a DLL
+
+Each ZIP includes a `SHA256SUMS` file. From the extracted folder, run `Get-FileHash -Algorithm SHA256 .\Binaries\Win64\ue4ss\Mods\TrollheimRuntime\Scripts\WorldData.dll` in PowerShell and compare the result with the entry for that exact path in the repository's release commit. Each example DLL is named `main.dll`, so include its mod folder when looking up its hash.
+
+## Mod trust
+
+Install mods from authors you trust. UE4SS mods run inside the game with access to files your account can read or write. A mod ID selects a world-data file or settings page. Other installed mods can use that same ID to read or change it. Keep credentials and other secrets outside world data and mod settings.
+
 ## Change a mod's settings
 
 Open **Settings > Mods**. Choose **Performance diagnostics** at the top to record API activity. Each section shows the mod's title and its internal ID in parentheses. Click a checkbox, click the arrows beside a choice, or drag a slider. Edits save automatically on this PC.

@@ -4,6 +4,10 @@ Use world data for progress that belongs to the host's world. A quest counter, a
 
 Trollheim saves your data with its next manual save or autosave. Loading an older slot or restoring a backup that includes the slot folder also restores the values from that point. A new world, or a save made before the mod was installed, starts with no entries.
 
+World data is shared with trusted mods on the host. Any installed mod can open another mod's ID and read or overwrite its entries. [Mod trust](installation.md#mod-trust)
+
+Each immediate read or write reads and decodes the current document, up to 256 KiB. For a HUD or another per-frame feature, load the values once when the world becomes ready, keep them in memory and release them on leave. Use `readMany` in Lua or `read_many` in C++ for a single consistent read of several keys. [Buffer frequent changes](#buffer-frequent-changes) and flush at a checkpoint.
+
 ## Save and load data
 
 Both examples write a flag on the first visit. Save the world, reload the same slot and look for `[CampJournal] Welcome back.` in `UE4SS.log`.
@@ -183,6 +187,8 @@ The API uses the save directory reported by the game, including a relocated Save
 - Ordinary reads and immediate writes are synchronous. Buffer frequent samples and use a background flush for routine checkpoints.
 
 The JSON codec uses Lunajson 1.2.4. The bundled parser rejects duplicate object keys and out-of-range integer literals and limits nesting. The encoder and decoder include the upstream MIT license. [Lunajson](https://github.com/grafi-tt/lunajson/tree/1.2.4)
+
+On startup the runtime checks the game's SaveGames folder for temporary writes left by an exited process. It skips files whose owner is still running or whose process status Windows cannot verify.
 
 #### When a mod's data is damaged
 

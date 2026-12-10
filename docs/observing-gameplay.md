@@ -47,7 +47,7 @@ void on_sample(const Context& context, const Frame& frame) {
 }
 ```
 
-The [public header](../Developer/native/include/trollheim/observe.hpp) defines every field. `Context` carries borrowed `UObject*` pointers for the world, controller, playable pawn and requested components. Use them during the callback. `Frame` owns the names, coordinates, counts and flags and can be copied safely.
+The [public header](../Developer/native/include/trollheim/observe.hpp) defines every field. `Context` carries borrowed `UObject*` pointers for the world, controller, playable pawn and requested components. Never keep these addresses across callbacks, even when `world_changed` is false. A respawn can replace the pawn in the same world. `Frame` owns the names, coordinates, counts and flags and can be copied safely.
 
 ## Choose what to sample
 

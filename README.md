@@ -6,6 +6,8 @@ I made this kit for people writing mods for Trollheim: Gnomes. Lua and C++ mods 
 
 If you're installing someone else's mod, get the **Runtime** ZIP. If you're writing one, get the **Developer Kit** ZIP. It includes the runtime, the [example mods](docs/examples.md) and the [C++ project](Developer/native).
 
+You can verify each prebuilt DLL against the [SHA-256 checksums](SHA256SUMS).
+
 ## Why should I use this?
 
 Without a shared API, every mod developer may implement their own polling, reflection lookups, player tracking, inventory monitoring and event hooks. Individually, those implementations might be inexpensive, but the overhead would accumulate as players install more mods.
@@ -65,7 +67,7 @@ Each call to `api.observe()`, `api.onPlayerReady()` or `api.watchWorld()` also s
 
 ## Planned features
 
-I plan to add these features after 1.0.0.
+I plan to add these features after the initial release.
 
 - **Custom content.** Lua and C++ mods will be able to register custom items, buildings and cosmetics.
 - **Multiplayer mod compatibility.** Mod authors will be able to flag mods that everyone in a lobby should have. Guests with the API will see any missing mods or version mismatches after joining and can choose to stay or leave.

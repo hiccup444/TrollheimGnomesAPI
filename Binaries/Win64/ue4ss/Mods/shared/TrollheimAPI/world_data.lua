@@ -41,15 +41,25 @@ local function loadStorage()
     reader = assert(package.loadlib(dll, "ReadWorldDataV1"))
     writer = assert(package.loadlib(dll, "CommitWorldDataV1"))
 end
+local function saveRoot()
+    if not core.live(library) then library = api.resolve("/Script/OLSaveLoad.Default__OL_SaveBlueprintFunctionLibrary") end
+    if not library then error("Native save directory is unavailable", 0) end
+    local root = library:GetSaveGameDirectory():ToString():gsub("[/\\]+$", "")
+    if root == "" then error("Native save directory is unavailable", 0) end
+    return root
+end
+
+function bridge.cleanup()
+    local sweep = assert(package.loadlib(folder .. "TrollheimRuntime/Scripts/WorldData.dll", "SweepWorldDataV1"))
+    assert(sweep(saveRoot()))
+end
+
 local function snapshot()
     local world, barrier = hostWorld()
     if not world then current = nil; return nil, barrier end
     if current and core.weakMatches(current.world, world) and core.weakMatches(current.barrier, barrier) then return current end
     current = nil
-    if not core.live(library) then library = api.resolve("/Script/OLSaveLoad.Default__OL_SaveBlueprintFunctionLibrary") end
-    if not library then error("Native save directory is unavailable", 0) end
-    local root = library:GetSaveGameDirectory():ToString():gsub("[/\\]+$", "")
-    if root == "" then error("Native save directory is unavailable", 0) end
+    local root = saveRoot()
     current = {world=pin(world), barrier=pin(barrier), root=root}
     return current
 end
