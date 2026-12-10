@@ -11,28 +11,16 @@ Use `onReady` to load your data once per restored host world. It takes your inst
 ```lua
 local api = require("TrollheimAPI")
 
-local stop, subscribeError = api.worldData.onReady("CampJournal", function(store)
-    local count, err = store:read("crafts")
+local stop, reason = api.worldData.onReady("CampJournal", function(store)
+    local saved, err = store:read("crafts")
     if err then error(err) end
-    if count == nil then count = 0 end
-    if math.type(count) ~= "integer" or count < 0 or count == math.maxinteger then
-        error("Invalid saved craft count")
-    end
-    local stopCrafts, reason = api.events.onCrafted(function(station)
-        if not station:HasAuthority() or count == math.maxinteger then return end
-        local ok, writeError = store:write("crafts", count + 1)
-        if ok then count = count + 1
-        else print("[CampJournal] " .. writeError .. "\n") end
-    end)
-    assert(stopCrafts, reason)
-    return stopCrafts
+    if saved ~= nil then print("[CampJournal] Restored craft count: " .. tostring(saved) .. "\n") end
 end)
-if stop then
-    ModRef.OnUnload = stop
-else
-    print("[CampJournal] " .. subscribeError .. "\n")
-end
+if stop then ModRef.OnUnload = stop
+else print("[CampJournal] " .. tostring(reason) .. "\n") end
 ```
+
+For a working example, copy [CampJournal](../Developer/examples/CampJournal) into `ue4ss/Mods` on the host. Enter a world and complete a craft. Search `UE4SS.log` for `[CampJournal] Recorded craft`, save, and reload that slot. The example restores the count and the time of the last craft together. Guest-started crafts count once when the host receives the completion.
 
 | Call | Result |
 | --- | --- |
@@ -75,7 +63,7 @@ Every change succeeds together. A repeated removal key, a key in both lists, an 
 
 ## C++
 
-Link your DLL to [Trollheim::WorldData](cpp.md#link-the-kit-to-your-own-mod) and include [world_data.hpp](../Developer/native/include/trollheim/world_data.hpp). The `Client` constructor takes a mod ID, an optional ready callback and an optional leave callback. Keep the client in your `CppUserModBase` class. Pass the name and main Lua instance from each UE4SS start and stop callback. If an older runtime stops after a replacement has attached, the replacement keeps its world store and watcher.
+Link your DLL to [Trollheim::WorldData](cpp.md#link-the-kit-to-your-own-mod) and include [world_data.hpp](../Developer/native/include/trollheim/world_data.hpp). The `Client` constructor takes a mod ID, an optional ready callback and an optional leave callback. Keep the client in your `CppUserModBase` class. Pass the name and main Lua instance from each UE4SS start and stop callback. A client attached later can use the same live runtime on the game thread. A watcher attached in an already-restored world receives ready on the next readiness check. If an older runtime stops after a replacement has attached, the replacement keeps its world store and watcher.
 
 ```cpp
 #include <Mod/CppUserModBase.hpp>
@@ -110,7 +98,7 @@ public:
 };
 ```
 
-One client per mod DLL can register ready and leave callbacks. Ready runs on the game thread. Calling `data.stop_watching()` ends the subscription. During native stop, detach or destruction, leave can run synchronously on the caller's thread. Limit it to releasing your own state and synchronize that state if other threads use it. Stop the watcher before destroying any members its callbacks capture. For one-off access without a subscription, construct a client with only its ID and call `data.open()` from a game-thread callback.
+One client per mod DLL can register ready and leave callbacks. Ready runs on the game thread. Calling `data.stop_watching()` ends the subscription and frees that slot for another client, even if you keep the old client for one-off reads. During native stop, detach or destruction, leave can run synchronously on the caller's thread. Limit it to releasing your own state and synchronize that state if other threads use it. Stop the watcher before destroying any members its callbacks capture. For one-off access without a subscription, construct a client with only its ID and call `data.open()` from a game-thread callback.
 
 `Store::read_json(key)` returns `std::optional<std::string>`. An absent value returns `std::nullopt`. JSON null returns the text `"null"`. Use `write_json(key, text)` to replace a value and `remove(key)` to clear it. Operations throw on failure, including calls from the wrong thread, after travel or after TrollheimRuntime stops. Catch errors in your own callbacks and keep existing progress if a read fails.
 
