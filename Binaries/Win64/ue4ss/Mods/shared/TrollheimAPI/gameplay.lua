@@ -64,6 +64,48 @@ function API.construction.mode(builder)
 end
 
 API.quests = {}
+---@class TrollheimTrackedQuest
+---@field tag string Quest gameplay tag.
+---@field title? string Title in the player's language.
+---@field active? boolean
+---@field completed? boolean
+---@field readyForTurnIn? boolean
+
+---@class TrollheimQuestSnapshot
+---@field tracked? TrollheimTrackedQuest The quest selected in the journal.
+
+---@param world any
+---@return TrollheimQuestSnapshot? snapshot
+function API.quests.snapshot(world)
+    if not live(world) then return nil end
+    local worlds = core.definition("/Script/VallhundGame.Default__OL_WorldFunctionLibrary")
+    if not worlds or not worlds:IsInMainLevel(world) then return nil end
+    local subsystem = API.worldSubsystem(world, "/Script/SaltyQuestEditorRuntime.OL_QuestStateSubsystem")
+    if not subsystem or not subsystem.bQuestsLoaded then return nil end
+    local state
+    if not subsystem.bInitialized then
+        -- Guest subsystems receive quest state without setting the host initialization flag.
+        state = live(subsystem:GetQuestReplicationActor(world))
+        if not state then return nil end
+    end
+    local tag = subsystem:GetCurrentlyTrackedQuest()
+    local name = tag.TagName:ToString()
+    if name == "None" or name == "" then return {} end
+    local quest = {tag=name}
+    local asset = live(subsystem:GetQuestAssetByTag(tag))
+    if asset then
+        local title = asset:GetQuestName():ToString()
+        if title ~= "" then quest.title = title end
+    end
+    state = state or live(subsystem:GetQuestReplicationActor(world))
+    if state then
+        quest.active = state:IsQuestActive(tag)
+        quest.completed = state:IsQuestCompleted(tag)
+        quest.readyForTurnIn = state:IsQuestReadyForTurnIn(tag)
+    end
+    return {tracked=quest}
+end
+
 -- A false answer means the provider exists and dialogue will not progress a quest.
 function API.quests.wouldTalkProgress(providerActor, world)
     local component = API.components.quests(providerActor)

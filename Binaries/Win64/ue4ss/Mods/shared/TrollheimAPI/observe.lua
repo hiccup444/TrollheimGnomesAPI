@@ -1,14 +1,42 @@
 local api = require("TrollheimAPI.gameplay")
 require("TrollheimAPI.lifecycle")
 
-local same = require("TrollheimAPI.core").sameObject
+local track = require("TrollheimAPI.core").trackObject
 
-return function(options, sample)
+---@class TrollheimObserveOptions
+---@field intervalMs? integer Milliseconds between samples, default 500.
+---@field alive? boolean
+---@field timeOfDay? boolean
+---@field inventory? boolean
+---@field party? boolean
+---@field partyChanges? boolean
+---@field map? boolean
+---@field components? string[]
+---@field quests? boolean Include the selected journal quest.
+
+---@class TrollheimGameplayFrame
+---@field session {phase:string, world?:any, controller?:any, pawn?:any}
+---@field worldChanged boolean
+---@field playerChanged boolean
+---@field authority? boolean
+---@field alive? boolean
+---@field timeOfDay? TrollheimTimeOfDay
+---@field inventory? {count:integer, weight:number, full:boolean}
+---@field players? {name:string, id?:integer, isLocal?:boolean, position?:{X:number,Y:number,Z:number}, uv?:{X:number,Y:number}}[]
+---@field partyChanged? boolean
+---@field components? table<string, any>
+---@field quests? TrollheimQuestSnapshot
+
+---@param options TrollheimObserveOptions
+---@param sample fun(frame:TrollheimGameplayFrame)
+---@return fun()
+local function observe(options, sample)
     assert(type(options) == "table" and type(sample) == "function", "expected options and a sample callback")
     local interval = options.intervalMs or 500
     assert(math.type(interval) == "integer" and interval > 0, "expected a positive interval in milliseconds")
     local wantPack, wantMap = options.inventory, options.map
     local wantAlive, wantTime = options.alive, options.timeOfDay
+    local wantQuests = options.quests
     local wantParty = options.party or wantMap
     local trackParty = options.partyChanges and require("TrollheimAPI.party_changes")()
     local components = {}
@@ -27,13 +55,18 @@ return function(options, sample)
         if stopped then return end
         local ok, message = pcall(function()
             local s = api.session()
-            local worldChanged = lastPhase == nil or not same(lastWorld, s.world)
+            local worldChanged, controllerChanged, pawnChanged
+            lastWorld, worldChanged = track(lastWorld, s.world)
+            lastController, controllerChanged = track(lastController, s.controller)
+            lastPawn, pawnChanged = track(lastPawn, s.pawn)
+            worldChanged = worldChanged or lastPhase == nil
             local frame = {session=s, worldChanged=worldChanged, playerChanged=worldChanged
-                or not same(lastController, s.controller) or not same(lastPawn, s.pawn) or s.phase ~= lastPhase}
-            lastWorld, lastController, lastPawn, lastPhase = s.world, s.controller, s.pawn, s.phase
+                or controllerChanged or pawnChanged or s.phase ~= lastPhase}
+            lastPhase = s.phase
             if s.phase == "ready" then
                 if wantAlive then frame.alive = not s.pawn:GetIsDead() end
                 if wantTime then frame.timeOfDay = api.time.snapshot(s.world) end
+                if wantQuests then frame.quests = api.quests.snapshot(s.world) end
                 local state = s.world.GameState
                 if state and state:IsValid() then frame.authority = state:HasAuthority() end
                 if next(components) then
@@ -67,3 +100,5 @@ return function(options, sample)
     end)
     return stop
 end
+
+return observe

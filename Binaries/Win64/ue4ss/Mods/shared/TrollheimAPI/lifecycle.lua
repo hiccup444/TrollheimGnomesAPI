@@ -1,5 +1,5 @@
 local core = require("TrollheimAPI.core")
-local API, same = core.api, core.sameObject
+local API = core.api
 
 -- A controller can possess a loading pawn before the player's gnome is available.
 function API.session()
@@ -19,10 +19,10 @@ function API.onPlayerReady(enter, intervalMs)
     assert(type(enter) == "function", "expected a setup callback")
     local delay = intervalMs or 500
     assert(math.type(delay) == "integer" and delay > 0, "expected a positive interval")
-    local previous, teardown, stopped
+    local worldRef, controllerRef, pawnRef, teardown, stopped
     local function leave()
         local cleanup = teardown
-        previous, teardown = nil, nil
+        worldRef, controllerRef, pawnRef, teardown = nil, nil, nil, nil
         if cleanup then
             local ok, err = pcall(cleanup)
             if not ok then print("[TrollheimAPI] Player cleanup failed: " .. tostring(err) .. "\n") end
@@ -32,11 +32,14 @@ function API.onPlayerReady(enter, intervalMs)
         if stopped then return end
         local session = API.session()
         if session.phase ~= "ready" then leave(); return end
-        if previous and same(previous.world, session.world) and same(previous.controller, session.controller)
-            and same(previous.pawn, session.pawn) then return end
+        if core.weakMatches(worldRef, session.world) and core.weakMatches(controllerRef, session.controller)
+            and core.weakMatches(pawnRef, session.pawn) then return end
         leave()
         if stopped then return end
-        previous = session
+        worldRef = core.weakObject(session.world)
+        controllerRef = core.weakObject(session.controller)
+        pawnRef = core.weakObject(session.pawn)
+        if not (worldRef and controllerRef and pawnRef) then return end
         local ok, result = pcall(enter, session)
         if not ok then
             print("[TrollheimAPI] Player setup failed: " .. tostring(result) .. "\n")
@@ -81,8 +84,10 @@ function API.watchWorld(callback, intervalMs)
     local handle = LoopInGameThreadWithDelay(delay, function()
         if not active then return end
         local world = API.world()
-        if not initialized or not same(previous, world) then
-            previous, initialized = world, true
+        local changed
+        previous, changed = core.trackObject(previous, world)
+        if not initialized or changed then
+            initialized = true
             callback(world)
         end
     end)

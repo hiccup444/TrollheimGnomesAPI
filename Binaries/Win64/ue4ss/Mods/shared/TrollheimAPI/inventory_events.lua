@@ -23,9 +23,11 @@ local function sample()
     -- Unreal advances this counter on local edits and received fast-array deltas.
     local revision = bag.InventoryList.ArrayReplicationKey
     assert(math.type(revision) == "integer", "Backpack replication revision is unavailable")
-    local changed = revision ~= previousRevision and core.sameObject(previousPawn, pawn)
-        and core.sameObject(previousBag, bag)
-    previousPawn, previousBag, previousRevision = pawn, bag, revision
+    local pawnChanged, bagChanged
+    previousPawn, pawnChanged = core.trackObject(previousPawn, pawn)
+    previousBag, bagChanged = core.trackObject(previousBag, bag)
+    local changed = revision ~= previousRevision and not pawnChanged and not bagChanged
+    previousRevision = revision
     if not changed then return end
 
     -- A callback can stop another listener or register a new one.

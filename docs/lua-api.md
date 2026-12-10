@@ -2,6 +2,8 @@
 
 Load the library with `local api = require("TrollheimAPI")`. Read or change live Unreal objects on the game thread. Get a fresh pawn after a respawn and a fresh world after travel.
 
+For periodic work, use `api.observe` or `LoopInGameThreadWithDelay`. This keeps the callback and its Unreal objects on the game thread. A `LoopAsync` that queues `ExecuteInGameThread` on every tick can overlap other callbacks in the same mod's Lua state.
+
 ## Wait for the player
 
 `api.session()` reports `awaiting_world`, `awaiting_controller`, `awaiting_player` or `ready`. A ready session gives you `world`, `controller` and the playable gnome in `pawn`.
@@ -30,6 +32,7 @@ For known components, use `api.components.NAME(actor)`. The available names are 
 | `api.crafting.process(station)` | The station's current crafting process, if one exists. |
 | `api.construction.mode(builder)` | The builder's current construction mode object, if active. |
 | `api.quests.wouldTalkProgress(providerActor, world)` | Whether talking to this provider advances a quest. Returns `nil` for a missing provider or world. |
+| `api.quests.snapshot(world)` | [Tracked quest](quests.md) with tag, title and replicated status when available. |
 
 Subscribe with `local stop, reason = api.crafting.onCrafted(function(station, component) ... end)`. Each completed craft observed on this machine queues one notification. The runtime checks the queue on the game thread every 50 ms and skips components destroyed before delivery. Call `stop()` to unsubscribe and discard queued events. If registration fails, the result is `nil, reason`. A subscriber that falls behind by more than 1,024 events stops with a message in UE4SS.log. Other subscribers keep receiving events. [CraftObserver example](../Developer/examples/CraftObserver/Scripts/main.lua)
 

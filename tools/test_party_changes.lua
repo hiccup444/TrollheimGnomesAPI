@@ -16,7 +16,7 @@ function StaticFindObject(path) return classes[path] end
 classes["/Script/Engine.Default__KismetSystemLibrary"] = object(1, {
     Conv_ObjectToSoftObjectReference=function(_, value)
         return {GetWeakPtr=function()
-            pins = pins + 1
+            if value.GetPlayerName then pins = pins + 1 end
             return {Get=function()
                 if slots[value:GetAddress()] == value then return value end
             end}
@@ -57,21 +57,21 @@ tick()
 assert(not frame.players and frame.partyChanged == nil and scans == 0)
 session.world = room
 tick()
-assert(#frame.players == 1 and frame.partyChanged == true and pins == 2)
+assert(#frame.players == 1 and frame.partyChanged == true and pins == 1)
 tick()
-assert(frame.partyChanged == false and pins == 2)
+assert(frame.partyChanged == false and pins == 1)
 members = {first,second}
 tick()
-assert(frame.partyChanged and #frame.players==2 and pins==3)
+assert(frame.partyChanged and #frame.players==2 and pins==2)
 assert(frame.players[1].name==frame.players[2].name and not frame.players[2].position)
 members = {second,first}
 first.PlayerId, second.PlayerId, second.label = 15,15,"Twig"
 session.phase, session.pawn = "ready", object(12)
 tick()
-assert(frame.partyChanged==false and frame.players[1].id==nil and pins==3)
+assert(frame.partyChanged==false and frame.players[1].id==nil and pins==2)
 second.PlayerId, session.pawn = 16,object(13)
 tick()
-assert(frame.playerChanged and frame.partyChanged==false and frame.players[1].id==16 and pins==3)
+assert(frame.playerChanged and frame.partyChanged==false and frame.players[1].id==16 and pins==2)
 session.phase, session.pawn = "awaiting_player", nil
 members = {second,false}
 tick()
@@ -81,19 +81,19 @@ room.GameState = nil; tick()
 assert(frame.partyChanged==nil and frame.players==nil)
 room.GameState, members = gs, {second, first}
 tick()
-assert(frame.partyChanged==false and pins==3)
+assert(frame.partyChanged==false and pins==2)
 -- Restore a new player state into the same address between samples.
 first = player(10,15)
 members = {first,second}
 tick()
-assert(frame.partyChanged and pins==4)
+assert(frame.partyChanged and pins==3)
 members={first}; tick()
-assert(frame.partyChanged and #frame.players==1 and pins==4)
+assert(frame.partyChanged and #frame.players==1 and pins==3)
 members={}; tick(); assert(frame.partyChanged and #frame.players==0)
 tick(); assert(frame.partyChanged==false)
 -- A new world can also reuse its predecessor's address with an identical roster.
 session.world = object(4,{main=true, GameState=gameState(7)})
-tick(); assert(frame.partyChanged and pins==5)
+tick(); assert(frame.worldChanged and frame.partyChanged and pins==3)
 session.world = menu
 tick(); assert(frame.partyChanged==nil and not frame.players)
 local before = samples

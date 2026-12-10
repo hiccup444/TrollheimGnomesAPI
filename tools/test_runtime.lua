@@ -1,8 +1,10 @@
 -- Run with Lua 5.4 from the project root. Fixtures model UE4SS objects, not game logic.
 local folder = "Binaries/Win64/ue4ss/Mods/shared/"
 package.path = folder .. "?.lua;" .. folder .. "?/?.lua;" .. package.path
+local slots = {}
 local function object(values)
     local obj = values or {}
+    if obj.id then slots[obj.id] = obj end
     function obj:IsValid() return not self.expired end
     function obj:GetAddress() return self.id end
     return obj
@@ -10,6 +12,11 @@ end
 local missing = object({expired = true})
 local current, scheduled, loop, registered, stops = nil, nil, nil, nil, 0
 local defs = {}
+defs["/Script/Engine.Default__KismetSystemLibrary"] = object({Conv_ObjectToSoftObjectReference=function(_, o)
+    return {GetWeakPtr=function() return {Get=function()
+        if not o.id or slots[o.id] == o then return o end
+    end} end}
+end})
 local values, commands = {}, {}
 ModRef = {
     GetSharedVariable = function(_, k) return values[k] end,
@@ -133,7 +140,7 @@ local fn="/Script/Angelscript.CraftingComponent:OnItemCrafted"
 assert(not api.hook(fn,function() end))
 defs[fn]=object()
 local off=assert(api.hook(fn,function() end));off();off();assert(not registered)
-current.expired=true;current=object({id=1,GameState=state});loop()
+current=object({id=1,GameState=state});loop()
 current=nil;loop();cancel();cancel()
 current=object({id=7});loop();current=nil
 assert(stops==1 and table.concat(changes,",")=="none,1,1,none")
@@ -157,12 +164,17 @@ local firstPawn = pawn
 pawn = object({id=9, IsA=firstPawn.IsA})
 loop()
 assert(entries == 2 and exits == 1)
+pawn = object({id=9, IsA=firstPawn.IsA})
+loop()
+assert(entries == 3 and exits == 2)
 pawn = firstPawn
 current = nil
 loop(); stopReady(); stopReady()
-assert(exits == 2)
+assert(exits == 3)
 local asset="/Game/Example.BP_Example"
 function LoadAsset(p) assert(p==asset);defs[p.."_C"]=object() end
+assert(api.assets.blueprintClass(asset)==defs[asset.."_C"])
+defs[asset.."_C"] = object()
 assert(api.assets.blueprintClass(asset)==defs[asset.."_C"])
 dofile("Developer/examples/PackReport/Scripts/main.lua")
 keys[Key.F7]();scheduled()
@@ -177,15 +189,18 @@ local reported = false
 local station = object({GetFullName = function() reported = true; return "TestStation" end})
 local crafting = object({GetOwner = function() return station end})
 local queue, closed = {}, 0
-defs[fn].id = 15
-crafting.id, station.expired = 22, false
+local consumed = 0
+function IsInGameThread() return true end
+defs[fn] = object({id=15})
+crafting.id, slots[22] = 22, crafting
 defs["/Game/Station.Component"] = crafting
 local exports = {
-    Subscribe=function(address) assert(address == 15); return 3 end,
+    Subscribe=function(address) assert(address == 15); consumed=0; return 3,0 end,
+    Produced=function(id) assert(id==3); return consumed + #queue end,
     NextEvent=function(id)
         assert(id == 3)
         local e=table.remove(queue,1)
-        if e then return table.unpack(e) end
+        if e then consumed=consumed+1; return table.unpack(e) end
     end,
     Unsubscribe=function(id) assert(id == 3); closed=closed+1 end
 }

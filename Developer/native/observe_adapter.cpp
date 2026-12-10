@@ -27,6 +27,11 @@ std::optional<double> coordinate(const Lua& lua) {
     if (lua.is_bool()) { (void)lua.get_bool(); return {}; }
     return lua.get_number();
 }
+std::optional<bool> optional_flag(const Lua& lua) {
+    const auto value = lua.get_integer();
+    if (value < 0) return {};
+    return value != 0;
+}
 }
 
 namespace trollheim::gameplay {
@@ -74,7 +79,8 @@ extern "C" __declspec(dllexport) int TrollheimObserveOptionsV1(lua_State* state)
     lua.set_bool(true); // Include session ID and local ownership in roster rows.
     lua.set_bool(options.time_of_day);
     lua.set_bool(options.party_changes);
-    return 9;
+    lua.set_bool(options.quests);
+    return 10;
 }
 
 extern "C" __declspec(dllexport) int TrollheimObserveFrameV1(lua_State* state) {
@@ -84,7 +90,8 @@ extern "C" __declspec(dllexport) int TrollheimObserveFrameV1(lua_State* state) {
     try {
         const auto count = lua.get_stack_size();
         const auto base = 11 + static_cast<int>(options.components.size())
-            + (options.alive ? 1 : 0) + (options.time_of_day ? 3 : 0) + (options.party_changes ? 1 : 0);
+            + (options.alive ? 1 : 0) + (options.time_of_day ? 3 : 0) + (options.party_changes ? 1 : 0)
+            + (options.quests ? 6 : 0);
         constexpr int player_fields = 8;
         if (count < base || (count-base)%player_fields != 0) throw std::invalid_argument("Invalid gameplay frame");
         Frame f{};
@@ -108,6 +115,19 @@ extern "C" __declspec(dllexport) int TrollheimObserveFrameV1(lua_State* state) {
         if (options.party_changes) {
             const auto changed = lua.get_integer();
             if (changed >= 0) f.party_changed = changed != 0;
+        }
+        if (options.quests) {
+            const bool available = lua.get_bool();
+            TrackedQuest tracked{std::string(lua.get_string())};
+            std::string title(lua.get_string());
+            if (!title.empty()) tracked.title = std::move(title);
+            tracked.active = optional_flag(lua);
+            tracked.completed = optional_flag(lua);
+            tracked.ready_for_turn_in = optional_flag(lua);
+            if (available) {
+                f.quests.emplace();
+                if (!tracked.tag.empty()) f.quests->tracked = std::move(tracked);
+            }
         }
         for (const auto& name : options.components) {
             if (auto* component = object(lua)) context.components.emplace(name, component);

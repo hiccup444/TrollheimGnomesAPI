@@ -6,19 +6,23 @@ local scope = api.scope()
 local source = debug.getinfo(1, "S").source:gsub("\\", "/")
 local mods = assert(source:match("^@(.*/)TrollheimRuntime/Scripts/main%.lua$"))
 local function address(obj) return obj and obj:GetAddress() or 0 end
+local function flag(value)
+    if value == nil then return -1 end
+    return value and 1 or 0
+end
 
 local function attach(id)
     assert(id:match("^[A-Za-z][A-Za-z0-9_%-]*$"), "invalid native observer ID")
     local path = mods .. id .. "/dlls/main.dll"
     local options = assert(package.loadlib(path, "TrollheimObserveOptionsV1"))
     local deliver = assert(package.loadlib(path, "TrollheimObserveFrameV1"))
-    local ms, pack, party, map, requested, alive, playerIdentity, timeOfDay, partyChanges = options()
+    local ms, pack, party, map, requested, alive, playerIdentity, timeOfDay, partyChanges, quests = options()
     assert(ms, pack)
     local names = {}
     for name in requested:gmatch("%S+") do names[#names+1] = name end
     local stop
     stop = api.observe({intervalMs=ms, inventory=pack, party=party, map=map, components=names,
-                        alive=alive, timeOfDay=timeOfDay, partyChanges=partyChanges}, function(frame)
+                        alive=alive, timeOfDay=timeOfDay, partyChanges=partyChanges, quests=quests}, function(frame)
         local s, inv = frame.session, frame.inventory
         local args = {s.phase, frame.worldChanged, frame.playerChanged, address(s.world),
             address(s.controller), address(s.pawn), frame.authority == nil and -1 or (frame.authority and 1 or 0),
@@ -32,6 +36,16 @@ local function attach(id)
         end
         if partyChanges then
             args[#args+1] = frame.partyChanged == nil and -1 or (frame.partyChanged and 1 or 0)
+        end
+        if quests then
+            local snapshot = frame.quests
+            local tracked = snapshot and snapshot.tracked
+            args[#args+1] = snapshot ~= nil
+            args[#args+1] = tracked and tracked.tag or ""
+            args[#args+1] = tracked and tracked.title or ""
+            args[#args+1] = flag(tracked and tracked.active)
+            args[#args+1] = flag(tracked and tracked.completed)
+            args[#args+1] = flag(tracked and tracked.readyForTurnIn)
         end
         for _, name in ipairs(names) do
             args[#args+1] = address(frame.components and frame.components[name])

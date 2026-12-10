@@ -56,6 +56,7 @@ The [public header](../Developer/native/include/trollheim/observe.hpp) defines e
 | Interval | Defaults to 500 ms. Use `intervalMs` in Lua or `interval_ms` in C++. Short transitions between samples can be missed. |
 | `alive` | Optional boolean for the local gnome. A dead gnome can remain possessed through the respawn screen. |
 | `timeOfDay` (C++ `time_of_day`) | Replicated day count, fraction of the day and day length. Available on the host and on clients once the clock starts. |
+| `quests` | [Currently tracked quest](quests.md) with tag, localized title and optional status flags. An available snapshot can have no selection. |
 | `inventory` | Local item count, weight and full flag. Absent until an inventory exists. |
 | `party` | Non-bot players with a display name, optional session-local `id`, optional local ownership flag (`isLocal` in Lua, `is_local` in C++) and position when their pawn is available. |
 | `partyChanges` (C++ `party_changes`) | Includes the party and tells you when the set of replicated player states changes. Works on hosts and guests, including while the local gnome is respawning. |

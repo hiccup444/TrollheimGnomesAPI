@@ -34,7 +34,10 @@ local api = {
     scope=dofile(lib.."scope.lua")
 }
 local function live(o) return o and o:IsValid() and o or nil end
-package.loaded["TrollheimAPI.core"] = {live=live, sameObject=function(a,b)
+function IsInGameThread() return true end
+package.loaded["TrollheimAPI.core"] = {live=live, weakObject=function(o) return o end,
+    trackObject=function(previous, current) return current, previous ~= current end,
+    weakMatches=function(r,o) return r and live(r) == o end, sameObject=function(a,b)
     return live(a) and live(b) and a:GetAddress()==b:GetAddress()
 end}
 package.loaded["TrollheimAPI.gameplay"] = api
@@ -47,12 +50,13 @@ local exports={
     Subscribe=function(address)
         assert(address==4 or address==5)
         streams[#streams+1]={}
-        return #streams
+        return #streams,0
     end,
+    Produced=function(id) return (streams[id].consumed or 0) + #streams[id] end,
     NextEvent=function(id)
         assert(not closed[id])
         local record=table.remove(streams[id],1)
-        if record then return table.unpack(record) end
+        if record then streams[id].consumed=(streams[id].consumed or 0)+1; return table.unpack(record) end
     end,
     Unsubscribe=function(id) assert(not closed[id]);closed[id]=true end
 }
@@ -110,8 +114,8 @@ local bad=assert(events.onInventoryChanged(function() error("deliberate observer
 bag.InventoryList.ArrayReplicationKey=-2147483648
 assert(tick(250)==1 and received==3 and different==2)
 bad()
-bag.expired=true
-pawn,bag=object(11,"/World.New"),object(22,"/World.New.Backpack")
+-- The previous raw wrappers can still appear valid after the addresses are reused.
+pawn,bag=object(10,"/World.New"),object(20,"/World.New.Backpack")
 bag.InventoryList={ArrayReplicationKey=1}
 assert(tick(250)==1 and received==3)
 bag.InventoryList.ArrayReplicationKey=2
@@ -150,7 +154,7 @@ package.loadlib = function(path,name)
     assert(name=="TrollheimEventDeliverV1")
     return function(generation, kind, actor, component)
         assert(generation==1)
-        assert(actor==11 and component==22)
+        assert(actor==pawn:GetAddress() and component==bag:GetAddress())
         dispatched[#dispatched+1]=id..kind
         return needs[id][1] or needs[id][2]
     end

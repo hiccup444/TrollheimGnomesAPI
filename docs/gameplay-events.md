@@ -23,7 +23,9 @@ ModRef.OnUnload = function() scope:close() end
 
 Read the starting inventory when the player becomes ready. The listener records the first revision of each new backpack, including after respawn, and reports later changes. While subscribed, it checks one revision value every 250 ms. Listeners in the same Lua state share this check. Several edits between checks produce one callback. Read any fields your HUD needs inside that callback. Chests and other players' inventories have their own revisions.
 
-Both callbacks run on the game thread. For crafting, the runtime delivers up to 64 queued completions per subscription every 50 ms and skips components that have been destroyed. If a crafting subscriber accumulates over 1,024 pending completions, or either callback throws an error, the runtime stops that subscriber and logs the reason. Other subscribers continue.
+Both callbacks run on the game thread. Craft subscribers in the same Lua state share a 50 ms timer and a budget of 64 deliveries per tick. Each subscriber receives its completions in order and takes turns with other subscribers when several have work. A subscription starts with the next completion after its native listener attaches. If the crafting function has yet to load, registration waits for it.
+
+The native hook retains the latest 1,024 completions once for all subscribers. The dispatcher skips retired components. It stops a subscriber that falls more than 1,024 completions behind or throws from its callback and logs the reason in `UE4SS.log`. Other subscribers keep their place.
 
 ## C++
 

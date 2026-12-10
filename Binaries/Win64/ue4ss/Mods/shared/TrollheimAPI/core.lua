@@ -14,6 +14,8 @@ function API.resolve(path)
 end
 
 local function definition(path)
+    -- Blueprint classes can unload and be replaced during travel.
+    if path:sub(1, 8) ~= "/Script/" then return API.resolve(path) end
     local object = live(cache[path])
     if not object then
         object = API.resolve(path)
@@ -68,7 +70,7 @@ function API.assets.blueprintClass(assetPath)
     return definition(path)
 end
 
--- UE can reuse a destroyed object's address during travel or respawn.
+-- Compare objects borrowed in the same game-thread call.
 local function sameObject(previous, current)
     if not previous or not current then return previous == nil and current == nil end
     return live(previous) ~= nil and previous:GetAddress() == current:GetAddress()
@@ -87,5 +89,13 @@ local function weakObject(object)
     end
 end
 
+-- Carry the engine's weak identity across samples. A new actor can reuse the
+-- old address before the next sample, even if the previous raw wrapper looks valid.
+local function trackObject(previous, object)
+    if weakMatches(previous, object) then return previous, false end
+    if object then return weakObject(object), true end
+    return nil, previous ~= nil
+end
+
 return {api=API, live=live, definition=definition, sameObject=sameObject,
-        weakObject=weakObject, weakMatches=weakMatches}
+        weakObject=weakObject, weakMatches=weakMatches, trackObject=trackObject}

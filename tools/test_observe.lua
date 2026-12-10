@@ -12,8 +12,20 @@ function CancelDelayedAction(id)
     cancelled[id] = true
 end
 
+local slots = {}
 local function object(id)
-    return {GetAddress = function() return id end, IsValid = function(self) return not self.expired end}
+    local o = {GetAddress = function() return id end, IsValid = function(self) return not self.expired end}
+    slots[id] = o
+    return o
+end
+local kismet = object(-1)
+function StaticFindObject(path)
+    if path == "/Script/Engine.Default__KismetSystemLibrary" then return kismet end
+end
+function kismet:Conv_ObjectToSoftObjectReference(o)
+    return {GetWeakPtr=function() return {Get=function()
+        if slots[o:GetAddress()] == o then return o end
+    end} end}
 end
 local world, controller, pawn, movement = object(1), object(2), object(3), object(4)
 world.GameState = {IsValid=function() return true end, HasAuthority=function() return false end}
@@ -67,11 +79,10 @@ for _, n in pairs(reads) do assert(n == 0) end
 session.pawn = object(5)
 callbacks[1]()
 assert(not frame.worldChanged and frame.playerChanged)
-session.pawn.expired = true
+-- The previous raw wrapper still reports valid when a pawn reuses its address.
 session.pawn = object(5)
 callbacks[1]()
 assert(not frame.worldChanged and frame.playerChanged)
-world.expired = true
 world = object(1)
 world.GameState = {IsValid=function() return true end, HasAuthority=function() return false end}
 session.world = world
@@ -89,12 +100,12 @@ api.hud = {notify=function() end}
 package.loaded["TrollheimAPI.world_data"] = {bridge={call=function() end}}
 ModRef = {}
 TrollheimNativeObservers = {PartyTest=true}
-local args, accept, requestAlive, requestTime, requestParty = {}, true, false, false, false
+local args, accept, requestAlive, requestTime, requestParty, requestQuests = {}, true, false, false, false, false
 package.loadlib = function(path, name)
     assert(path:match("/PartyTest/dlls/main.dll$"))
     if name == "TrollheimObserveOptionsV1" then
         return function()
-            if requestAlive then return 500, true, false, true, "movement", true, true, requestTime, requestParty end
+            if requestAlive then return 500, true, false, true, "movement", true, true, requestTime, requestParty, requestQuests end
             return 500, true, false, true, "movement"
         end
     end
@@ -182,6 +193,33 @@ assert(args.n==25 and args[16]==1 and args[17]==4 and args[18]=="Moss" and args[
 changed=false; callbacks[8](); assert(args[16]==0)
 session={phase="awaiting_world"}
 callbacks[8](); assert(args.n==17 and args[16]==-1)
+ModRef.OnUnload()
+
+local questReads, quest = 0, nil
+api.quests = {snapshot=function(w)
+    assert(w == world)
+    questReads = questReads + 1
+    return quest
+end}
+requestQuests = true
+dofile(base .. "TrollheimRuntime/Scripts/main.lua")
+callbacks[9]()
+assert(args.n == 23 and args[17] == false and args[18] == "" and args[20] == -1 and questReads == 0)
+session = {phase="ready", world=world, controller=controller, pawn=pawn}
+callbacks[9]()
+assert(args.n == 31 and args[17] == false and args[23] == 4 and args[24] == "Moss")
+quest = {}
+callbacks[9]()
+assert(args[17] and args[18] == "" and args[19] == "" and args[22] == -1)
+quest.tracked = {tag="Quest.Camp", title="Make camp", active=true, completed=false}
+callbacks[9]()
+assert(args[17] and args[18] == "Quest.Camp" and args[19] == "Make camp")
+assert(args[20] == 1 and args[21] == 0 and args[22] == -1 and questReads == 3)
+ModRef.OnUnload()
+requestQuests = false
+dofile(base .. "TrollheimRuntime/Scripts/main.lua")
+callbacks[10]()
+assert(questReads == 3 and args.n == 25)
 ModRef.OnUnload()
 
 local order, scope = {}, api.scope()

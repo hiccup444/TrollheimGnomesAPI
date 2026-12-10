@@ -10,13 +10,14 @@ The table lists helpers supplied by the Trollheim kit. UE4SS also exposes engine
 | Find named components | On any supplied actor | Requested components on the local playable pawn |
 | Inspect host authority | Observer or game state | Optional authority flag on a ready frame |
 | Read the replicated clock on host or client | `api.time.snapshot` or the observer's `timeOfDay` option | Optional `time_of_day` snapshot with the current day and fraction |
+| Read the quest selected in the local journal | `api.quests.snapshot` or the observer's `quests` option | Opt-in tracked quest, localized title and replicated progress. [Tracked quests](quests.md) |
 | Register, read and change your settings | Typed schema, settings handle and batch writes | Native page, typed apply callbacks, `get`, `set` and `set_many` |
 | Display a message on the local player's HUD | `api.hud.notify` | `hud::Client::notify`. [HUD notifications](hud-notifications.md) |
 | Discover and edit another mod's settings page | `api.settings.list/describe/read/write` | The native settings API operates on its DLL's own page. |
 | Receive completed crafts and local backpack changes | `api.events.onCrafted`, `onInventoryChanged` | `events::Subscriptions` with typed callbacks. [Gameplay events](gameplay-events.md) |
 | Load mod data with a restored host world | `api.worldData.onReady` or `open`, with Lua values or JSON | `world_data::Client` with ready and leave callbacks and JSON values. [World data](world-data.md) |
 | Find assets, arbitrary actor components or world subsystems | `resolve`, `assets.blueprintClass`, `component`, `worldSubsystem` | Generated names and UE4SS reflection |
-| Inspect station crafting, building mode, quest progress, Revel or time of day | Domain-specific helpers, including host-only clock pause | Generated names and UE4SS reflection |
+| Inspect station crafting, building mode, NPC quest dialogue or Revel | Domain-specific helpers, including `quests.wouldTalkProgress` | Generated names and UE4SS reflection |
 | Own timers and hooks across travel | `scope`, hook cancellation and player-ready cleanup | Observer lifetime and `stop()`. Own other UE4SS subscriptions in your mod. |
 
 ## Where each feature lives
