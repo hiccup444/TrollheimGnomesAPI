@@ -11,6 +11,7 @@ using Lua = RC::LuaMadeSimple::Lua;
 std::recursive_mutex gate;
 const Subscriptions* owner{};
 Callbacks callbacks{};
+const Lua* runtime_main{};
 std::int64_t sequence{}, active_generation{};
 }
 
@@ -28,15 +29,27 @@ Subscriptions::Subscriptions(std::string id, Callbacks handlers) : id_(std::move
 Subscriptions::~Subscriptions() { stop(); }
 void Subscriptions::stop() {
     std::lock_guard lock(gate);
-    if (owner == this) { owner = nullptr; callbacks = {}; active_generation = 0; }
+    if (owner == this) { owner = nullptr; callbacks = {}; runtime_main = nullptr; active_generation = 0; }
 }
 void Subscriptions::attach(RC::CStringView name, Lua& main) const {
     if (RC::StringViewType(name.data, name.size) != STR("TrollheimRuntime")) return;
     std::lock_guard lock(gate);
     if (owner != this) return;
-    active_generation = ++sequence;
+    const auto next = ++sequence;
+    runtime_main = nullptr;
+    active_generation = 0;
     main.execute_string("TrollheimNativeEvents = TrollheimNativeEvents or {}; TrollheimNativeEvents['"
-        + id_ + "'] = " + std::to_string(active_generation));
+        + id_ + "'] = " + std::to_string(next));
+    runtime_main = &main;
+    active_generation = next;
+}
+void Subscriptions::detach(RC::CStringView name, Lua& main) const {
+    if (RC::StringViewType(name.data, name.size) != STR("TrollheimRuntime")) return;
+    std::lock_guard lock(gate);
+    if (owner == this && runtime_main == &main) {
+        runtime_main = nullptr;
+        active_generation = 0;
+    }
 }
 }
 

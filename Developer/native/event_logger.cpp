@@ -26,7 +26,8 @@ public:
             hud.attach(name, main);
             static_cast<EventLogger*>(mod)->events.attach(name, main);
         });
-        register_on_lua_stop([](RC::CppUserModBase*, RC::CStringView name, auto&, auto& main, auto&, RC::LuaMadeSimple::Lua*) {
+        register_on_lua_stop([](RC::CppUserModBase* mod, RC::CStringView name, auto&, auto& main, auto&, RC::LuaMadeSimple::Lua*) {
+            static_cast<EventLogger*>(mod)->events.detach(name, main);
             hud.detach(name, main);
         });
     }

@@ -20,6 +20,7 @@ public:
     Subscriptions(const Subscriptions&) = delete;
     Subscriptions& operator=(const Subscriptions&) = delete;
     void attach(RC::CStringView name, RC::LuaMadeSimple::Lua& main) const;
+    void detach(RC::CStringView name, RC::LuaMadeSimple::Lua& main) const;
     void stop();
 private:
     std::string id_;

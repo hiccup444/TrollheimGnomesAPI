@@ -43,6 +43,6 @@ void backpack_changed(RC::Unreal::UObject* pawn, RC::Unreal::UObject* backpack) 
 trollheim::events::Subscriptions events{"MyMod", {nullptr, backpack_changed}};
 ```
 
-Forward the UE4SS Lua-start notification to `events.attach(name, main)`. Call `events.stop()` before destroying your mod. The callbacks share the Lua delivery rules and receive borrowed actor and component pointers that are valid during the call. [Complete example](../Developer/native/event_logger.cpp)
+Forward the UE4SS Lua-start notification to `events.attach(name, main)` and its matching Lua-stop notification to `events.detach(name, main)`. Use the main Lua instance from each callback. Call `events.stop()` before destroying your mod. The callbacks share the Lua delivery rules and receive borrowed actor and component pointers that are valid during the call. [Complete example](../Developer/native/event_logger.cpp)
 
 [Guide contents](../README.md)
