@@ -1,6 +1,7 @@
 #include <Mod/CppUserModBase.hpp>
 #include <LuaMadeSimple/LuaMadeSimple.hpp>
 #include <trollheim/observe.hpp>
+#include <memory>
 #include <mutex>
 #include <stdexcept>
 
@@ -9,8 +10,11 @@ using namespace trollheim::gameplay;
 using Lua = RC::LuaMadeSimple::Lua;
 std::recursive_mutex gate;
 const Observer* owner{};
-Options options;
-Sample receive{};
+struct Listener {
+    Options options;
+    Sample sample;
+};
+std::shared_ptr<const Listener> listener;
 const lua_State* runtime_state{};
 std::int64_t sequence{}, active_generation{};
 
@@ -70,8 +74,7 @@ Observer::Observer(std::string id, Options opts, Sample sample) : id_(std::move(
             throw std::invalid_argument("Invalid player component name");
     }
     if (opts.party_deltas) opts.party_changes = true;
-    options = std::move(opts);
-    receive = sample;
+    listener = std::make_shared<const Listener>(Listener{std::move(opts), std::move(sample)});
     owner = this;
 }
 Observer::~Observer() { stop(); }
@@ -79,9 +82,9 @@ void Observer::stop() {
     std::lock_guard lock(gate);
     if (owner != this) return;
     owner = nullptr;
-    receive = nullptr;
     runtime_state = nullptr;
     active_generation = 0;
+    listener.reset();
 }
 void Observer::attach(RC::CStringView name, Lua& main) const {
     if (!runtime(name)) return;
@@ -114,6 +117,8 @@ extern "C" __declspec(dllexport) int TrollheimObserveOptionsV1(lua_State* state)
     Lua lua(state);
     std::lock_guard lock(gate);
     if (!lua.is_integer() || !active(lua.get_integer())) { lua.set_bool(false); return 1; }
+    const auto current = listener;
+    const auto& options = current->options;
     lua.set_integer(options.interval_ms);
     lua.set_bool(options.inventory);
     lua.set_bool(options.party);
@@ -140,6 +145,9 @@ extern "C" __declspec(dllexport) int TrollheimObserveFrameV1(lua_State* state) {
         if (!lua.is_integer()) { lua.set_bool(false); return 1; }
         const auto generation = lua.get_integer();
         if (!active(generation)) { lua.set_bool(false); return 1; }
+        // The observer can stop or replace itself during the sample.
+        const auto current = listener;
+        const auto& options = current->options;
         const auto count = lua.get_stack_size();
         auto base = 11 + static_cast<int>(options.components.size())
             + (options.alive ? 1 : 0) + (options.time_of_day ? 3 : 0) + (options.party_changes ? 1 : 0)
@@ -209,7 +217,7 @@ extern "C" __declspec(dllexport) int TrollheimObserveFrameV1(lua_State* state) {
             if (local_flag >= 0) p.is_local = local_flag != 0;
             f.players.push_back(std::move(p));
         }
-        receive(context, f);
+        current->sample(context, f);
         lua.set_bool(active(generation));
         return 1;
     } catch (const std::exception& e) {

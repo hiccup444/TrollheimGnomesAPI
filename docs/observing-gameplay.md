@@ -30,7 +30,7 @@ ModRef.OnUnload = function() scope:close() end
 
 ## C++
 
-Start with [NativePartyReport](../Developer/native/party_report.cpp). It logs possession, life and party membership changes and requests the movement component. You can use the observer in a mod that also registers settings.
+Start with [NativePartyReport](../Developer/native/party_report.cpp). Its sample callback captures `this` to keep the previous life and quest states on the mod instance. A free function also works. The observer owns the callable. Declare it after any members its callback uses and stop it before destroying the mod.
 
 1. Link your DLL to [Trollheim::Gameplay](cpp.md#link-the-kit-to-your-own-mod).
 2. Keep one `trollheim::gameplay::Observer` in your mod instance. Pass the installed mod folder ID, `Options` and a function taking `const Context&` and `const Frame&`.

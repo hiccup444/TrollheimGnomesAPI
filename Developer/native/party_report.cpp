@@ -5,9 +5,18 @@
 
 namespace {
 using namespace trollheim::gameplay;
-void report(const Context& ctx, const Frame& frame) {
-    static std::optional<bool> previously_alive;
-    static std::optional<QuestSnapshot> previous_quests;
+class NativePartyReport final : public RC::CppUserModBase {
+    std::optional<bool> previously_alive;
+    std::optional<QuestSnapshot> previous_quests;
+    void report(const Context& ctx, const Frame& frame);
+public:
+    Observer observer{"NativePartyReport", Options{.interval_ms=500, .inventory=true, .party=true, .map=true,
+        .components={"movement"}, .alive=true, .time_of_day=true, .quests=true, .party_deltas=true},
+        [this](const Context& ctx, const Frame& frame) { report(ctx, frame); }};
+    NativePartyReport();
+};
+
+void NativePartyReport::report(const Context& ctx, const Frame& frame) {
     const bool members_changed = frame.party_changed.value_or(false);
     const bool has_deltas = frame.party_deltas && (!frame.party_deltas->joined.empty() || !frame.party_deltas->left.empty());
     if (!frame.player_changed && previously_alive == frame.alive && !members_changed && !has_deltas && previous_quests == frame.quests) return;
@@ -44,21 +53,16 @@ void report(const Context& ctx, const Frame& frame) {
     RC::Output::send(std::wstring_view(line + L"\n"));
 }
 
-class NativePartyReport final : public RC::CppUserModBase {
-public:
-    Observer observer{"NativePartyReport", Options{.interval_ms=500, .inventory=true, .party=true, .map=true,
-        .components={"movement"}, .alive=true, .time_of_day=true, .quests=true, .party_deltas=true}, report};
-    NativePartyReport() {
-        ModName = STR("NativePartyReport");
-        ModAuthors = STR("Sniccup");
-        register_on_lua_start([](RC::CppUserModBase* mod, RC::CStringView name, auto&, auto& main, auto&, RC::LuaMadeSimple::Lua*) {
-            static_cast<NativePartyReport*>(mod)->observer.attach(name, main);
-        });
-        register_on_lua_stop([](RC::CppUserModBase* mod, RC::CStringView name, auto&, auto& main, auto&, RC::LuaMadeSimple::Lua*) {
-            static_cast<NativePartyReport*>(mod)->observer.detach(name, main);
-        });
-    }
-};
+NativePartyReport::NativePartyReport() {
+    ModName = STR("NativePartyReport");
+    ModAuthors = STR("Sniccup");
+    register_on_lua_start([](RC::CppUserModBase* mod, RC::CStringView name, auto&, auto& main, auto&, RC::LuaMadeSimple::Lua*) {
+        static_cast<NativePartyReport*>(mod)->observer.attach(name, main);
+    });
+    register_on_lua_stop([](RC::CppUserModBase* mod, RC::CStringView name, auto&, auto& main, auto&, RC::LuaMadeSimple::Lua*) {
+        static_cast<NativePartyReport*>(mod)->observer.detach(name, main);
+    });
+}
 }
 extern "C" __declspec(dllexport) RC::CppUserModBase* start_mod() { return new NativePartyReport(); }
 extern "C" __declspec(dllexport) void uninstall_mod(RC::CppUserModBase* mod) {

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <functional>
 #include <optional>
 #include <string>
 #include <map>
@@ -63,7 +64,7 @@ struct Options {
     bool party_deltas = false;
 };
 
-using Sample = void (*)(const Context&, const Frame&);
+using Sample = std::function<void(const Context&, const Frame&)>;
 
 // One observer per DLL. Context pointers are borrowed for the current game-thread call.
 class Observer {
