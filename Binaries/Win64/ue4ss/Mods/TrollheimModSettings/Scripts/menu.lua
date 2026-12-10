@@ -18,9 +18,21 @@ local function entryClass(name)
     return result
 end
 
+local function sliderIndex(unsigned)
+    if unsigned >= 0 then return unsigned end
+    -- A range crossing zero can have more than INT64_MAX stops.
+    return 0x1p63 + (unsigned - math.mininteger)
+end
+
 local function capacity(rule)
     if rule.kind == "choice" then return #rule.options - 1 end
     if rule.kind == "boolean" then return 1 end
+    if rule.kind == "integer" then
+        local step = rule.step
+        local stops = rule.max // step - rule.min // step
+        if rule.max % step > rule.min % step then stops = stops + 1 end
+        return sliderIndex(stops)
+    end
     local steps = (rule.max * 1.0 - rule.min) / rule.step
     local nearest = math.floor(steps + 0.5)
     if math.abs(steps - nearest) <= math.abs(steps) * 1e-15 then return nearest end
@@ -33,13 +45,25 @@ local function toIndex(rule, value)
         for i, option in ipairs(rule.options) do if option == value then return i - 1 end end
     end
     if value == rule.max then return capacity(rule) end
+    if rule.kind == "integer" then
+        local step = rule.step
+        local whole = value // step - rule.min // step
+        local remainder = value % step - rule.min % step
+        if remainder < 0 then whole, remainder = whole - 1, remainder + step end
+        return sliderIndex(whole) + remainder / step
+    end
     return (value * 1.0 - rule.min) / rule.step
 end
 
 local function fromIndex(rule, index)
     if rule.kind == "boolean" then return index == 1 end
     if rule.kind == "choice" then return rule.options[index + 1] end
-    if index == capacity(rule) then return rule.max end
+    if rule.kind == "integer" then
+        if index >= capacity(rule) then return rule.max end
+        -- Lua integer multiplication and addition wrap modulo 2^64. The
+        -- selected grid value is between the signed endpoints.
+        index = math.tointeger(index) or math.tointeger(index - 0x1p64)
+    elseif index == capacity(rule) then return rule.max end
     return rule.min + rule.step * index
 end
 
@@ -64,14 +88,32 @@ local function render(entry, value, failed)
 end
 
 function Menu:slide(entry, fraction)
-    local count = capacity(entry.rule)
-    entry.pending = fromIndex(entry.rule, math.floor(math.max(0, math.min(1, fraction)) * count + 0.5))
+    local rule = entry.rule
+    if rule.kind == "integer" and fraction >= 1 then entry.pending = rule.max
+    else
+        local count = capacity(rule)
+        entry.pending = fromIndex(rule, math.floor(math.max(0, math.min(1, fraction)) * count + 0.5))
+    end
     self.dirty = true
 end
 
 function Menu:adjust(entry, direction)
     local value = entry.pending
     if value == nil then value = self.settings.read(entry.mod, entry.rule.key) end
+    local rule = entry.rule
+    if rule.kind == "integer" then
+        local step = rule.step
+        local remainder = (value % step - rule.min % step) % step
+        if direction < 0 then
+            local delta = remainder == 0 and step or remainder
+            entry.pending = math.ult(value - rule.min, delta) and rule.min or value - delta
+        else
+            local delta = step - remainder
+            entry.pending = math.ult(rule.max - value, delta) and rule.max or value + delta
+        end
+        self.dirty = true
+        return
+    end
     local index = toIndex(entry.rule, value)
     local nearest = math.floor(index + 0.5)
     if math.abs(index - nearest) <= math.max(1, math.abs(index)) * 1e-15 then index = nearest end

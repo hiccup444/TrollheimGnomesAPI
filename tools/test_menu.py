@@ -99,7 +99,15 @@ def verify(minimap):
                 mode={kind="choice", options={"near","far"},labels={far="Café | 50% = 2"},default="near",order=1},
                 show={kind="boolean",default=true,order=2},
                 depth={kind="integer",min=0,max=10,step=3,default=1,order=3},
-                scale={kind="float",min=-0.5,max=1.1,step=.25,default=.2,order=4}
+                scale={kind="float",min=-0.5,max=1.1,step=.25,default=.2,order=4},
+                positive={kind="integer",min=9007199254740992,max=9007199254740993,default=9007199254740992,order=5},
+                negative={kind="integer",min=-9007199254740993,max=-9007199254740992,default=-9007199254740993,order=6},
+                low={kind="integer",min=math.mininteger,max=math.mininteger+3,default=math.mininteger,order=7},
+                high={kind="integer",min=math.maxinteger-3,max=math.maxinteger,default=math.maxinteger,order=8},
+                wide={kind="integer",min=math.mininteger,max=math.maxinteger,default=0,order=9},
+                coarse={kind="integer",min=math.mininteger,max=math.maxinteger,step=math.maxinteger,default=0,order=10},
+                pairs={kind="integer",min=math.mininteger,max=math.maxinteger,step=2,default=0,order=11},
+                big={kind="integer",min=0,max=9007199254740993,step=1,default=0,order=12}
             })
         """)
         ui.execute("""
@@ -131,6 +139,40 @@ def verify(minimap):
             tap("Left"); assert(settings.read("Demo","scale")==1)
             scale.Slider_SettingValue.change(0); tick()
             assert(settings.read("Demo","scale")==-.5)
+            local function expect(row, key, expected)
+                local actual = settings.read("Demo", key)
+                assert(math.type(actual) == "integer" and actual == expected)
+                assert(row.Text_SettingValue.text == tostring(expected))
+            end
+            local function slide(row, at)
+                assert(not row.Slider_SettingValue.locked)
+                row.Slider_SettingValue.change(at); tick()
+            end
+            for _, case in ipairs({
+                {rows[6], "positive", 9007199254740992, 9007199254740993},
+                {rows[7], "negative", -9007199254740993, -9007199254740992},
+                {rows[8], "low", math.mininteger, math.mininteger + 3},
+                {rows[9], "high", math.maxinteger - 3, math.maxinteger}
+            }) do
+                local row, key, lo, hi = table.unpack(case)
+                slide(row, 0); tap("Right"); expect(row, key, lo + 1)
+                tap("Left"); expect(row, key, lo)
+                slide(row, 1); tap("Left"); expect(row, key, hi - 1)
+                tap("Right"); expect(row, key, hi)
+            end
+            local wide, coarse, pairsRow = rows[10], rows[11], rows[12]
+            slide(wide, .75); expect(wide, "wide", 0x4000000000000000)
+            tap("Right"); expect(wide, "wide", 0x4000000000000001)
+            slide(wide, 1); tap("Right"); expect(wide, "wide", math.maxinteger)
+            tap("Left"); expect(wide, "wide", math.maxinteger - 1)
+            slide(wide, 0); tap("Left"); expect(wide, "wide", math.mininteger)
+            slide(coarse, 1); tap("Left"); expect(coarse, "coarse", math.maxinteger - 1)
+            tap("Left"); expect(coarse, "coarse", -1)
+            tap("Left"); expect(coarse, "coarse", math.mininteger)
+            slide(pairsRow, .5); expect(pairsRow, "pairs", 0)
+            slide(pairsRow, 1); tap("Left"); expect(pairsRow, "pairs", math.maxinteger - 1)
+            tap("Right"); expect(pairsRow, "pairs", math.maxinteger)
+            slide(rows[13], 1); expect(rows[13], "big", 9007199254740993)
             pressController("Open"); tick()
             pressController(nil); tick()
             assert(tabs.selected=="Video")
