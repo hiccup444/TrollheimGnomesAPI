@@ -29,6 +29,16 @@ local function timestamp()
     if microseconds then return microseconds()/1000 end
     return clock()*1000
 end
+-- Keep instrumentation outside the mod's error boundary. Log a recurring fault once.
+local function guarded(fn,...)
+    local ok,value=pcall(fn,...)
+    if ok then return value end
+    local reason=type(value)=="string" and value or "unknown diagnostics error"
+    if reason~=publishError then
+        publishError=reason
+        pcall(print,"[TrollheimAPI] Diagnostics sample may be incomplete: "..reason.."\n")
+    end
+end
 local function read(k) return ModRef:GetSharedVariable(prefix .. k) end
 local function write(k,v) ModRef:SetSharedVariable(prefix .. k,v) end
 M.read, M.write = read, write
@@ -40,9 +50,12 @@ end
 local metricNames = {"calls","entries","elapsedPeak","ms","peak","callbacks","callbackMs","callbackPeak",
     "samples","sampleMs","samplePeak","errors","hits","misses","writes"}
 M.metricNames = metricNames
-local function publishRow(r)
+local metricIndex={}
+for i,name in ipairs(metricNames) do metricIndex[name]=i end
+local function publishRow(r,lastField)
+    r.width=math.max(r.width or 0,metricIndex[lastField])
     local values = r.values
-    for i,name in ipairs(metricNames) do values[i]=r[name] end
+    for i=1,r.width do values[i]=r[metricNames[i]] end
     write(r.key,token.." "..table.concat(values," "))
 end
 
@@ -56,7 +69,10 @@ local function row(id, service)
         r.key = "metric/"..state.."/"..id.."/"..service
         r.values = {}
         rows[id][service] = r
+    end
+    if not r.indexed then
         publish(false,id)
+        r.indexed=true
     end
     return r
 end
@@ -102,7 +118,7 @@ local function heartbeat()
     scheduled = false
     if M.poll() then publish(true) end
 end
-function M.poll()
+local function poll()
     if not state then return false end
     local current = ModRef:GetSharedVariable(recordKey) or ""
     if current ~= token then
@@ -115,59 +131,69 @@ function M.poll()
     if token ~= "" and not scheduled then
         scheduled = true
         local ok, handle = pcall(ExecuteInGameThreadWithDelay,1000,function()
-            local success, reason = pcall(heartbeat)
-            if success then publishError=nil
-            else
-                scheduled=false
-                if tostring(reason)~=publishError then
-                    publishError=tostring(reason)
-                    print("[TrollheimAPI] Could not publish diagnostics: "..publishError.."\n")
-                end
-            end
+            guarded(heartbeat)
         end)
         if not ok or not handle then scheduled = false end
     end
     return token ~= ""
 end
 
--- Each timed section owns only the time outside nested instrumented calls.
+function M.poll() return guarded(poll) end
+
+local function recordCall(frame,service,elapsed,parent,result)
+    if ModRef:GetSharedVariable(recordKey)~=frame.capture then return end
+    local r=row(frame.owner,service)
+    local kind=frame.kind
+    r.elapsedPeak = math.max(r.elapsedPeak,elapsed)
+    local ms = math.max(0,elapsed-frame.nested)
+    local lastField
+    if kind == "callback" then
+        lastField="callbackPeak"
+        r.callbacks, r.callbackMs = r.callbacks+1, r.callbackMs+ms
+        r.callbackPeak = math.max(r.callbackPeak,ms)
+    elseif kind == "sample" then
+        lastField="samplePeak"
+        r.samples, r.sampleMs = r.samples+1, r.sampleMs+ms
+        r.samplePeak = math.max(r.samplePeak,ms)
+    else
+        lastField="peak"
+        r.calls, r.ms = r.calls+1, r.ms+ms
+        if not parent or parent.kind=="callback" then r.entries=r.entries+1 end
+        r.peak = math.max(r.peak,ms)
+    end
+    if not result[1] or (kind ~= "callback" and not result[2] and type(result[3])=="string") then
+        lastField="errors"
+        r.errors = r.errors+1
+    end
+    publishRow(r,lastField)
+end
+
+-- Keep the mod invocation outside protected diagnostics work so a metric failure
+-- cannot replace its return values, mask its exception, or run it a second time.
 function M.call(id, service, kind, fn, ...)
     if not state then return fn(...) end
-    local active = M.poll()
-    if not active and (not id or id==state and not next(frames)) then return fn(...) end
-    local thread = coroutine.running()
-    local parent = frames[thread]
-    local inherited = parent and parent.owner or state
-    id = safeId(id) or inherited
-    if not active and id == inherited then return fn(...) end
-    local capture = token
-    local frame = {capture=capture, owner=id, kind=kind, nested=0}
-    if active then frame.start = timestamp() end
-    frames[thread] = frame
-    local result = table.pack(pcall(fn,...))
-    frames[thread] = parent
-    if active and ModRef:GetSharedVariable(recordKey)==capture then
-        local elapsed = timestamp()-frame.start
-        local r = row(id,service)
-        r.elapsedPeak = math.max(r.elapsedPeak,elapsed)
-        local ms = math.max(0,elapsed-frame.nested)
-        if kind == "callback" then
-            r.callbacks, r.callbackMs = r.callbacks+1, r.callbackMs+ms
-            r.callbackPeak = math.max(r.callbackPeak,ms)
-        elseif kind == "sample" then
-            r.samples, r.sampleMs = r.samples+1, r.sampleMs+ms
-            r.samplePeak = math.max(r.samplePeak,ms)
-        else
-            r.calls, r.ms = r.calls+1, r.ms+ms
-            if not parent or parent.kind=="callback" then r.entries=r.entries+1 end
-            r.peak = math.max(r.peak,ms)
-        end
-        if not result[1] or (kind ~= "callback" and not result[2] and type(result[3])=="string") then
-            r.errors = r.errors+1
-        end
-        publishRow(r)
-        if parent and parent.capture==capture and parent.start then
-            parent.nested = parent.nested + timestamp()-frame.start
+    local parent
+    if token~="" or id or next(frames) then parent=frames[coroutine.running()] end
+    local entered=parent and parent.start and guarded(timestamp)
+    local active=M.poll()
+    local inherited=parent and parent.owner or state
+    id=id and safeId(id) or inherited
+    if not active and not entered and id==inherited then return fn(...) end
+
+    local thread=coroutine.running()
+    local frame={owner=id,kind=kind,capture=token,nested=0,overhead=0}
+    frames[thread]=frame
+    if active or entered then frame.start=guarded(timestamp) end
+    local result=table.pack(pcall(fn,...))
+    local finished=frame.start and guarded(timestamp)
+    frames[thread]=parent
+    if finished then
+        local elapsed=math.max(0,finished-frame.start-frame.overhead)
+        if active then guarded(recordCall,frame,service,elapsed,parent,result) end
+        if entered then
+            local left=guarded(timestamp)
+            if left then parent.overhead=parent.overhead+math.max(0,left-entered-elapsed) end
+            if active then parent.nested=parent.nested+elapsed end
         end
     end
     if not result[1] then error(result[2],0) end
@@ -178,31 +204,46 @@ function M.wrap(service, fn, kind, id)
     if not state or type(fn) ~= "function" then return fn end
     return function(...) return M.call(id,service,kind,fn,...) end
 end
-function M.count(service, key, id)
+-- Cache counters and registration gauges can publish from inside a measured call.
+local function bookkeeping(fn,...)
+    local frame=token~="" and frames[coroutine.running()]
+    local start=frame and frame.start and guarded(timestamp)
+    local result=guarded(fn,...)
+    if start then
+        local finish=guarded(timestamp)
+        if finish then frame.overhead=frame.overhead+finish-start end
+    end
+    return result
+end
+local function count(service, key, id)
     if M.poll() then
         local r = row(id or M.owner(),service)
         r[key] = r[key]+1
-        publishRow(r)
+        publishRow(r,key)
     end
 end
 
-function M.lease(service, key, id)
+function M.count(...) return bookkeeping(count,...) end
+
+local function lease(service, key, id)
     if not state then return end
     id = id or M.owner()
     gauges[id] = gauges[id] or {}
     local g = gauges[id][service] or {}
     gauges[id][service] = g
     g[key] = (g[key] or 0)+1
-    if M.poll() then publish(false,id) end
+    if M.poll() then guarded(publish,false,id) end
     local live = true
-    return function()
+    local function release()
         if not live then return end
         live = false
         g[key] = g[key]-1
         if g[key]==0 then g[key]=nil end
-        if M.poll() then publish(false,id) end
+        if M.poll() then guarded(publish,false,id) end
     end
+    return function() bookkeeping(release) end
 end
+function M.lease(...) return bookkeeping(lease,...) end
 
 function M.callback(service, fn)
     return M.wrap(service,fn,"callback",M.owner())

@@ -31,6 +31,8 @@ The monitor reports activity that passes through the Trollheim API. Lua mods get
 
 Recording is off by default. Active registrations are tracked so a capture can include observers created earlier. Completed operations are available for export as soon as you stop. An operation still running when you stop contributes no timing for that call. Completed calls inside it still count. A mod with no measured activity may have no entry. Reloading a mod resets its state's contribution. Reports contain mod and service names and aggregate numbers. They omit player names, world data, paths to saves and raw exception messages.
 
+Use short captures when investigating a stutter. The monitor writes counters as calls complete so you can export immediately. A tight loop of cheap calls can run noticeably slower during recording. Service times exclude time spent publishing nested counters and tracking registrations. Small amounts of wrapper and clock overhead remain. If a sample cannot be published, the mod keeps its original result or error. Check `UE4SS.log` for a diagnostics warning if the report looks incomplete.
+
 ## What triggers a warning?
 
 - **Frequent inventory reads.** The mod directly calls `inventory.summary` at least 20 times per second on average. Check the time cost alongside the rate.

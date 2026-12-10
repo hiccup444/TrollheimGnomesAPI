@@ -115,3 +115,52 @@ assert(report.snapshot().Probe.beforeStop.calls==1)
 report.toggle()
 d.call("Probe","newCapture","call",function() end)
 assert(report.snapshot().Probe.newCapture.calls==1 and not report.snapshot().Probe.beforeStop)
+
+-- Make all bridge operations expensive on the fixture clock. Only the explicit
+-- gameplay work belongs in the parent, child and inclusive peak measurements.
+local get,set=ModRef.GetSharedVariable,ModRef.SetSharedVariable
+ModRef.GetSharedVariable=function(...) now=now+0.004; return get(...) end
+ModRef.SetSharedVariable=function(...) now=now+0.010; return set(...) end
+d.call("Timing","parent","callback",function()
+    now=now+0.003
+    d.call(nil,"child","call",function()
+        d.count("reflection","hits")
+        now=now+0.007
+    end)
+    local release=d.lease("watchWorld","timer:500")
+    release()
+end)
+local timed=report.snapshot().Timing
+assert(math.abs(timed.parent.callbackMs-3)<0.001)
+assert(math.abs(timed.child.ms-7)<0.001)
+assert(math.abs(timed.parent.elapsedPeak-10)<0.001)
+assert(timed.reflection.hits==1)
+ModRef.GetSharedVariable=get
+
+local runs=0
+local function gameplay()
+    runs=runs+1
+    return nil,false,42,nil
+end
+local originalError={}
+local function verifyGameplay()
+    local result=table.pack(d.call("Isolation","probe","call",gameplay))
+    assert(result.n==4 and result[1]==nil and result[2]==false and result[3]==42 and result[4]==nil)
+    local ok,err=pcall(d.call,"Isolation","probe","call",function() error(originalError,0) end)
+    assert(not ok and err==originalError and d.owner()=="PackProbe")
+end
+ModRef.SetSharedVariable=function() error("simulated metadata failure") end
+verifyGameplay()
+local release=d.lease("probe","listeners","Isolation")
+release()
+d.count("probe","hits","Isolation")
+ModRef.SetSharedVariable=function(self,k,v)
+    if k:find("/metric/",1,true) then error("simulated counter failure") end
+    return set(self,k,v)
+end
+verifyGameplay()
+ModRef.GetSharedVariable=function() error("simulated read failure") end
+verifyGameplay()
+ModRef.GetSharedVariable,ModRef.SetSharedVariable=get,set
+verifyGameplay()
+assert(runs==4 and report.snapshot().Isolation.probe.calls>=2)

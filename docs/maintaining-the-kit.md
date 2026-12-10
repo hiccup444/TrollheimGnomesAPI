@@ -31,7 +31,7 @@ ctest --test-dir build/native-checks -C Release --output-on-failure
 
 ## Measure diagnostics overhead
 
-In a test install with the runtime enabled, copy [benchmark_diagnostics.lua](../tools/benchmark_diagnostics.lua) to `Mods/BenchProbe/Scripts/main.lua` and add an empty `Mods/BenchProbe/enabled.txt`. Launch the game with recording off. The probe starts its own capture. Look for `[BenchResult]` in `UE4SS.log`. Each time is the median of five batches calling the same empty Lua function directly, through an inactive wrapper, or while recording. The last number should be 50000, the number of calls completed before Stop. Remove BenchProbe after measuring.
+In a test install with the runtime enabled, copy [benchmark_diagnostics.lua](../tools/benchmark_diagnostics.lua) to `Mods/BenchProbe/Scripts/main.lua` and add an empty `Mods/BenchProbe/enabled.txt`. Launch the game with recording off. The probe starts its own capture. Look for `[BenchResult]` in `UE4SS.log`. Each time is the median of five batches calling the same empty Lua function directly, through an inactive wrapper, or while recording. A second measurement times a callback containing an API call and a cache hit. The immediate call count should be 50000, the number of calls completed before Stop. Remove BenchProbe after measuring.
 
 ## Check parameter order in the live game
 
