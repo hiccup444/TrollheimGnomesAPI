@@ -26,7 +26,15 @@ auto* function = RC::Unreal::UObjectGlobals::StaticFindObject<RC::Unreal::UFunct
 
 Include the module header you need from [trollheim/generated](../Developer/native/include/trollheim/generated). Each type has a `path`. Members prefixed with `fn_` hold function paths, `delegate_` identifies delegate signatures, `field_` holds property names and `value_` gives enum values. Check lookup results before use. For offsets, parameter structs or direct field access, generate an SDK against your target build. [UE4SS SDK generator](https://github.com/UE4SS-RE/RE-UE4SS/blob/v4.0.0/docs/feature-overview/sdk-generator.md)
 
-To compile just the captured names, configure with `-DTROLLHEIM_BUILD_MOD=OFF`, build the `Release` configuration and run `ctest --test-dir build -C Release --output-on-failure`.
+## Check the kit without the Unreal submodule
+
+To check the generated names, gameplay event queue and world-data file handling before building a DLL, run these commands from `Developer/native`. This uses the extracted kit and the Windows C++ toolchain. The separate build directory keeps your mod build configuration intact.
+
+```bat
+cmake -S . -B build-checks -G "Visual Studio 17 2022" -A x64 -DTROLLHEIM_BUILD_MOD=OFF
+cmake --build build-checks --config Release
+ctest --test-dir build-checks -C Release --output-on-failure
+```
 
 ## Rebuild the settings input helper
 

@@ -5,7 +5,7 @@ Start with the **Developer Kit** ZIP and the Trollheim build of **UE4SS 4.0.0**.
 ## Set up the game and workspace
 
 1. Close the game. In Steam, right-click Trollheim, choose **Manage > Browse local files**, then open the inner `TrollheimGnomes` folder. You should see `Content` and `Binaries`.
-2. Install the Trollheim UE4SS package following its extraction instructions. Check for `Binaries/Win64/dwmapi.dll` and `Binaries/Win64/ue4ss/UE4SS.dll` in the inner folder.
+2. Extract the Trollheim UE4SS package into the inner folder. Check for `Binaries/Win64/dwmapi.dll` and `Binaries/Win64/ue4ss/UE4SS.dll`. [Download UE4SS for TROLLHEIM GNOMES](https://www.nexusmods.com/trollheimgnomes/mods/3)
 3. Extract the Developer Kit to a work folder such as `C:\TrollheimMods\Kit`. Keep `README.md`, `.luarc.json`, `Developer` and `Binaries` together.
 4. Copy the kit's `Binaries` folder into the game's inner `TrollheimGnomes` folder. Let the folders merge. Under `Binaries/Win64/ue4ss/Mods`, check for `shared/TrollheimAPI`, `TrollheimRuntime` and `TrollheimModSettings`.
 5. Start the game once. Check the modification time of `Binaries/Win64/ue4ss/UE4SS.log` and look for the two runtime mod names. Close the game before installing an example.
@@ -27,7 +27,7 @@ Continue with [Write your first Lua mod](first-mod.md).
 
 To run the prebuilt example, copy `Developer/examples/NativePartyReport` to the game's `ue4ss/Mods`. Start Trollheim and enter a world. Search `UE4SS.log` for `[NativePartyReport] Player ready`. To compile your own DLL, set up the toolchain below.
 
-1. In Visual Studio Installer, install **Visual Studio 2022 17.13 or newer** with **Desktop development with C++**, the x64 MSVC v143 toolset (14.43 or newer) and a Windows SDK. Install Git, CMake 3.22 or newer, and Rust 1.73 or newer with the Windows MSVC toolchain. [UE4SS v4.0.0 prerequisites](https://github.com/UE4SS-RE/RE-UE4SS/tree/v4.0.0#requirements)
+1. In Visual Studio Installer, install **Visual Studio 2022 17.13 or newer** with **Desktop development with C++**, the x64 MSVC v143 toolset (14.43 or newer) and a Windows SDK. Install Git, CMake 3.22 or newer, and Rust 1.73 or newer with the Windows MSVC toolchain. [UE4SS v4.0.0 prerequisites](https://github.com/UE4SS-RE/RE-UE4SS/tree/v4.0.0#build-requirements)
 2. Open **x64 Native Tools Command Prompt for VS 2022**. Run `cl`, `git --version`, `cmake --version`, `rustc --version` and `cargo --version`. Each should identify its installed tool.
 3. Get the source access and the pinned checkout below. Then configure the kit from the same prompt.
 
