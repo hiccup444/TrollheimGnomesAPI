@@ -23,17 +23,29 @@ ModRef.OnUnload = function() scope:close() end
 | `api.events.onLifeChanged(callback)` | Local playable pawn, previous alive flag, current alive flag | Reports death and revival on the same local gnome. A new pawn starts with a fresh baseline. |
 | `api.events.onTrackedQuestChanged(callback)` | Previous and current [quest snapshots](quests.md) | Runs when the local journal selection, title or status changes on the host or a guest. Each listener receives its own copies. |
 
+## Event delivery
+
+Callbacks run on the game thread. If a Lua callback throws, the runtime stops that subscription and logs the error in `UE4SS.log`. Other subscriptions keep running.
+
+### Completed crafts
+
 Keep multiplayer craft counters on the host. The callback identifies the station and its crafting component. It does not identify the player who started the craft. Guests can use `onInventoryChanged` to refresh their backpack display as ingredients are consumed and crafted items arrive. A backpack change alone cannot confirm a craft.
+
+Craft subscribers in the same Lua state share a 50 ms timer and a budget of 64 deliveries per tick. Each subscriber receives its completions in order and takes turns with other subscribers when several have work. A subscription starts with the next completion after its native listener attaches. Calling the stop function discards that subscriber's queued deliveries. If the crafting function has yet to load, registration waits for it.
+
+The native hook retains the latest 1,024 completions once for all subscribers. The dispatcher skips retired components. It stops a subscriber that falls more than 1,024 completions behind or throws from its callback and logs the reason in `UE4SS.log`. Other subscribers keep their place.
+
+### Backpack changes
 
 Read the starting inventory when the player becomes ready. The listener records the first revision of each new backpack, including after respawn, and reports later changes. While subscribed, it checks one revision value every 250 ms. Listeners in the same Lua state share this check. Several edits between checks produce one callback. Read any fields your HUD needs inside that callback. If a revision read fails, the listener retries and keeps its last valid baseline. Repeated identical failures produce one log entry until sampling succeeds again. Chests and other players' inventories have their own revisions.
 
+### Death and revival
+
 Use `onLifeChanged` to hide a HUD when its gnome dies and bring it back after a revive. Check `isAlive` (the third argument) to choose which state to draw. Life listeners in the same Lua state share a 500 ms check while subscribed. The first reading is silent. A replacement pawn can already be alive when it appears, so initialize its HUD in `onPlayerReady` as well. Leaving the world does not count as a death. Several changes between samples can go unseen.
 
+### Tracked quest changes
+
 Quest listeners in the same Lua state share one sample per second while subscribed. The first available sample after subscribing or entering another world establishes a baseline. Use `api.quests.snapshot(world)` to draw the initial HUD. An unavailable sample leaves the last known selection in place. A callback with `current.tracked == nil` means the journal selection cleared. Several edits within a second can produce a single change or none if the journal returns to its earlier state.
-
-All callbacks run on the game thread. Craft subscribers in the same Lua state share a 50 ms timer and a budget of 64 deliveries per tick. Each subscriber receives its completions in order and takes turns with other subscribers when several have work. A subscription starts with the next completion after its native listener attaches. If the crafting function has yet to load, registration waits for it.
-
-The native hook retains the latest 1,024 completions once for all subscribers. The dispatcher skips retired components. It stops a subscriber that falls more than 1,024 completions behind or throws from its callback and logs the reason in `UE4SS.log`. Other subscribers keep their place.
 
 ## C++
 

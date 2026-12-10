@@ -74,7 +74,7 @@ end
 
 With direct calls, use each service's documented result. A missing gameplay object during travel is normal. Settings and world-data calls can return a reason for failed reads or writes. Invalid arguments to low-level helpers can throw. In C++, storage and settings can throw; the HUD helper returns a boolean and fills an error string.
 
-Gameplay observers and backpack, life and quest subscriptions skip unavailable samples and retry. An exception from your gameplay observer or event callback stops that subscription and is logged in `UE4SS.log`. World-data readiness callbacks have a separate lifecycle: a failed setup is logged and the watcher can run again when another world becomes ready. Keep cleanup functions safe to call when the old world is gone.
+Gameplay observers retry unavailable samples. If your observer callback throws, it stops and logs the error in `UE4SS.log`. For event callbacks, see [Event delivery](gameplay-events.md#event-delivery). World-data readiness callbacks have a separate lifecycle: a failed setup is logged and the watcher can run again when another world becomes ready. Keep cleanup functions safe to call when the old world is gone.
 
 ## Wait for the player
 
@@ -105,10 +105,8 @@ For known components, use `api.components.NAME(actor)`. The available names are 
 | `api.construction.mode(builder)` | The builder's current construction mode object, if active. |
 | `api.quests.wouldTalkProgress(providerActor, world)` | Whether talking to this provider advances a quest. Returns `nil` for a missing provider or world. |
 | `api.quests.snapshot(world)` | [Tracked quest](quests.md) with tag, title and replicated status when available. |
-| `api.events.onLifeChanged(callback)` | Receives the local pawn and its previous and current alive flags. A replacement gnome starts a new baseline. |
-| `api.events.onTrackedQuestChanged(callback)` | Subscribe to [journal changes](gameplay-events.md). The callback receives the previous and current snapshots. A cleared journal has no `current.tracked`. |
 
-Subscribe with `local stop, reason = api.crafting.onCrafted(function(station, component) ... end)`. Singleplayer and the multiplayer host receive one notification per completed craft, including crafts started by guests. Guest mods should use `api.events.onInventoryChanged` for backpack updates and leave craft counting to the host. The runtime checks the queue on the game thread every 50 ms and skips components destroyed before delivery. Call `stop()` to unsubscribe and discard queued events. If registration fails, the result is `nil, reason`. A subscriber that falls behind by more than 1,024 events stops with a message in UE4SS.log. Other subscribers keep receiving events. [CraftObserver example](../Developer/examples/CraftObserver/Scripts/main.lua)
+For callbacks when a craft completes, the backpack changes, the gnome dies or revives, or the journal selection changes, see [Gameplay events](gameplay-events.md). The [CraftObserver example](../Developer/examples/CraftObserver/Scripts/main.lua) shows how to subscribe with `api.crafting.onCrafted`.
 
 `api.hook(functionPath, callback[, postCallback])` returns an unsubscribe function or `nil, reason`. Use the full function path from the reference. For a Blueprint, register after its asset loads. Leave observer callbacks without a return value because UE4SS can use a return value to override the game's result.
 

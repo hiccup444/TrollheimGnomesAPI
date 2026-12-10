@@ -21,7 +21,7 @@ end)
 if stop then ModRef.OnUnload = stop else print("[QuestJournal] " .. tostring(reason) .. "\n") end
 ```
 
-Read the initial HUD value with `api.quests.snapshot(world)` from a game-thread callback. Quest subscriptions establish a quiet baseline in each world and compare once per second. The previous and current snapshots include the tracked tag, localized title and any available status flags. A temporarily unavailable snapshot produces no event. You can also set `quests=true` on an existing gameplay observer to include the snapshot on its regular interval.
+Read the initial HUD value with `api.quests.snapshot(world)` from a game-thread callback. You can also set `quests=true` on an existing gameplay observer to include the snapshot on its regular interval. For journal callback timing and missed changes, see [Tracked quest changes](gameplay-events.md#tracked-quest-changes).
 
 ## C++
 
@@ -53,6 +53,6 @@ The runnable [NativePartyReport example](../Developer/native/party_report.cpp) l
 | `tag`, optional `title` | `tag`, optional `title` | Gameplay tag and display title. The tag is available even when a title is missing. |
 | `active`, `completed`, `readyForTurnIn` | `active`, `completed`, `ready_for_turn_in` | Each flag is true or false when the replicated quest state is available. An absent flag means the state is unknown. |
 
-The snapshot follows the selected journal entry in a gameplay world on the host or a guest. Guests can read it once the quest state has replicated. Two samples can miss a quest selected and cleared between them.
+The snapshot follows the selected journal entry in a gameplay world on the host or a guest. Guests can read it once the quest state has replicated.
 
 [Lua helpers](lua-api.md) | [Guide contents](../README.md)
