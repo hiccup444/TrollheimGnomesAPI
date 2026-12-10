@@ -2,6 +2,20 @@ local core = require("TrollheimAPI.core")
 local API = core.api
 
 -- A controller can possess a loading pawn before the player's gnome is available.
+---@class TrollheimReadySession
+---@field phase 'ready'
+---@field world any
+---@field controller any
+---@field pawn TG.Script_Angelscript_SprygGnomePlayer
+
+---@class TrollheimWaitingSession
+---@field phase 'awaiting_world'|'awaiting_controller'|'awaiting_player'
+---@field world? any
+---@field controller? any
+---@field pawn? nil
+
+---@alias TrollheimSession TrollheimReadySession|TrollheimWaitingSession
+---@return TrollheimSession
 function API.session()
     local world = API.world()
     if not world then return {phase = "awaiting_world"} end
@@ -15,6 +29,9 @@ function API.session()
 end
 
 -- Return an optional teardown from enter. Old actors can already be gone at teardown.
+---@param enter fun(session:TrollheimReadySession): fun()?
+---@param intervalMs? integer
+---@return fun() stop
 function API.onPlayerReady(enter, intervalMs)
     assert(type(enter) == "function", "expected a setup callback")
     local delay = intervalMs or 500

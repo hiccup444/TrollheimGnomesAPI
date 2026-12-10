@@ -20,12 +20,34 @@ Search for **Character**. The tree shows that a Character is a Pawn, and a Pawn 
 
 ## Set up Lua completion
 
-Open the kit root in an editor with Lua Language Server to use the included `.luarc.json`. In an existing workspace, add `Developer/editor` and your installed `Mods/shared` folder to `Lua.workspace.library`. Set Lua 5.4 and include `?/?.lua` in `Lua.runtime.path`.
+Open the extracted kit root in an editor with Lua Language Server. The included `.luarc.json` resolves `require("TrollheimAPI")` and loads the captured game types. Go to Definition on a high-level helper opens its Lua implementation. Go to Definition on a reflected method opens its declaration under `Developer/editor`.
+
+If your mod already has its own workspace, add these entries to the `.luarc.json` beside your mod project. Replace `C:/TrollheimMods/Kit` with your extracted kit path. Use the API modules and game definitions from the same kit.
+
+```json
+{
+  "runtime.version": "Lua 5.4",
+  "runtime.path": ["?.lua", "?/init.lua", "?/?.lua"],
+  "workspace.library": [
+    "C:/TrollheimMods/Kit/Developer/editor",
+    "C:/TrollheimMods/Kit/Binaries/Win64/ue4ss/Mods/shared"
+  ]
+}
+```
+
+For a quick check, type `backpack:` inside this callback. The suggestions include the inventory methods inherited by the gnome's backpack.
 
 ```lua
----@type TG.Script_VallhundGame_OL_InventoryComponent
-local inventory = api.components.inventory(pawn)
+local api = require("TrollheimAPI")
+ModRef.OnUnload = api.onPlayerReady(function(session)
+    local backpack = api.components.backpack(session.pawn)
+    if backpack then print(backpack:GetTotalWeight()) end
+end)
 ```
+
+Callback parameters carry their own types. Inside an observer, `frame.quests.tracked` has the quest tag, title and status flags when present. Party roster entries offer identity and position, and `frame.partyDeltas.left` contains the identity from the last complete roster. Inside `api.worldData.onReady`, type `store:` for the read and write operations. Values returned by `store:read` follow the data format your mod saved.
+
+For completion of UE4SS globals such as `Key.F7` and `ExecuteInGameThread`, save the matching loader's `Types.lua` in an editor library folder and add that folder to `workspace.library`. [UE4SS 4.0.0 Lua declarations](https://github.com/UE4SS-RE/RE-UE4SS/blob/v4.0.0/assets/Mods/shared/Types.lua)
 
 Native values keep their UE4SS representation. Use `FText:ToString()` for display text and `TArray:ForEach(...)` to visit a native array property.
 

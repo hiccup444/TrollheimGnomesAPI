@@ -184,7 +184,8 @@ local function listen(deliver)
     return function() stop(sub) end
 end
 
----@param callback fun(station: any, component: TG.Script_Angelscript_CraftingComponent)
+---@alias TrollheimCraftCallback fun(station:any, component:TG.Script_Angelscript_CraftingComponent)
+---@param callback TrollheimCraftCallback
 ---@return fun()? stop
 ---@return string? error
 function events.onCrafted(callback)

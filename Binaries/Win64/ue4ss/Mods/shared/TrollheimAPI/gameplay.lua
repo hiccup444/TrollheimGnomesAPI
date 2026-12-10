@@ -1,8 +1,10 @@
 local core = require("TrollheimAPI.core")
 local API, live = require("TrollheimAPI.lifecycle"), core.live
 
+---@class TrollheimBackpack : TG.Script_VallhundGame_OL_InventoryComponent, TG.Script_Angelscript_BackpackInventoryComponent
+
 ---@class TrollheimComponents
----@field backpack fun(actor: any): TG.Script_Angelscript_BackpackInventoryComponent?
+---@field backpack fun(actor: any): TrollheimBackpack?
 ---@field inventory fun(actor: any): TG.Script_VallhundGame_OL_InventoryComponent?
 ---@field equipment fun(actor: any): TG.Script_VallhundGame_OL_EquipmentComponent?
 ---@field crafting fun(actor: any): TG.Script_Angelscript_CraftingComponent?
@@ -40,6 +42,12 @@ for name, path in pairs(componentPaths) do
 end
 
 API.inventory = {}
+---@class TrollheimInventorySummary
+---@field count integer
+---@field weight integer
+---@field full boolean
+
+---@return TrollheimInventorySummary?
 function API.inventory.summary(actor)
     local inventory = API.components.backpack(actor) or API.components.inventory(actor)
     if not inventory then return nil end
@@ -53,6 +61,9 @@ function API.crafting.process(station)
 end
 
 -- Keep the crafting helper and the events module on the same subscription.
+---@param callback TrollheimCraftCallback
+---@return fun()? stop
+---@return string? error
 function API.crafting.onCrafted(callback)
     return require("TrollheimAPI.events").onCrafted(callback)
 end
@@ -114,7 +125,16 @@ end
 
 local roster = require("TrollheimAPI.roster")
 API.players = {}
+---@class TrollheimPartyMember
+---@field name string Display name in the roster sample.
+---@field id? integer Session-local ID when unique in that roster.
+---@field isLocal? boolean Whether a local controller owned this player state, when known.
+
+---@class TrollheimPartyPlayer : TrollheimPartyMember
+---@field position? {X:number, Y:number, Z:number}
+
 -- A remote player can have a replicated state before their pawn is relevant.
+---@return TrollheimPartyPlayer[]
 function API.players.list(world)
     local rows = roster(world)
     return rows

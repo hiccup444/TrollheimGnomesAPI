@@ -17,7 +17,7 @@ Open `Developer/Reference.html` from the kit and search for `GetItemCountById`. 
 ## Lua
 
 1. Open the **kit root** as your editor workspace. In VS Code, install the **Lua** extension from LuaLS. The included `.luarc.json` selects Lua 5.4 and loads the Trollheim editor definitions. UE4SS supplies the interpreter.
-2. Open `Developer/examples/PackReport/Scripts/main.lua`. Use Go to Definition on `api.inventory.summary` to check that the library resolves.
+2. Open `Developer/examples/PackReport/Scripts/main.lua`. Use Go to Definition on `api.inventory.summary` to check that the library resolves. If your mod already has its own workspace, add the two kit folders in [Set up Lua completion](reference.md#set-up-lua-completion).
 3. Copy the whole `Developer/examples/PackReport` folder into the game's `ue4ss/Mods`. Start the game, enter a world, press **F7**, then search `UE4SS.log` for `[PackReport]`.
 4. Keep your editable source in the workspace. Copy changed scripts to the installed mod folder before your next launch.
 
