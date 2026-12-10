@@ -28,6 +28,4 @@ The table lists helpers supplied by the Trollheim kit. UE4SS also exposes engine
 - **Settings.** The shared registry owns validation and persistence. `TrollheimModSettings` presents those settings using the game's menu widgets.
 - **Reference.** The generated names, editor definitions and offline reference describe a captured game build. Use them when you need a method outside the supported helpers.
 
-I keep setup, feature guides, runnable examples and generated reference separate so you can go straight from a task to its implementation. [Nautilus development resources](https://github.com/SubnauticaModding/Nautilus) | [Subnautica 2 UE4SS guide](https://gist.github.com/elliotttate/f10daaa59bd9cdc7f608ccd7a1767b2d)
-
 [Guide contents](../README.md)

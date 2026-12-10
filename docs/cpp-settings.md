@@ -104,9 +104,7 @@ void toggleMarkers() {
 void useCompactMarkers() {
     settings::set_many({
         {"Visible", true},
-        {"Style", std::string{"Dot"}},
-        {"Scale", 0.75},
-        {"Distance", std::int64_t{50}}
+        {"Scale", 0.75}
     });
 }
 ```

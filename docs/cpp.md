@@ -39,8 +39,9 @@ Point `TROLLHEIM_KIT_DIR` to the folder containing the kit's `README.md`. For a 
 | Target | Use it for |
 | --- | --- |
 | `Trollheim::Names` | Generated class, function and property names. This header-only target can also be used without UE4SS. |
+| `Trollheim::Requirements` | Check the installed API version, reflected functions and property types before enabling a feature. [Runtime requirements](#check-the-installed-api) |
 | `Trollheim::Gameplay` | Player readiness, inventory summaries, party membership and world time. [Gameplay observer](observing-gameplay.md) |
-| `Trollheim::Events` | Completed crafts, local backpack edits and tracked quest changes. [Gameplay events](gameplay-events.md) |
+| `Trollheim::Events` | Completed crafts, backpack edits, tracked quest changes and the local gnome dying or reviving. [Gameplay events](gameplay-events.md) |
 | `Trollheim::HUD` | Local HUD notifications. [HUD notifications](hud-notifications.md) |
 | `Trollheim::Settings` | Register a page in the Mods tab and read or update its values. Define `trollheim::settings::page()` once in your DLL. [C++ settings](cpp-settings.md) |
 | `Trollheim::WorldData` | Read and write data that follows the host's world save. [Per-world data](world-data.md) |
@@ -56,24 +57,6 @@ auto* function = RC::Unreal::UObjectGlobals::StaticFindObject<RC::Unreal::UFunct
 ```
 
 Include the module header you need from [trollheim/generated](../Developer/native/include/trollheim/generated). Each type has a `path`. Members prefixed with `fn_` hold function paths, `delegate_` identifies delegate signatures, `field_` holds property names and `value_` gives enum values. Check lookup results before use. For offsets, parameter structs or direct field access, generate an SDK against your target build. [UE4SS SDK generator](https://github.com/UE4SS-RE/RE-UE4SS/blob/v4.0.0/docs/feature-overview/sdk-generator.md)
-
-## Check the kit without the Unreal submodule
-
-To check the generated names, gameplay event queue and world-data file handling before building a DLL, run these commands from `Developer/native`. This uses the extracted kit and the Windows C++ toolchain. The separate build directory keeps your mod build configuration intact.
-
-```bat
-cmake -S . -B build-checks -G "Visual Studio 17 2022" -A x64 -DTROLLHEIM_BUILD_MOD=OFF
-cmake --build build-checks --config Release
-ctest --test-dir build-checks -C Release --output-on-failure
-```
-
-## Rebuild the settings input helper
-
-The runtime ships its Windows controller reader. If you're changing [menu_input.cpp](../Developer/native/menu_input.cpp), run the following from `Developer/native` in an x64 developer prompt and copy the resulting DLL to `Mods/TrollheimModSettings/Scripts`.
-
-```shell
-cl /nologo /O2 /MT /LD menu_input.cpp /link Xinput9_1_0.lib User32.lib /OUT:MenuInput.dll
-```
 
 ## Check the installed API
 

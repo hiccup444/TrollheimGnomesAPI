@@ -30,17 +30,26 @@ end)
 To pin a function signature, declare its ordered parameters and return value. The same call can also check a container's element type.
 
 ```lua
-local bag = "/Script/VallhundGame.OL_InventoryComponent"
-local ok, reason = api.checkRequirements("1.0.0", {{
-    path = bag .. ":AddEntryToIndex",
-    parameters = {{name="Index", type="int32"}, {name="Entry", type="FOL_InventoryEntry"}},
-    returns = {type="bool"},
-    flags = 0x400,       -- FUNC_Native
-    withoutFlags = 0x40  -- FUNC_Net
-}}, {{
-    path = bag .. ":DefaultItems",
-    type = "TArray<FOL_DefaultInventoryItem>"
-}})
+local api = require("TrollheimAPI")
+
+ExecuteInGameThread(function()
+    local bag = "/Script/VallhundGame.OL_InventoryComponent"
+    local ok, reason = api.checkRequirements("1.0.0", {{
+        path = bag .. ":AddEntryToIndex",
+        parameters = {{name="Index", type="int32"}, {name="Entry", type="FOL_InventoryEntry"}},
+        returns = {type="bool"},
+        flags = 0x400,       -- FUNC_Native
+        withoutFlags = 0x40  -- FUNC_Net
+    }}, {{
+        path = bag .. ":DefaultItems",
+        type = "TArray<FOL_DefaultInventoryItem>"
+    }})
+    if not ok then
+        print("[PackReport] " .. reason .. "\n")
+        return
+    end
+    -- Enable the inventory feature here.
+end)
 ```
 
 - Omit `parameters` to accept any arguments. Use `{}` for exactly zero arguments. Arguments follow the function's declared order, including out and reference parameters. The list excludes the return value, Blueprint graph locals and fields inherited from a parent implementation. Use `returns="void"` to require no result, or a field descriptor for a result.
@@ -52,7 +61,7 @@ An unloaded Blueprint can become available after entering a world. Check its req
 
 ## Handle errors
 
-Use `api.try(fn, ...)` when you want one calling convention across Lua services. On success it returns `true` followed by the original values, including a saved `false` or a missing key. A thrown error or a service result of `nil, reason` or `false, reason` returns `false, reason`. For methods, pass the object as the first argument.
+Use `api.try(fn, ...)` when you want one calling convention across Lua services. On success it returns `true` followed by the original values, including a saved `false` or a missing key. If the service returns `nil, reason` or `false, reason`, the reason must be a string for `api.try` to treat it as a failure. A thrown error returns `false` followed by the error message as a string. For methods, pass the object as the first argument.
 
 ```lua
 local ok, enabled = api.try(store.read, store, "enabled")

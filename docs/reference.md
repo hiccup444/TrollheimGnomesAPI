@@ -64,29 +64,6 @@ For a mod that uses both the main menu and a loaded world, save each dump in `Ca
 
 When comparing two game builds, visit the same screens and world states in each build. A Blueprint missing from one capture may simply have been unloaded.
 
-For UE4SS's Lua bindings, see the [UE4SS documentation](https://docs.ue4ss.com/release/). I drew on Elliott Tate's player lifecycle and settings examples when designing those parts of the API. [Subnautica 2 UE4SS guide](https://gist.github.com/elliotttate/f10daaa59bd9cdc7f608ccd7a1767b2d)
-
-## Check a change to the kit
-
-From the kit root, use Python 3.10 or newer to run the Lua 5.4, settings menu and reference checks.
-
-```shell
-python -m pip install lupa
-python tools/test_kit.py
-```
-
-To check editor completion and Go to Definition, pass the path to your local Lua Language Server. The fixture opens the current kit and a separate mod workspace. Add `--kit path\to\Developer-Kit.zip` to check a release archive.
-
-```bat
-python tools/test_lua_editor.py C:\Tools\LuaLS\bin\lua-language-server.exe
-```
-
-To run the native checks on Windows, open a Visual Studio developer prompt and use the commands below. These targets build without the Unreal submodule.
-
-```bat
-cmake -S Developer/native -B build/native-checks -DTROLLHEIM_BUILD_MOD=OFF
-cmake --build build/native-checks --config Release
-ctest --test-dir build/native-checks -C Release --output-on-failure
-```
+For UE4SS's Lua bindings, see the [UE4SS documentation](https://docs.ue4ss.com/release/).
 
 [Guide contents](../README.md)

@@ -6,7 +6,15 @@
 4. Extract the UE4SS ZIP here if you have not already installed it. The inner game folder should now contain `Binaries/Win64/dwmapi.dll` and `Binaries/Win64/ue4ss/UE4SS.dll`.
 5. Extract the **Trollheim API Runtime** ZIP into the same inner game folder and merge the `Binaries` folders. If you're using the Developer Kit, copy its `Binaries` folder here instead.
 
-Under `Binaries/Win64/ue4ss/Mods`, look for `shared/TrollheimAPI/TrollheimAPI.lua`, `TrollheimModSettings/enabled.txt` and `TrollheimRuntime/enabled.txt`. Keep `CraftEvents.dll` and `WorldData.dll` in `TrollheimRuntime/Scripts`. Mods use those files for gameplay notifications and world saves.
+Under `Binaries/Win64/ue4ss/Mods`, check for these files after extraction.
+
+| Folder | Files |
+| --- | --- |
+| `shared/TrollheimAPI` | `TrollheimAPI.lua` |
+| `TrollheimRuntime` | `enabled.txt` |
+| `TrollheimRuntime/Scripts` | `CraftEvents.dll`, `ReflectedTypes.dll`, `WorldData.dll` |
+| `TrollheimModSettings` | `enabled.txt` |
+| `TrollheimModSettings/Scripts` | `MenuInput.dll` |
 
 ## Change a mod's settings
 

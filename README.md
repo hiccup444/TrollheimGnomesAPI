@@ -20,6 +20,7 @@ I made this kit for people writing mods for Trollheim: Gnomes. Lua and C++ mods 
 | [Register settings from C++](docs/cpp-settings.md) | Declare a page, receive player edits, and read or change your settings from gameplay. |
 | [Build a C++ mod](docs/cpp.md) | Compile and install a native DLL using the game's reflected names. |
 | [Look up game types](docs/reference.md) | Browse the offline reference, set up editor completion and compare game builds. |
+| [Maintain the kit](docs/maintaining-the-kit.md) | Run the API tests or rebuild the settings input helper when changing the kit itself. |
 | [Planned features](#planned-features) | Custom content and multiplayer mod compatibility checks. |
 
 If you're installing someone else's mod, get the **Runtime** ZIP. If you're writing one, get the **Developer Kit** ZIP. It includes the runtime, the [example mods](Developer/examples) and the [C++ project](Developer/native).
@@ -29,7 +30,7 @@ If you're installing someone else's mod, get the **Runtime** ZIP. If you're writ
 I plan to add these features after 1.0.0.
 
 - **Custom content.** Lua and C++ mods will be able to register custom items, buildings and cosmetics.
-- **Multiplayer mod compatibility.** Mod authors will be able to mark a mod for all clients and specify compatible versions. After a guest joins and their HUD is ready, the API will show one controller-friendly prompt listing any missing mods or version mismatches. **Continue anyway** will dismiss it for that visit, including after a respawn. **Go back** will leave the lobby and return the guest to the main menu. Joining will stay open to players with or without the API.
+- **Multiplayer mod compatibility.** Mod authors will be able to flag mods that everyone in a lobby should have. Guests with the API will see any missing mods or version mismatches after joining and can choose to stay or leave.
 
 ## License
 

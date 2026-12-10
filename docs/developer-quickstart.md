@@ -1,16 +1,10 @@
 # Developer Quickstart
 
-Start with the **Developer Kit** ZIP and the Trollheim build of **UE4SS 4.0.0**. These instructions are for the Windows Steam game. Both paths run against the installed game. Unreal Editor is optional.
+## Set up your workspace
 
-## Set up the game and workspace
-
-1. Close the game. In Steam, right-click Trollheim, choose **Manage > Browse local files**, then open the inner `TrollheimGnomes` folder. You should see `Content` and `Binaries`.
-2. Extract the Trollheim UE4SS package into the inner folder. Check for `Binaries/Win64/dwmapi.dll` and `Binaries/Win64/ue4ss/UE4SS.dll`. [Download UE4SS for TROLLHEIM GNOMES](https://www.nexusmods.com/trollheimgnomes/mods/3)
-3. Extract the Developer Kit to a work folder such as `C:\TrollheimMods\Kit`. Keep `README.md`, `.luarc.json`, `Developer` and `Binaries` together.
-4. Copy the kit's `Binaries` folder into the game's inner `TrollheimGnomes` folder. Let the folders merge. Under `Binaries/Win64/ue4ss/Mods`, check for `shared/TrollheimAPI`, `TrollheimRuntime` and `TrollheimModSettings`.
-5. Start the game once. Check the modification time of `Binaries/Win64/ue4ss/UE4SS.log` and look for the two runtime mod names. Close the game before installing an example.
-
-If an installed module fails to load and the Steam library path includes non-ASCII characters, see [Steam library paths with non-ASCII characters](installation.md#steam-library-paths-with-non-ascii-characters).
+1. Extract the **Developer Kit** ZIP to a work folder such as `C:\TrollheimMods\Kit`. Keep `README.md`, `.luarc.json`, `Developer` and `Binaries` together.
+2. Follow [Install the Trollheim API](installation.md) to set up UE4SS and install the runtime from the kit. Both Lua and C++ mods run in the Windows Steam game. You can use either without Unreal Editor.
+3. Choose the Lua or C++ steps below. When you install an example, close the game first.
 
 Open `Developer/Reference.html` from the kit and search for `GetItemCountById`. Select `OL_InventoryComponent` to see its game path. This lookup works offline for both languages.
 
