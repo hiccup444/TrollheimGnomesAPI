@@ -48,6 +48,9 @@ public:
         register_on_lua_start([](RC::CppUserModBase* mod, RC::CStringView name, auto&, auto& main, auto&, RC::LuaMadeSimple::Lua*) {
             static_cast<NativePartyReport*>(mod)->observer.attach(name, main);
         });
+        register_on_lua_stop([](RC::CppUserModBase* mod, RC::CStringView name, auto&, auto& main, auto&, RC::LuaMadeSimple::Lua*) {
+            static_cast<NativePartyReport*>(mod)->observer.detach(name, main);
+        });
     }
 };
 }

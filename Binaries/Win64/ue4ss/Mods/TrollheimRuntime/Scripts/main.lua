@@ -11,18 +11,24 @@ local function flag(value)
     return value and 1 or 0
 end
 
-local function attach(id)
-    assert(id:match("^[A-Za-z][A-Za-z0-9_%-]*$"), "invalid native observer ID")
+local observers, closed = {}, false
+local function attach(id, generation)
+    assert(type(id) == "string" and id:match("^[A-Za-z][A-Za-z0-9_%-]*$"), "invalid native observer ID")
+    assert(generation == true or (math.type(generation) == "integer" and generation > 0), "invalid native observer registration")
+    local previous = observers[id]
+    if previous and previous.generation == generation then return end
     local path = mods .. id .. "/dlls/main.dll"
     local options = assert(package.loadlib(path, "TrollheimObserveOptionsV1"))
     local deliver = assert(package.loadlib(path, "TrollheimObserveFrameV1"))
-    local ms, pack, party, map, requested, alive, playerIdentity, timeOfDay, partyChanges, quests = options()
+    local ms, pack, party, map, requested, alive, playerIdentity, timeOfDay, partyChanges, quests = options(generation)
+    if ms == false then return end
     assert(ms, pack)
     local names = {}
     for name in requested:gmatch("%S+") do names[#names+1] = name end
-    local stop
-    stop = api.observe({intervalMs=ms, inventory=pack, party=party, map=map, components=names,
+    local entry = {generation=generation}
+    entry.stop = api.observe({intervalMs=ms, inventory=pack, party=party, map=map, components=names,
                         alive=alive, timeOfDay=timeOfDay, partyChanges=partyChanges, quests=quests}, function(frame)
+        if observers[id] ~= entry then return end
         local s, inv = frame.session, frame.inventory
         local args = {s.phase, frame.worldChanged, frame.playerChanged, address(s.world),
             address(s.controller), address(s.pawn), frame.authority == nil and -1 or (frame.authority and 1 or 0),
@@ -60,15 +66,36 @@ local function attach(id)
                 args[i+8] = player.isLocal == nil and -1 or (player.isLocal and 1 or 0)
             end
         end
-        local ok, reason = deliver(table.unpack(args))
-        if ok == false then stop() else assert(ok, reason) end
+        local ok, reason
+        if generation == true then
+            ok, reason = deliver(table.unpack(args))
+        else
+            ok, reason = deliver(generation, table.unpack(args))
+        end
+        if not ok then
+            if observers[id] == entry then observers[id] = nil end
+            entry.stop()
+            if ok ~= false then error(reason or "Native observer failed", 0) end
+        end
     end)
-    scope:defer(stop)
+    observers[id] = entry
+    if previous then previous.stop() end
 end
 
-for id in pairs(TrollheimNativeObservers or {}) do
-    local ok, reason = pcall(attach, id)
-    if not ok then print("[TrollheimRuntime] " .. id .. ": " .. tostring(reason) .. "\n") end
+local function registerObserver(id, generation)
+    if closed then return end
+    local ok, reason = pcall(attach, id, generation)
+    if not ok then print("[TrollheimRuntime] " .. tostring(id) .. ": " .. tostring(reason) .. "\n") end
+end
+TrollheimRegisterObserverV1 = registerObserver
+scope:defer(function()
+    closed = true
+    if TrollheimRegisterObserverV1 == registerObserver then TrollheimRegisterObserverV1 = nil end
+    for _, entry in pairs(observers) do entry.stop() end
+    observers = {}
+end)
+for id, generation in pairs(TrollheimNativeObservers or {}) do
+    registerObserver(id, generation)
 end
 if TrollheimNativeEvents then
     require("TrollheimAPI.native_events")(api, scope, mods, TrollheimNativeEvents)

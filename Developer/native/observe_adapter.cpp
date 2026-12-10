@@ -11,6 +11,16 @@ std::recursive_mutex gate;
 const Observer* owner{};
 Options options;
 Sample receive{};
+const lua_State* runtime_state{};
+std::int64_t sequence{}, active_generation{};
+
+bool runtime(RC::CStringView name) {
+    return RC::StringViewType(name.data, name.size) == STR("TrollheimRuntime");
+}
+
+bool active(std::int64_t generation) {
+    return owner && runtime_state && generation != 0 && active_generation == generation;
+}
 
 Phase phase_of(std::string_view s) {
     if (s == "ready") return Phase::ready;
@@ -53,18 +63,43 @@ Observer::Observer(std::string id, Options opts, Sample sample) : id_(std::move(
 Observer::~Observer() { stop(); }
 void Observer::stop() {
     std::lock_guard lock(gate);
-    if (owner == this) { owner = nullptr; receive = nullptr; }
+    if (owner != this) return;
+    owner = nullptr;
+    receive = nullptr;
+    runtime_state = nullptr;
+    active_generation = 0;
 }
 void Observer::attach(RC::CStringView name, Lua& main) const {
-    if (RC::StringViewType(name.data, name.size) == STR("TrollheimRuntime"))
-        main.execute_string("TrollheimNativeObservers = TrollheimNativeObservers or {}; TrollheimNativeObservers['" + id_ + "'] = true");
+    if (!runtime(name)) return;
+    std::lock_guard lock(gate);
+    if (owner != this) return;
+    const auto generation = ++sequence;
+    active_generation = generation;
+    runtime_state = main.get_lua_state();
+    try {
+        main.execute_string("TrollheimNativeObservers = TrollheimNativeObservers or {}; TrollheimNativeObservers['"
+            + id_ + "'] = " + std::to_string(generation)
+            + "; if TrollheimRegisterObserverV1 then TrollheimRegisterObserverV1('" + id_
+            + "', " + std::to_string(generation) + ") end");
+    } catch (...) {
+        if (active(generation)) { runtime_state = nullptr; active_generation = 0; }
+        throw;
+    }
+}
+void Observer::detach(RC::CStringView name, Lua& main) const {
+    if (!runtime(name)) return;
+    std::lock_guard lock(gate);
+    if (owner == this && runtime_state == main.get_lua_state()) {
+        runtime_state = nullptr;
+        active_generation = 0;
+    }
 }
 }
 
 extern "C" __declspec(dllexport) int TrollheimObserveOptionsV1(lua_State* state) {
     Lua lua(state);
     std::lock_guard lock(gate);
-    if (!owner) { lua.set_nil(); lua.set_string("Observer stopped"); return 2; }
+    if (!lua.is_integer() || !active(lua.get_integer())) { lua.set_bool(false); return 1; }
     lua.set_integer(options.interval_ms);
     lua.set_bool(options.inventory);
     lua.set_bool(options.party);
@@ -86,8 +121,10 @@ extern "C" __declspec(dllexport) int TrollheimObserveOptionsV1(lua_State* state)
 extern "C" __declspec(dllexport) int TrollheimObserveFrameV1(lua_State* state) {
     Lua lua(state);
     std::lock_guard lock(gate);
-    if (!receive) { lua.set_bool(false); return 1; }
     try {
+        if (!lua.is_integer()) { lua.set_bool(false); return 1; }
+        const auto generation = lua.get_integer();
+        if (!active(generation)) { lua.set_bool(false); return 1; }
         const auto count = lua.get_stack_size();
         const auto base = 11 + static_cast<int>(options.components.size())
             + (options.alive ? 1 : 0) + (options.time_of_day ? 3 : 0) + (options.party_changes ? 1 : 0)
@@ -144,7 +181,7 @@ extern "C" __declspec(dllexport) int TrollheimObserveFrameV1(lua_State* state) {
             f.players.push_back(std::move(p));
         }
         receive(context, f);
-        lua.set_bool(true);
+        lua.set_bool(active(generation));
         return 1;
     } catch (const std::exception& e) {
         lua.set_nil(); lua.set_string(e.what());

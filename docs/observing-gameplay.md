@@ -34,8 +34,8 @@ Start with [NativePartyReport](../Developer/native/party_report.cpp). It logs po
 
 1. Link your DLL to [Trollheim::Gameplay](cpp.md#link-the-kit-to-your-own-mod).
 2. Keep one `trollheim::gameplay::Observer` in your mod instance. Pass the installed mod folder ID, `Options` and a function taking `const Context&` and `const Frame&`.
-3. Forward UE4SS's Lua-start event to `observer.attach(name, main)` as in the example. The bundled `TrollheimRuntime` schedules the callbacks independently of the Mods tab.
-4. Call `observer.stop()` before deleting your mod instance. Keep the callback short. If a worker needs data, copy the frame before handing it off.
+3. Forward UE4SS's Lua-start event to `observer.attach(name, main)` and its Lua-stop event to `observer.detach(name, main)` as in the example. The bundled `TrollheimRuntime` schedules the callbacks.
+4. Call `observer.stop()` before deleting your mod instance. To replace an observer while the runtime is active, stop the old one, construct its replacement, and attach it to the active runtime. Each observer receives frames sampled with its own options. If a worker needs data, copy the frame before handing it off.
 
 ```cpp
 using namespace trollheim::gameplay;

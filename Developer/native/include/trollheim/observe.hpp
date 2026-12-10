@@ -76,6 +76,7 @@ public:
     Observer(const Observer&) = delete;
     Observer& operator=(const Observer&) = delete;
     void attach(RC::CStringView name, RC::LuaMadeSimple::Lua& main) const;
+    void detach(RC::CStringView name, RC::LuaMadeSimple::Lua& main) const;
     void stop();
 private:
     std::string id_;
