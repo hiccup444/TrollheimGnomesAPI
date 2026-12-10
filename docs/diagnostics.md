@@ -7,6 +7,10 @@ Open **Settings > Mods** and choose **Performance diagnostics** at the top. Use 
 3. Choose **Export** to save the capture for all sampled mods. The menu shows the filename. Look under `Binaries/Win64/ue4ss/Mods/TrollheimModSettings` for `Trollheim-diagnostics-YYYYMMDD-HHMMSS.txt`. You can attach it to a Nexus bug report and describe what you were doing when the stutter happened.
 4. **Back** returns to mod settings. Starting a new capture clears the in-game results. Export the first capture before starting another if you want to compare them.
 
+![NativePartyReport with All services selected in the Mods diagnostics page](images/performance-diagnostics.jpg)
+
+In this capture, NativePartyReport has one active subscription and one timer sampling every 500 ms.
+
 ## Read the numbers
 
 Rates are averages over the capture. An isolated stall can have a low average and a high peak. Compare captures of similar length that cover the same activity.
