@@ -16,6 +16,10 @@ Under `Binaries/Win64/ue4ss/Mods`, check for these files after extraction.
 | `TrollheimModSettings` | `enabled.txt` |
 | `TrollheimModSettings/Scripts` | `MenuInput.dll` |
 
+The runtime adds these three folders under `Binaries/Win64/ue4ss/Mods`. UE4SS and any other mods you installed can add more folders here.
+
+![File Explorer showing shared, TrollheimModSettings and TrollheimRuntime in Mods](images/installed-folders.png)
+
 ## Change a mod's settings
 
 Install a mod that registers settings, then open **Settings > Mods**. Each section shows the mod's title and its internal ID in parentheses. Click a checkbox, click the arrows beside a choice, or drag a slider. Edits save automatically on this PC.

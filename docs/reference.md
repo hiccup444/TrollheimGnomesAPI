@@ -6,6 +6,8 @@ Open [Reference.html](../Developer/Reference.html) locally from the Developer Ki
 
 Try searching for `GetItemCountById`. The declaring type is `OL_InventoryComponent` and the method takes a `PrimaryAssetId`. Get the inventory with `api.components.inventory(actor)` and pass the game's item ID to `inventory:GetItemCountById(itemId)`. For completed crafts, subscribe through `api.crafting.onCrafted`. Trollheim dispatches `OnItemCrafted` through AngelScript. A reflected function can appear in this reference even when UE4SS cannot attach a direct function hook.
 
+![Offline reference showing the inventory component and its methods](images/kit-reference.png)
+
 The reference lists members declared by each type. Look under the base type for inherited methods. The capture includes selected game script modules and Blueprints loaded at capture time. Some base types, defaults and parameter directions are absent. Blueprint frame fields can include local variables as well as parameters.
 
 ## Follow an inherited type in Unreal Editor
@@ -44,6 +46,8 @@ ModRef.OnUnload = api.onPlayerReady(function(session)
     if backpack then print(backpack:GetTotalWeight()) end
 end)
 ```
+
+![VS Code suggesting GetCellCount, GetItemCountById and other methods after backpack:Get](images/lua-completion.png)
 
 Callback parameters carry their own types. Inside an observer, `frame.quests.tracked` has the quest tag, title and status flags when present. Party roster entries offer identity and position, and `frame.partyDeltas.left` contains the identity from the last complete roster. Inside `api.worldData.onReady`, type `store:` for the read and write operations. Values returned by `store:read` follow the data format your mod saved.
 

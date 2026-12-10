@@ -1,0 +1,29 @@
+# Example mods
+
+I included four Lua mods and four prebuilt C++ mods in the Developer Kit. To run one, [install the runtime](installation.md), close Trollheim and copy the example's whole folder from `Developer/examples` to `Binaries/Win64/ue4ss/Mods`. Start the game and enter a world. For examples that print a message, open `Binaries/Win64/ue4ss/UE4SS.log` and search for the mod name in brackets.
+
+## Lua
+
+| Example and source | Try it |
+| --- | --- |
+| [PackReport](../Developer/examples/PackReport/Scripts/main.lua) | Press **F7** to print your inventory and party. Turn off **ShowParty** in Settings > Mods and run it again. [First Lua mod](first-mod.md) |
+| [CraftObserver](../Developer/examples/CraftObserver/Scripts/main.lua) | Finish a craft in singleplayer or as host. The log names the station. [Craft events](gameplay-events.md#completed-crafts) |
+| [PartyAlerts](../Developer/examples/PartyAlerts/Scripts/main.lua) | Have a friend join or leave while you're playing. A HUD notification shows who appeared on or disappeared from your roster. [HUD notifications](hud-notifications.md) |
+| [CampJournal](../Developer/examples/CampJournal/Scripts/main.lua) | As host, finish a craft, save and reload. The log shows the restored count and last craft time. [Per-world data](world-data.md#working-examples) |
+
+## C++
+
+The folders under `Developer/examples` include the compiled DLLs. The links below open their C++ source in `Developer/native`.
+
+| Example and source | Try it |
+| --- | --- |
+| [NativePartyReport](../Developer/native/party_report.cpp) | Enter a world and look for `Player ready` with your party size, inventory weight and local player state. [Gameplay observer](observing-gameplay.md) |
+| [NativeEventLogger](../Developer/native/event_logger.cpp) | Change the selected quest or move an item in your backpack and check the log. Finish a craft as host to see the **Event Logger** HUD notification. [Gameplay events](gameplay-events.md) |
+| [NativeTrailMarkers](../Developer/native/trail_settings.cpp) | Open **Settings > Mods > Native Trail Markers** and change the marker style or scale. [Settings page and screenshot](cpp-settings.md#run-the-example) |
+| [NativeWorldNotes](../Developer/native/world_notes.cpp) | Load a host world, save and reload it. Look for the visit count increasing in the log. [Per-world data](world-data.md#working-examples) |
+
+Here's what CampJournal, NativePartyReport and NativeWorldNotes printed when I loaded a host world.
+
+![UE4SS.log excerpt with the restored craft count, local party report and host visit count](images/example-output.png)
+
+[Guide contents](../README.md)

@@ -8,6 +8,7 @@ I made this kit for people writing mods for Trollheim: Gnomes. Lua and C++ mods 
 | --- | --- |
 | [Install the runtime](docs/installation.md) | Where to extract the runtime and how to use Settings > Mods. |
 | [Developer Quickstart](docs/developer-quickstart.md) | Set up the game and editor for Lua or the C++ toolchain, private submodule and build. |
+| [Example mods](docs/examples.md) | Pick a Lua or C++ example, find its source and see what to look for in game. |
 | [Write your first Lua mod](docs/first-mod.md) | Run PackReport, read a gnome's backpack and package your own mod. |
 | [Add settings to the Mods tab](docs/settings.md) | Register checkboxes, choice selectors and sliders. Set labels, bounds, units and steps. |
 | [Observe gameplay in Lua or C++](docs/observing-gameplay.md) | Follow travel and possession, update a HUD and sample inventory or party positions. |
@@ -23,7 +24,7 @@ I made this kit for people writing mods for Trollheim: Gnomes. Lua and C++ mods 
 | [Maintain the kit](docs/maintaining-the-kit.md) | Run the API tests or rebuild the settings input helper when changing the kit itself. |
 | [Planned features](#planned-features) | Custom content and multiplayer mod compatibility checks. |
 
-If you're installing someone else's mod, get the **Runtime** ZIP. If you're writing one, get the **Developer Kit** ZIP. It includes the runtime, the [example mods](Developer/examples) and the [C++ project](Developer/native).
+If you're installing someone else's mod, get the **Runtime** ZIP. If you're writing one, get the **Developer Kit** ZIP. It includes the runtime, the [example mods](docs/examples.md) and the [C++ project](Developer/native).
 
 ## Planned features
 

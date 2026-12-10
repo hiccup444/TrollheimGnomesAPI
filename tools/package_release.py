@@ -26,6 +26,8 @@ def package(label, paths, readme, base=ROOT):
     target = ROOT / "dist" / f"Trollheim-API-{label}-{VERSION}.zip"
     target.parent.mkdir(exist_ok=True)
     entries = [("README.md", readme)]
+    for image in re.findall(r"!\[[^\]]*\]\((images/[\w.-]+)\)", readme.read_text(encoding="utf-8")):
+        entries.append((image, readme.parent / image))
     entries.extend(sorted((path.relative_to(base).as_posix(), path) for path in paths))
     with tempfile.NamedTemporaryFile(dir=target.parent, suffix=".tmp", delete=False) as handle:
         temp = Path(handle.name)
