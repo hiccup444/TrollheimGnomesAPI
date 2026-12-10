@@ -77,7 +77,7 @@ end
 API.quests = {}
 ---@class TrollheimTrackedQuest
 ---@field tag string Quest gameplay tag.
----@field title? string Title in the player's language.
+---@field title? string Display title from the game's quest asset.
 ---@field active? boolean
 ---@field completed? boolean
 ---@field readyForTurnIn? boolean

@@ -1,6 +1,6 @@
 # Read the tracked quest
 
-Use the tracked quest for a HUD label or a journal shortcut. A snapshot reads the game's current selection and copies its tag, localized title and status into ordinary values. The tag identifies the quest across languages.
+Use the tracked quest for a HUD label or a journal shortcut. A snapshot reads the game's current selection and copies its tag, display title and status into ordinary values. Use the tag to identify a quest across languages. The title comes from the game's quest asset and can fall back to its source text when a translation is missing.
 
 ## Lua
 
