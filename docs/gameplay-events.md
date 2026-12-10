@@ -18,8 +18,10 @@ ModRef.OnUnload = function() scope:close() end
 
 | Subscription | Callback arguments | Delivery |
 | --- | --- | --- |
-| `api.events.onCrafted(callback)` | Station actor, crafting component | One callback for each completion observed on this machine whose component still exists. `api.crafting.onCrafted` uses the same listener. |
+| `api.events.onCrafted(callback)` | Station actor, crafting component | Runs in singleplayer and on the multiplayer host, including for crafts started by guests. `api.crafting.onCrafted` uses the same listener. |
 | `api.events.onInventoryChanged(callback)` | Local playable pawn, backpack inventory component | One callback when the local backpack's inventory revision changes. This works for the host and for updates a guest receives from the server. It includes stack edits and slot moves that leave the total weight unchanged. |
+
+Keep multiplayer craft counters on the host. The callback identifies the station and its crafting component. It does not identify the player who started the craft. Guests can use `onInventoryChanged` to refresh their backpack display as ingredients are consumed and crafted items arrive. A backpack change alone cannot confirm a craft.
 
 Read the starting inventory when the player becomes ready. The listener records the first revision of each new backpack, including after respawn, and reports later changes. While subscribed, it checks one revision value every 250 ms. Listeners in the same Lua state share this check. Several edits between checks produce one callback. Read any fields your HUD needs inside that callback. Chests and other players' inventories have their own revisions.
 
