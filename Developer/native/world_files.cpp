@@ -46,15 +46,20 @@ void ensure_directory(const fs::path& path) {
     }
     directory(path);
 }
+fs::path resolve_root(const fs::path& root) {
+    if (!root.is_absolute() || root.filename() != L"SaveGames")
+        throw std::invalid_argument("Expected the game's absolute SaveGames directory");
+    // The native save root may be a user-selected junction on a different volume.
+    const auto resolved = fs::canonical(root);
+    directory(resolved);
+    directory(resolved / L"Staging");
+    return resolved;
+}
 fs::path data_path(const fs::path& root, std::string_view id) {
     constexpr std::string_view letters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
     if (id.empty() || id.size() > 64 || letters.find(id.front()) == letters.npos ||
         id.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-") != id.npos)
         throw std::invalid_argument("Invalid world data mod ID");
-    if (!root.is_absolute() || root.filename() != L"SaveGames")
-        throw std::invalid_argument("Expected the game's absolute SaveGames directory");
-    directory(root);
-    directory(root / L"Staging");
     return root / L"Staging" / L"TrollheimModData" / ("m-" + std::string(id) + ".json");
 }
 void validate_bytes(std::string_view text) {
@@ -88,25 +93,25 @@ std::optional<std::string> read_file(const fs::path& path) {
 }
 
 std::optional<std::string> read(const fs::path& root, std::string_view id) {
-    return read_file(data_path(root, id));
+    return read_file(data_path(resolve_root(root), id));
 }
 
 void commit(const fs::path& root, std::string_view id, const std::optional<std::string>& expected,
             std::string_view document) {
     validate_bytes(document);
     std::lock_guard lock(writers);
-    const auto destination = data_path(root, id);
+    const auto resolved = resolve_root(root);
+    const auto destination = data_path(resolved, id);
     if (read_file(destination) != expected)
         throw std::runtime_error("World data changed during the update");
     if (expected && *expected == document) return;
     ensure_directory(destination.parent_path());
-    // A save can copy Staging at any moment. Keep incomplete writes outside its tree.
-    const auto temp_dir = root.parent_path() / L"TrollheimModDataTemp";
-    ensure_directory(temp_dir);
+    // Native world slots are directories. A temporary file beside those slots
+    // stays on their volume without entering the tree copied by a save.
     fs::path temp;
     HANDLE new_file = INVALID_HANDLE_VALUE;
     do {
-        temp = temp_dir / (L"write-" + std::to_wstring(GetCurrentProcessId()) + L"-" + std::to_wstring(++serial) + L".tmp");
+        temp = resolved / (L".trollheim-write-" + std::to_wstring(GetCurrentProcessId()) + L"-" + std::to_wstring(++serial) + L".tmp");
         new_file = CreateFileW(temp.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, nullptr);
         if (new_file == INVALID_HANDLE_VALUE && GetLastError() != ERROR_FILE_EXISTS) fail("Create world data temporary file");
     } while (new_file == INVALID_HANDLE_VALUE);

@@ -72,7 +72,9 @@ extern "C" __declspec(dllexport) int TrollheimObserveOptionsV1(lua_State* state)
     lua.set_string(names);
     lua.set_bool(options.alive);
     lua.set_bool(true); // Include session ID and local ownership in roster rows.
-    return 7;
+    lua.set_bool(options.time_of_day);
+    lua.set_bool(options.party_changes);
+    return 9;
 }
 
 extern "C" __declspec(dllexport) int TrollheimObserveFrameV1(lua_State* state) {
@@ -81,7 +83,8 @@ extern "C" __declspec(dllexport) int TrollheimObserveFrameV1(lua_State* state) {
     if (!receive) { lua.set_bool(false); return 1; }
     try {
         const auto count = lua.get_stack_size();
-        const auto base = 11 + static_cast<int>(options.components.size()) + (options.alive ? 1 : 0);
+        const auto base = 11 + static_cast<int>(options.components.size())
+            + (options.alive ? 1 : 0) + (options.time_of_day ? 3 : 0) + (options.party_changes ? 1 : 0);
         constexpr int player_fields = 8;
         if (count < base || (count-base)%player_fields != 0) throw std::invalid_argument("Invalid gameplay frame");
         Frame f{};
@@ -97,6 +100,14 @@ extern "C" __declspec(dllexport) int TrollheimObserveFrameV1(lua_State* state) {
         if (options.alive) {
             const auto alive = lua.get_integer();
             if (alive >= 0) f.alive = alive != 0;
+        }
+        if (options.time_of_day) {
+            TimeOfDay t{lua.get_number(), lua.get_integer(), lua.get_number()};
+            if (t.fraction >= 0) f.time_of_day = t;
+        }
+        if (options.party_changes) {
+            const auto changed = lua.get_integer();
+            if (changed >= 0) f.party_changed = changed != 0;
         }
         for (const auto& name : options.components) {
             if (auto* component = object(lua)) context.components.emplace(name, component);

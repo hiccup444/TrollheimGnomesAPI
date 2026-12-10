@@ -1,14 +1,12 @@
 #include <Mod/CppUserModBase.hpp>
 #include <LuaMadeSimple/LuaMadeSimple.hpp>
+#include <DynamicOutput/Output.hpp>
 #include <trollheim/world_data.hpp>
+#include "game_thread_lua.hpp"
+#include <atomic>
 #include <mutex>
 #include <stdexcept>
-#include <thread>
-
-namespace RC::Unreal {
-// This is the same UE4SS thread identity used by Lua's IsInGameThread().
-__declspec(dllimport) std::thread::id GetGameThreadId();
-}
+#include <utility>
 
 namespace trollheim::world_data {
 using Lua = RC::LuaMadeSimple::Lua;
@@ -16,68 +14,148 @@ struct Binding {
     std::recursive_mutex mutex;
     Lua* main{};
 };
+struct Watch {
+    std::recursive_mutex mutex;
+    std::weak_ptr<Binding> binding;
+    std::string id;
+    std::int64_t generation{};
+    Client::Ready ready;
+    Client::Leave leave;
+    bool enabled{true}, entered{}, entering{}, leave_pending{};
+
+    void leave_world() {
+        if (!entered) return;
+        if (entering) { leave_pending = true; return; }
+        leave_pending = entered = false;
+        if (leave) leave();
+    }
+    void release() noexcept {
+        try { leave_world(); }
+        catch (const std::exception& e) {
+            const std::string message = "[TrollheimAPI] World data " + id + " cleanup: " + e.what() + "\n";
+            RC::Output::send(std::wstring_view(std::wstring(message.begin(), message.end())));
+        } catch (...) {
+            RC::Output::send(STR("[TrollheimAPI] Native world data cleanup failed\n"));
+        }
+    }
+    void disconnect() {
+        std::lock_guard lock(mutex);
+        binding.reset();
+        release();
+    }
+    bool dispatch(std::int64_t source, std::string_view op, const std::string& token) {
+        std::lock_guard lock(mutex);
+        if (!enabled || binding.expired() || source != generation) return false;
+        if (op == "active") return true;
+        if (op == "leave") { leave_world(); return true; }
+        if (op != "enter") throw std::invalid_argument("Unknown native world data callback");
+        if (entered) return true;
+        entered = entering = true;
+        try { ready(Store(binding, id, token)); }
+        catch (...) { entering = false; release(); throw; }
+        entering = false;
+        if (leave_pending) leave_world();
+        return enabled && !binding.expired();
+    }
+};
 struct Connection {
     std::mutex mutex;
     std::shared_ptr<Binding> binding;
-    void reset() {
-        if (binding) {
-            std::lock_guard lock(binding->mutex);
-            binding->main = nullptr;
+    std::shared_ptr<Watch> watch;
+    void replace(std::shared_ptr<Binding> next) {
+        std::shared_ptr<Binding> previous;
+        {
+            std::lock_guard lock(mutex);
+            previous = std::exchange(binding, std::move(next));
         }
-        binding.reset();
+        if (previous) {
+            std::lock_guard lock(previous->mutex);
+            previous->main = nullptr;
+        }
     }
 };
 namespace {
+std::mutex registry_mutex;
+std::weak_ptr<Watch> registry;
+std::atomic<std::int64_t> next_generation{};
+
+std::shared_ptr<Watch> current_watch() {
+    std::lock_guard lock(registry_mutex);
+    return registry.lock();
+}
 bool runtime(RC::CStringView name) {
     return RC::StringViewType(name.data, name.size) == STR("TrollheimRuntime");
 }
 std::optional<std::string> call(const std::weak_ptr<Binding>& token, std::string_view operation,
                                 const std::string& id, std::string_view store = {},
                                 std::string_view key = {}, std::string_view json = {}) {
-    if (std::this_thread::get_id() != RC::Unreal::GetGameThreadId())
-        throw std::runtime_error("World data requires the game thread");
+    detail::require_game_thread("World data");
     auto binding = token.lock();
     if (!binding) throw std::runtime_error("TrollheimRuntime is unavailable or has reloaded");
     std::lock_guard lock(binding->mutex);
     if (!binding->main) throw std::runtime_error("TrollheimRuntime has stopped");
     auto& lua = *binding->main;
-    const auto bottom = lua.get_stack_size();
-    struct StackGuard {
-        Lua& lua; int bottom;
-        ~StackGuard() { while (lua.get_stack_size() > bottom) lua.discard_value(-1); }
-    } stack{lua, bottom};
+    const detail::LuaStack stack(lua);
     lua.prepare_function_call("TrollheimWorldDataV1");
     lua.set_string(operation); lua.set_string(id); lua.set_string(store);
     lua.set_string(key); lua.set_string(json);
     lua.call_function(5, 2);
-    if (lua.is_string(-1)) throw std::runtime_error(std::string(lua.get_string(-1)));
-    if (!lua.is_nil(-1)) throw std::runtime_error("Unexpected world data error result");
-    lua.discard_value(-1);
+    detail::check_lua_error(lua);
     if (lua.is_nil(-1)) return {};
     if (!lua.is_string(-1)) throw std::runtime_error("Unexpected world data result");
     return std::string(lua.get_string(-1));
 }
 }
-Client::Client(std::string id) : id_(std::move(id)), connection_(std::make_unique<Connection>()) {
+Client::Client(std::string id, Ready ready, Leave leave) : id_(std::move(id)), connection_(std::make_unique<Connection>()) {
     if (id_.empty() || id_.size() > 64 || id_.find_first_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ") != 0 ||
         id_.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-") != id_.npos)
         throw std::invalid_argument("Expected a mod folder ID of 1 to 64 ASCII characters");
+    if (!ready && leave) throw std::invalid_argument("World data cleanup requires a ready callback");
+    if (ready) {
+        auto watch = std::make_shared<Watch>();
+        watch->id = id_;
+        watch->ready = std::move(ready);
+        watch->leave = std::move(leave);
+        std::lock_guard lock(registry_mutex);
+        if (!registry.expired()) throw std::logic_error("Only one world data watcher can register per mod DLL");
+        registry = connection_->watch = std::move(watch);
+    }
 }
 Client::~Client() {
-    std::lock_guard lock(connection_->mutex);
-    connection_->reset();
+    if (auto watch = connection_->watch) {
+        std::lock_guard lock(watch->mutex);
+        watch->enabled = watch->entering = false;
+        watch->release();
+    }
+    connection_->replace({});
 }
 void Client::attach(RC::CStringView name, Lua& main) {
     if (!runtime(name)) return;
-    std::lock_guard lock(connection_->mutex);
-    connection_->reset();
-    connection_->binding = std::make_shared<Binding>();
-    connection_->binding->main = &main;
+    auto binding = std::make_shared<Binding>();
+    binding->main = &main;
+    connection_->replace(binding);
+    if (auto watch = connection_->watch) {
+        watch->disconnect();
+        std::lock_guard lock(watch->mutex);
+        if (watch->enabled) {
+            watch->binding = binding;
+            watch->generation = ++next_generation;
+            main.execute_string("TrollheimNativeWorldData = TrollheimNativeWorldData or {}; TrollheimNativeWorldData['"
+                + id_ + "'] = " + std::to_string(watch->generation));
+        }
+    }
 }
 void Client::detach(RC::CStringView name) {
     if (!runtime(name)) return;
-    std::lock_guard lock(connection_->mutex);
-    connection_->reset();
+    connection_->replace({});
+    if (auto watch = connection_->watch) watch->disconnect();
+}
+void Client::stop_watching() {
+    if (auto watch = connection_->watch) {
+        std::lock_guard lock(watch->mutex);
+        watch->enabled = false;
+        watch->release();
+    }
 }
 Store Client::open() const {
     std::weak_ptr<Binding> binding;
@@ -101,4 +179,28 @@ void Store::write_json(std::string_view key, std::string_view json) const {
 void Store::remove(std::string_view key) const {
     if (!call(binding_, "remove", id_, token_, key)) throw std::runtime_error("World data removal failed");
 }
+}
+
+extern "C" __declspec(dllexport) int TrollheimWorldDataWatchV1(lua_State* state) {
+    RC::LuaMadeSimple::Lua lua(state);
+    try {
+        const auto watch = trollheim::world_data::current_watch();
+        if (!watch) { lua.set_bool(false); return 1; }
+        if (!lua.is_integer()) throw std::invalid_argument("Missing world data callback generation");
+        const auto generation = lua.get_integer();
+        if (!lua.is_string()) throw std::invalid_argument("Missing world data callback operation");
+        const std::string op(lua.get_string());
+        std::string token;
+        if (op == "enter") {
+            if (!lua.is_string()) throw std::invalid_argument("Missing world data context token");
+            token = lua.get_string();
+        }
+        lua.set_bool(watch->dispatch(generation, op, token));
+        return 1;
+    } catch (const std::exception& e) {
+        lua.set_nil(); lua.set_string(e.what());
+    } catch (...) {
+        lua.set_nil(); lua.set_string("Native world data callback failed");
+    }
+    return 2;
 }

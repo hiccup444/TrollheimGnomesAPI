@@ -74,4 +74,18 @@ local function sameObject(previous, current)
     return live(previous) ~= nil and previous:GetAddress() == current:GetAddress()
 end
 
-return {api=API, live=live, definition=definition, sameObject=sameObject}
+-- The weak pointer keeps the engine's serial number across garbage collection.
+local function weakMatches(ref, object)
+    return ref and object and sameObject(ref:Get(), object) or false
+end
+
+local function weakObject(object)
+    local kismet = definition("/Script/Engine.Default__KismetSystemLibrary")
+    if kismet and live(object) then
+        local ref = kismet:Conv_ObjectToSoftObjectReference(object):GetWeakPtr()
+        if weakMatches(ref, object) then return ref end
+    end
+end
+
+return {api=API, live=live, definition=definition, sameObject=sameObject,
+        weakObject=weakObject, weakMatches=weakMatches}

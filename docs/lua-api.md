@@ -54,4 +54,6 @@ Use `player.id` to track a roster row across samples in the same world. Two play
 
 Use `api.time.subsystem(world)` or `api.revel.subsystem(world)` to get those subsystems. On the host, `api.time.setPaused(world, true)` pauses the shared day clock and `false` resumes it. Check the returned `ok, reason` when calling it from a mod that can also run on clients.
 
+Use `api.time.snapshot(world)` to read the replicated clock on either side of a multiplayer session. It returns `nil` until the clock starts. Multiply `fraction` by 24 for the in-game hour. Midnight is 0 and noon is 12. `daysPassed` starts at 0, and `dayLengthSeconds` is the duration of a full cycle at normal speed. The snapshot contains ordinary numbers you can retain after travel.
+
 [Settings API](settings.md) | [Guide contents](../README.md)

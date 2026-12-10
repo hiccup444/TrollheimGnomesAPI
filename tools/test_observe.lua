@@ -85,15 +85,16 @@ assert(cancelled[1])
 
 -- Exercise the complete Lua side of the native host with a simulated DLL.
 package.loaded.TrollheimAPI = api
-api.worldData = {native=function() end}
+api.hud = {notify=function() end}
+package.loaded["TrollheimAPI.world_data"] = {bridge={call=function() end}}
 ModRef = {}
 TrollheimNativeObservers = {PartyTest=true}
-local args, accept, requestAlive = {}, true, false
+local args, accept, requestAlive, requestTime, requestParty = {}, true, false, false, false
 package.loadlib = function(path, name)
     assert(path:match("/PartyTest/dlls/main.dll$"))
     if name == "TrollheimObserveOptionsV1" then
         return function()
-            if requestAlive then return 500, true, false, true, "movement", true, true end
+            if requestAlive then return 500, true, false, true, "movement", true, true, requestTime, requestParty end
             return 500, true, false, true, "movement"
         end
     end
@@ -153,6 +154,35 @@ callbacks[6]()
 assert(args.n == 13 and args[12] == -1 and args[13] == 0 and checks == 3)
 ModRef.OnUnload()
 assert(cancelled[6])
+
+local timeCalls, time = 0, nil
+api.time = {snapshot=function(w) assert(w == world); timeCalls = timeCalls + 1; return time end}
+requestTime = true
+dofile(base .. "TrollheimRuntime/Scripts/main.lua")
+callbacks[7]()
+assert(args[13] == -1 and args.n == 16 and timeCalls == 0)
+session = {world=world, controller=controller, pawn=pawn, phase="ready"}
+callbacks[7]()
+assert(args[13] == -1 and args[16] == 4 and args[17] == "Local")
+time = {fraction=0, daysPassed=3, dayLengthSeconds=1800}
+callbacks[7]()
+assert(args.n == 32 and args[13] == 0 and args[14] == 3 and args[15] == 1800 and timeCalls == 2)
+ModRef.OnUnload()
+
+local changed = true
+package.loaded["TrollheimAPI.party_changes"] = function()
+    return function(w)
+        if w then return {{name="Moss", id=9}}, changed end
+    end
+end
+requestParty = true
+dofile(base .. "TrollheimRuntime/Scripts/main.lua")
+callbacks[8]()
+assert(args.n==25 and args[16]==1 and args[17]==4 and args[18]=="Moss" and args[24]==9)
+changed=false; callbacks[8](); assert(args[16]==0)
+session={phase="awaiting_world"}
+callbacks[8](); assert(args.n==17 and args[16]==-1)
+ModRef.OnUnload()
 
 local order, scope = {}, api.scope()
 scope:defer(function() table.insert(order, 1) end)

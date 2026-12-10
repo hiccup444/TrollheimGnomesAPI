@@ -1,5 +1,7 @@
 local api = require("TrollheimAPI")
-TrollheimWorldDataV1 = api.worldData.native
+TrollheimHudNotifyV1 = api.hud.notify
+local worldBridge = require("TrollheimAPI.world_data").bridge
+TrollheimWorldDataV1 = worldBridge.call
 local scope = api.scope()
 local source = debug.getinfo(1, "S").source:gsub("\\", "/")
 local mods = assert(source:match("^@(.*/)TrollheimRuntime/Scripts/main%.lua$"))
@@ -10,17 +12,27 @@ local function attach(id)
     local path = mods .. id .. "/dlls/main.dll"
     local options = assert(package.loadlib(path, "TrollheimObserveOptionsV1"))
     local deliver = assert(package.loadlib(path, "TrollheimObserveFrameV1"))
-    local ms, pack, party, map, requested, alive, playerIdentity = options()
+    local ms, pack, party, map, requested, alive, playerIdentity, timeOfDay, partyChanges = options()
     assert(ms, pack)
     local names = {}
     for name in requested:gmatch("%S+") do names[#names+1] = name end
     local stop
-    stop = api.observe({intervalMs=ms, inventory=pack, party=party, map=map, components=names, alive=alive}, function(frame)
+    stop = api.observe({intervalMs=ms, inventory=pack, party=party, map=map, components=names,
+                        alive=alive, timeOfDay=timeOfDay, partyChanges=partyChanges}, function(frame)
         local s, inv = frame.session, frame.inventory
         local args = {s.phase, frame.worldChanged, frame.playerChanged, address(s.world),
             address(s.controller), address(s.pawn), frame.authority == nil and -1 or (frame.authority and 1 or 0),
             inv ~= nil, inv and inv.count or 0, inv and inv.weight or 0, inv and inv.full or false}
         if alive then args[#args+1] = frame.alive == nil and -1 or (frame.alive and 1 or 0) end
+        if timeOfDay then
+            local t = frame.timeOfDay
+            args[#args+1] = t and t.fraction or -1
+            args[#args+1] = t and t.daysPassed or 0
+            args[#args+1] = t and t.dayLengthSeconds or 0
+        end
+        if partyChanges then
+            args[#args+1] = frame.partyChanged == nil and -1 or (frame.partyChanged and 1 or 0)
+        end
         for _, name in ipairs(names) do
             args[#args+1] = address(frame.components and frame.components[name])
         end
@@ -46,5 +58,8 @@ for id in pairs(TrollheimNativeObservers or {}) do
 end
 if TrollheimNativeEvents then
     require("TrollheimAPI.native_events")(api, scope, mods, TrollheimNativeEvents)
+end
+if TrollheimNativeWorldData then
+    require("TrollheimAPI.native_world_data")(worldBridge, scope, mods, TrollheimNativeWorldData)
 end
 ModRef.OnUnload = function() scope:close() end

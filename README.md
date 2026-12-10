@@ -12,6 +12,7 @@ I made this kit for people writing mods for Trollheim: Gnomes. Lua and C++ mods 
 | [Add settings to the Mods tab](docs/settings.md) | Register checkboxes, choice selectors and sliders. Set labels, bounds, units and steps. |
 | [Observe gameplay in Lua or C++](docs/observing-gameplay.md) | Follow travel and possession, update a HUD and sample inventory or party positions. |
 | [Listen for gameplay events](docs/gameplay-events.md) | Subscribe to completed crafts and changes to the local backpack from either language. |
+| [Show a HUD notification](docs/hud-notifications.md) | Display a title and message in the local player's notification queue. |
 | [Save data with a world](docs/world-data.md) | Store data under your mod ID and restore it with the selected world save. |
 | [API coverage by language](docs/capabilities.md) | Check which helpers exist and where each part of the runtime lives. |
 | [Use the Lua API](docs/lua-api.md) | Find the player, follow world changes, work with other players and hook crafting events. |

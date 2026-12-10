@@ -1,5 +1,5 @@
 local core = require("TrollheimAPI.core")
-local API, live = core.api, core.live
+local API, live = require("TrollheimAPI.lifecycle"), core.live
 
 ---@class TrollheimComponents
 ---@field backpack fun(actor: any): TG.Script_Angelscript_BackpackInventoryComponent?
@@ -70,43 +70,12 @@ function API.quests.wouldTalkProgress(providerActor, world)
     if component and live(world) then return component:WouldTalkProgressQuest(world) end
 end
 
+local roster = require("TrollheimAPI.roster")
 API.players = {}
--- Returns value snapshots. A replicated player can temporarily lack a relevant pawn.
+-- A remote player can have a replicated state before their pawn is relevant.
 function API.players.list(world)
-    local result = {}
-    if not live(world) then return result end
-    local state = live(world.GameState)
-    if not state then return result end
-    local statics = core.definition("/Script/Engine.Default__GameplayStatics")
-    local count = statics and statics:GetNumLocalPlayerControllers(world) or 0
-    local locals, complete = {}, count > 0
-    for i = 0, count - 1 do
-        local controller = live(statics:GetPlayerController(world, i))
-        local player = controller and live(controller.PlayerState)
-        if player then locals[player:GetAddress()] = true else complete = false end
-    end
-    local ids = {}
-    state.PlayerArray:ForEach(function(_, entry)
-        local player = live(entry:get())
-        if player and not player.bIsABot then
-            local row = { name = player:GetPlayerName():ToString() }
-            if locals[player:GetAddress()] then row.isLocal = true
-            elseif complete then row.isLocal = false end
-            local id = player.PlayerId
-            if math.type(id) == "integer" and id >= 0 then
-                -- Duplicate IDs during replication cannot identify either row.
-                if ids[id] then ids[id].id = nil
-                else row.id = id; ids[id] = row end
-            end
-            local pawn = live(player:GetPawn())
-            if pawn then
-                local position = pawn:K2_GetActorLocation()
-                row.position = { X = position.X, Y = position.Y, Z = position.Z }
-            end
-            result[#result + 1] = row
-        end
-    end)
-    return result
+    local rows = roster(world)
+    return rows
 end
 
 API.map = {}
@@ -137,6 +106,20 @@ end
 API.time = {}
 function API.time.subsystem(world)
     return API.worldSubsystem(world, "/Script/OLTimeOfDay.OL_TimeOfDaySubsystem")
+end
+
+---@class TrollheimTimeOfDay
+---@field fraction number Progress through the day, from 0 at midnight to just below 1.
+---@field daysPassed integer Number of days elapsed in this world.
+---@field dayLengthSeconds number Length of a full day at normal game speed.
+---@return TrollheimTimeOfDay?
+function API.time.snapshot(world)
+    local subsystem = API.time.subsystem(world)
+    local clock = subsystem and live(subsystem:GetActor())
+    if not clock or not clock.HasTimeStarted then return nil end
+    local time = clock:GetGameTimeOfDay()
+    if time.DayLengthInSeconds <= 0 then return nil end
+    return {fraction=time.CurrentTime % 1, daysPassed=time.DaysPassed, dayLengthSeconds=time.DayLengthInSeconds}
 end
 
 function API.time.setPaused(world, paused)

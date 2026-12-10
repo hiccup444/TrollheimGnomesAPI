@@ -40,4 +40,5 @@ if __name__ == "__main__":
     developer.extend(kit / "native" / name for name in ("CMakeLists.txt", "README.txt", "enabled.txt"))
     tools = [p for p in (ROOT / "tools").iterdir() if p.suffix in {".py", ".lua", ".html"} and p.is_file()]
     package("Runtime", runtime, ROOT / "docs/installation.md")
-    package("Developer-Kit", [*runtime, ROOT / ".luarc.json", *developer, *tools, *ROOT.glob("docs/**/*.md"), *ROOT.glob("docs/images/*.png"), *ROOT.glob("docs/images/*.gif")], ROOT / "README.md")
+    images = [p for p in (ROOT / "docs/images").iterdir() if p.suffix in {".jpg", ".gif", ".png"} and p.is_file()]
+    package("Developer-Kit", [*runtime, ROOT / ".luarc.json", *developer, *tools, *ROOT.glob("docs/**/*.md"), *images], ROOT / "README.md")

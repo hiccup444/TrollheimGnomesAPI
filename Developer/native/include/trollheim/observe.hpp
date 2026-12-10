@@ -19,6 +19,7 @@ struct Context {
 struct Inventory { std::int64_t count, weight; bool full; };
 struct Position { double x, y, z; };
 struct MapPoint { double x, y; };
+struct TimeOfDay { double fraction; std::int64_t days_passed; double day_length_seconds; };
 struct Player {
     std::string name;
     std::optional<Position> position;
@@ -34,6 +35,8 @@ struct Frame {
     std::optional<Inventory> inventory;
     std::vector<Player> players;
     std::optional<bool> alive;
+    std::optional<TimeOfDay> time_of_day;
+    std::optional<bool> party_changed;
 };
 
 struct Options {
@@ -43,6 +46,8 @@ struct Options {
     bool map = false;
     std::vector<std::string> components;
     bool alive = false;
+    bool time_of_day = false;
+    bool party_changes = false;
 };
 
 using Sample = void (*)(const Context&, const Frame&);

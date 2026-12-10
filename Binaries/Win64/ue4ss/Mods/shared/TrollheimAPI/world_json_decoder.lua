@@ -216,7 +216,7 @@ local function newdecoder()
 		if #num >= 19 and not find(num, '[^0-9]') then
 			local limit = mns and '9223372036854775808' or '9223372036854775807'
 			if #num > #limit or num > limit then
-				decode_error('integer exceeds the signed 64-bit range; use a decimal string')
+				decode_error('integer exceeds the signed 64-bit range. Use a decimal string')
 			end
 		end
 		c = fixedtonumber(num)

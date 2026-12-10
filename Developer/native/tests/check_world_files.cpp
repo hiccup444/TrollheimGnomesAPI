@@ -1,5 +1,6 @@
 #define NOMINMAX
 #include <windows.h>
+#include <winioctl.h>
 #include "../world_files.hpp"
 #include <algorithm>
 #include <atomic>
@@ -25,6 +26,31 @@ void set_bytes(const fs::path& p, const std::string& bytes) {
     std::ofstream stream(p, std::ios::binary | std::ios::trunc);
     stream.exceptions(std::ios::badbit | std::ios::failbit);
     stream.write(bytes.data(), bytes.size());
+}
+void junction(const fs::path& link, const fs::path& target) {
+    const std::wstring print = fs::absolute(target).native();
+    const std::wstring substitute = L"\\??\\" + print;
+    struct MountPoint {
+        DWORD tag{IO_REPARSE_TAG_MOUNT_POINT};
+        WORD length{}, reserved{}, substitute_offset{}, substitute_length{}, print_offset{}, print_length{};
+        wchar_t chars[MAXIMUM_REPARSE_DATA_BUFFER_SIZE / sizeof(wchar_t)]{};
+    } data;
+    check(substitute.size() + print.size() + 2 < std::size(data.chars), "Junction fixture path too long");
+    data.substitute_length = static_cast<WORD>(substitute.size() * sizeof(wchar_t));
+    data.print_offset = data.substitute_length + sizeof(wchar_t);
+    data.print_length = static_cast<WORD>(print.size() * sizeof(wchar_t));
+    data.length = 8 + data.print_offset + data.print_length + sizeof(wchar_t);
+    std::copy(substitute.begin(), substitute.end(), data.chars);
+    std::copy(print.begin(), print.end(), data.chars + substitute.size() + 1);
+    check(fs::create_directory(link), "Could not create junction fixture");
+    auto handle = CreateFileW(link.c_str(), GENERIC_WRITE, 0, nullptr, OPEN_EXISTING,
+                              FILE_FLAG_OPEN_REPARSE_POINT | FILE_FLAG_BACKUP_SEMANTICS, nullptr);
+    check(handle != INVALID_HANDLE_VALUE, "Could not open junction fixture");
+    DWORD used{};
+    const auto ok = DeviceIoControl(handle, FSCTL_SET_REPARSE_POINT, &data, 8 + data.length, nullptr, 0, &used, nullptr);
+    const auto error = GetLastError();
+    CloseHandle(handle);
+    if (!ok) throw std::system_error(static_cast<int>(error),std::system_category(),"Create fixture junction");
 }
 void test(const fs::path& temp) {
     const auto root = temp / L"\u00d8sterdal" / L"SaveGames";
@@ -53,8 +79,9 @@ void test(const fs::path& temp) {
         rejects([&] { commit(root,"Example",a,b); }, "Commit replaced a locked file");
         CloseHandle(locked);
     }
-    check(read(root,"Example") == a && fs::is_empty(root.parent_path() / L"TrollheimModDataTemp"),
-          "Failed atomic replace left partial data");
+    check(read(root,"Example") == a, "Failed atomic replace lost the old data");
+    check(std::none_of(fs::directory_iterator(root),fs::directory_iterator(),
+          [](const auto& entry){ return entry.path().extension() == L".tmp"; }), "Failed atomic replace leaked a temporary file");
     auto before = read(root,"Example");
     std::atomic<unsigned> successes{}, conflicts{};
     std::vector<std::thread> threads;
@@ -77,6 +104,28 @@ void test(const fs::path& temp) {
         rejects([&] { read(root,"Example"); }, "File symlink was followed");
         rejects([&] { commit(root,"Example",{},b); }, "File symlink was replaced");
     }
+    const auto relocated = temp / "RelocatedProfile" / "SaveGames";
+    fs::create_directories(relocated.parent_path());
+    junction(relocated, root);
+    {
+        commit(relocated,"Relocated",{},a);
+        const auto actual = stage / "TrollheimModData" / "m-Relocated.json";
+        check(read(root,"Relocated") == a, "Redirected save was written to the wrong root");
+        HANDLE locked = CreateFileW(actual.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, 0, nullptr);
+        check(locked != INVALID_HANDLE_VALUE, "Cannot lock redirected save");
+        rejects([&] { commit(relocated,"Relocated",a,b); }, "Replaced a locked redirected save");
+        CloseHandle(locked);
+        check(read(relocated,"Relocated") == a, "Failed redirected commit lost data");
+        commit(relocated,"Relocated",a,b);
+        check(read(root,"Relocated") == b, "Redirected save failed to commit atomically");
+        fs::remove(relocated);
+    }
+    const auto nested = temp / "OtherProfile" / "SaveGames";
+    fs::create_directories(nested / "Staging");
+    junction(nested / "Staging" / "TrollheimModData", stage / "TrollheimModData");
+    rejects([&] { commit(nested,"Relocated",b,a); }, "A junction in a mod-owned path was followed");
+    check(read(root,"Relocated") == b, "Rejected linked namespace changed the target");
+    fs::remove(nested / "Staging" / "TrollheimModData");
     check(std::none_of(fs::recursive_directory_iterator(stage),fs::recursive_directory_iterator(),
           [](const auto& entry){ return entry.path().extension() == L".tmp"; }), "Temp file entered Staging");
 }

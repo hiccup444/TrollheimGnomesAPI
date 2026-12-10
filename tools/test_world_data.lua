@@ -3,7 +3,7 @@ local shared = "Binaries/Win64/ue4ss/Mods/shared/"
 package.path = shared .. "?.lua;" .. package.path
 local current, barrier, ready, host, gameThread, persistent
 local function obj()
-    return {IsValid=function(self) return not self.dead end}
+    return {generation=1, IsValid=function(self) return not self.dead end}
 end
 local function newWorld()
     current, barrier = obj(), obj()
@@ -17,6 +17,12 @@ local inMainLevel = true
 local lib = obj()
 lib.GetSaveGameDirectory = function() return {ToString=function() return "C:/Fixture/SaveGames/" end} end
 lib.IsInMainLevel = function(_, world) return inMainLevel and current == world end
+lib.Conv_ObjectToSoftObjectReference = function(_, object)
+    local serial = object.generation
+    return {GetWeakPtr=function() return {Get=function()
+        if serial == object.generation and not object.dead then return object end
+    end} end}
+end
 package.loaded["TrollheimAPI.core"] = {
     api = {
         world=function() return current end,
@@ -25,14 +31,17 @@ package.loaded["TrollheimAPI.core"] = {
         resolve=function() return lib end,
     },
     live=function(o) if o and o:IsValid() then return o end end,
-    sameObject=function(a,b) return a and a:IsValid() and a == b end,
+    weakObject=function(obj) return lib:Conv_ObjectToSoftObjectReference(obj):GetWeakPtr() end,
+    weakMatches=function(ref,obj) return ref:Get() == obj end,
 }
-function IsInGameThread() return gameThread end
-local files, injected, writes = {}, nil, 0
+local contextChecks = 0
+function IsInGameThread() contextChecks = contextChecks + 1; return gameThread end
+local files, injected, writes, reads = {}, nil, 0, 0
 package.loadlib = function(path, export)
     assert(path:match("TrollheimRuntime/Scripts/WorldData%.dll$"))
     if export == "ReadWorldDataV1" then
         return function(root,id)
+            reads = reads + 1
             assert(root == "C:/Fixture/SaveGames")
             if injected == "read" then return nil, "read failure" end
             return files[id]
@@ -47,7 +56,11 @@ package.loadlib = function(path, export)
         return true
     end
 end
-local db = require("TrollheimAPI.world_data")
+local service = require("TrollheimAPI.world_data")
+local db, bridge = service.api, service.bridge
+for name in pairs(db) do
+    assert(({open=true,onReady=true,null=true,array=true})[name], "Unexpected public world data method: " .. name)
+end
 local function fails(expected, fn, ...)
     local value, message = fn(...)
     assert(value == nil and type(message) == "string" and message:find(expected,1,true), tostring(message))
@@ -90,6 +103,7 @@ for _, case in ipairs({
 }) do fails(case[1], a.write, a, "bad", case[2]); assert(files.CampNotes == old) end
 fails("remove",a.write,a,"blank",nil)
 fails("key",a.read,a,"bad\n")
+fails("key",a.read,a,"bad\194\159key")
 fails("key",a.write,a,string.rep("x",129),true)
 fails("duplicate",a.writeJson,a,"bad",'{"k":false,"k":0}')
 fails("finite",a.writeJson,a,"bad","1e1000")
@@ -109,10 +123,10 @@ for mode,err in pairs({read="read failure",write="write failure",race="concurren
     injected=mode; fails(err,a.write,a,"x",1); assert(files.CampNotes == old)
 end
 injected = nil
-local token = assert(db.native("open","CampNotes"))
-assert(token == db.native("open","CampNotes") and db.native("writeJson","CampNotes",token,"native","false") == "ok")
-assert(a:read("native") == false and db.native("readJson","CampNotes",token,"native") == "false")
-assert(db.native("remove","CampNotes",token,"native") == "ok" and a:read("native") == nil)
+local token = assert(bridge.call("open","CampNotes"))
+assert(token == bridge.call("open","CampNotes") and bridge.call("writeJson","CampNotes",token,"native","false") == "ok")
+assert(a:read("native") == false and bridge.call("readJson","CampNotes",token,"native") == "false")
+assert(bridge.call("remove","CampNotes",token,"native") == "ok" and a:read("native") == nil)
 host = false; fails("host",a.write,a,"bad",5); fails("host",db.open,"CampNotes"); host=true
 ready = false; fails("restoration",a.read,a,"none"); ready=true
 persistent=false; fails("restoration",a.write,a,"bad",1); persistent=true
@@ -120,8 +134,108 @@ gameThread=false; fails("game thread",a.read,a,"none"); gameThread=true
 inMainLevel=false; fails("gameplay world",db.open,"CampNotes"); inMainLevel=true
 current = nil; fails("gameplay world",a.write,a,"bad",1)
 newWorld(); fails("expired",a.read,a,"none")
-local newToken = assert(db.native("open","CampNotes"))
+local newToken = assert(bridge.call("open","CampNotes"))
 assert(newToken ~= token)
-fails("expired",db.native,"writeJson","CampNotes",token,"native","1")
+fails("expired",bridge.call,"writeJson","CampNotes",token,"native","1")
+local reused = assert(db.open("CampNotes"))
+-- Model an allocator reusing both old addresses for objects with new serials.
+current.generation, barrier.generation = 2, 2
+fails("expired",reused.write,reused,"bad",true)
+assert(bridge.call("open","CampNotes") ~= newToken)
 assert(not files.CampNotes:find('"bad"',1,true))
+
+local tick, starts, cancels = nil, 0, 0
+function LoopInGameThreadWithDelay(delay, cb)
+    assert(delay == 500 and not tick)
+    tick, starts = cb, starts + 1
+    return starts
+end
+function CancelDelayedAction(handle)
+    assert(tick and handle == starts)
+    tick, cancels = nil, cancels + 1
+end
+local logs = {}
+local originalPrint = print
+print = function(message) logs[#logs+1] = message end
+local entered, left, store = 0, 0
+local function listen(s)
+    assert(s)
+    entered, store = entered + 1, s
+    return function() left = left + 1 end
+end
+local s1, s2 = assert(db.onReady("WatchOne", listen)), assert(db.onReady("WatchTwo", listen))
+local readBefore = reads
+local checkedBefore = contextChecks
+assert(starts == 1 and entered == 0)
+newWorld(); host = false; tick()
+inMainLevel=false; host=true; tick()
+inMainLevel=true; ready=false; tick()
+assert(entered == 0 and #logs == 0)
+ready=true; tick(); tick()
+assert(entered == 2 and left == 0 and reads == readBefore and contextChecks == checkedBefore+5)
+local oldStore = store
+persistent=false; tick(); assert(left == 2 and entered == 2)
+persistent=true; tick(); assert(entered == 4 and left == 2)
+fails("expired",oldStore.read,oldStore,"unused")
+local selfStops, selfLeaves, stopSelf = 0, 0
+stopSelf = assert(db.onReady("SelfStop", function()
+    selfStops = selfStops + 1
+    stopSelf()
+    return function() selfLeaves = selfLeaves + 1 end
+end))
+local stopLeave, leaveCalls, enterCalls = nil, 0, 0
+stopLeave = assert(db.onReady("StopOnLeave", function()
+    enterCalls = enterCalls + 1
+    return function() leaveCalls = leaveCalls + 1; stopLeave() end
+end))
+local broken = assert(db.onReady("Broken",function() error("fixture callback failed") end))
+local badCleanup = assert(db.onReady("BrokenCleanup",function()
+    return function() error("fixture cleanup failed") end
+end))
+tick(); tick()
+assert(selfStops == 1 and selfLeaves == 1 and enterCalls == 1 and #logs == 1)
+newWorld(); tick()
+assert(selfStops == 1 and selfLeaves == 1 and enterCalls == 1 and leaveCalls == 1)
+assert(entered == 6 and left == 4 and #logs == 3)
+broken(); badCleanup(); assert(#logs == 4)
+gameThread=false; tick(); tick()
+assert(#logs == 5 and logs[#logs]:find("game thread",1,true))
+gameThread=true; newWorld(); tick(); assert(entered == 8)
+s1(); s1(); assert(tick and cancels == 0)
+s2(); stopSelf(); stopLeave(); assert(not tick and cancels == 1)
+local calls, active = {}, true
+local stopNative = bridge.watch("CppMod",function(op, token)
+    if op == "active" then return active end
+    calls[#calls+1] = op
+    if op == "enter" then assert(token and bridge.call("readJson","CppMod",token,"missing") == nil) end
+    return active
+end)
+tick(); assert(calls[1] == "enter")
+current=nil; tick(); assert(calls[2] == "leave")
+newWorld(); tick(); assert(calls[3] == "enter")
+active=false; tick(); stopNative()
+assert(not tick and starts == 2 and cancels == 2)
+fails("callback",db.onReady,"Valid","bad")
+assert(not tick)
+local liveGeneration, lastToken = 23, nil
+local runtimeStop, entries, leaves = nil, 0, 0
+package.loadlib = function(path, symbol)
+    assert(path == "Mods/ExampleCpp/dlls/main.dll" and symbol == "TrollheimWorldDataWatchV1")
+    return function(generation, op, token)
+        if generation ~= liveGeneration then return false end
+        if op == "enter" then entries, lastToken = entries + 1, token end
+        if op == "leave" then leaves = leaves + 1 end
+        return true
+    end
+end
+local nativeSetup = require("TrollheimAPI.native_world_data")
+local scope = {defer=function(_,stop) runtimeStop=stop end}
+nativeSetup(bridge,scope,"Mods/",{ExampleCpp=liveGeneration})
+tick(); assert(entries == 1 and type(lastToken) == "string")
+current=nil; tick(); assert(leaves == 1)
+newWorld(); tick(); assert(entries == 2)
+runtimeStop(); assert(leaves == 2 and not tick)
+nativeSetup(bridge,scope,"Mods/",{ExampleCpp=liveGeneration-1})
+assert(not tick)
+print = originalPrint
 print("World data Lua fixtures passed")

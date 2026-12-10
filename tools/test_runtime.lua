@@ -109,9 +109,22 @@ assert(api.inventory.summary(api.pawn(api.controller())).weight == 21)
 local timeClass=object()
 defs["/Script/OLTimeOfDay.OL_TimeOfDaySubsystem"]=timeClass
 local clock=object({PauseTime=function(self) self.paused=true end,ResumeTime=function(self) self.paused=false end})
+local clockActor = missing
+function clock:GetActor() return clockActor end
 defs["/Script/Engine.Default__SubsystemBlueprintLibrary"]=object({GetWorldSubsystem=function(_,w,c)
     assert(w==current and c==timeClass);return clock end})
 assert(not api.time.setPaused(current,true) and not clock.paused)
+assert(api.time.snapshot(current) == nil)
+local reading = {CurrentTime=1, DaysPassed=4, DayLengthInSeconds=1800}
+clockActor = object({HasTimeStarted=false, GetGameTimeOfDay=function() return reading end})
+assert(api.time.snapshot(current) == nil)
+clockActor.HasTimeStarted = true
+local midnight = api.time.snapshot(current)
+assert(midnight.fraction == 0 and midnight.daysPassed == 4 and midnight.dayLengthSeconds == 1800)
+reading.CurrentTime = .75
+assert(api.time.snapshot(current).fraction == .75 and midnight.fraction == 0)
+reading.DayLengthInSeconds = 0
+assert(api.time.snapshot(current) == nil)
 state.authority=true
 assert(api.time.setPaused(current,true) and clock.paused)
 assert(api.time.setPaused(current,false) and not clock.paused)

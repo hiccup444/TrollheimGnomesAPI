@@ -6,9 +6,12 @@ The table lists helpers supplied by the Trollheim kit. UE4SS also exposes engine
 | --- | --- | --- |
 | Wait for a playable gnome and detect travel or possession changes | `session`, `onPlayerReady`, `watchWorld`, `observe` | `Observer` with readiness and change flags, borrowed world/controller/pawn |
 | Read local inventory, player names and positions, project the roster on the world map | Direct calls or an observer | Opt-in typed observer data, optional position and map coordinates |
+| Refresh a party display when a player joins or leaves | `partyChanges` observer option and `frame.partyChanged` | `party_changes` option and optional `Frame::party_changed` |
 | Find named components | On any supplied actor | Requested components on the local playable pawn |
 | Inspect host authority | Observer or game state | Optional authority flag on a ready frame |
+| Read the replicated clock on host or client | `api.time.snapshot` or the observer's `timeOfDay` option | Optional `time_of_day` snapshot with the current day and fraction |
 | Register settings and receive player edits | Schema and settings handle | `SettingsMod`, native page declarations and typed callbacks |
+| Display a message on the local player's HUD | `api.hud.notify` | `hud::Client::notify`. [HUD notifications](hud-notifications.md) |
 | Read another mod's schema or write a validated settings batch in code | `api.settings.list/describe/read/write` | Registration and incoming values only |
 | Receive completed crafts and local backpack changes | `api.events.onCrafted`, `onInventoryChanged` | `events::Subscriptions` with typed callbacks. [Gameplay events](gameplay-events.md) |
 | Store data with the host's world and restore a saved revision | `api.worldData.open` with Lua values or JSON | `world_data::Client` with JSON values. [World data](world-data.md) |

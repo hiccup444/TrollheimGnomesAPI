@@ -30,7 +30,7 @@ ModRef.OnUnload = function() scope:close() end
 
 ## C++
 
-Start with [NativePartyReport](../Developer/native/party_report.cpp). It is a regular UE4SS DLL. The example logs a report on possession changes and requests the movement component. You can use the observer in a mod that also registers settings.
+Start with [NativePartyReport](../Developer/native/party_report.cpp). It logs possession, life and party membership changes and requests the movement component. You can use the observer in a mod that also registers settings.
 
 1. Add [observe_adapter.cpp](../Developer/native/observe_adapter.cpp) to your UE4SS DLL target. Add `Developer/native/include` to the include path.
 2. Keep one `trollheim::gameplay::Observer` in your mod instance. Pass the installed mod folder ID, `Options` and a function taking `const Context&` and `const Frame&`.
@@ -55,13 +55,30 @@ The [public header](../Developer/native/include/trollheim/observe.hpp) defines e
 | --- | --- |
 | Interval | Defaults to 500 ms. Use `intervalMs` in Lua or `interval_ms` in C++. Short transitions between samples can be missed. |
 | `alive` | Optional boolean for the local gnome. A dead gnome can remain possessed through the respawn screen. |
+| `timeOfDay` (C++ `time_of_day`) | Replicated day count, fraction of the day and day length. Available on the host and on clients once the clock starts. |
 | `inventory` | Local item count, weight and full flag. Absent until an inventory exists. |
 | `party` | Non-bot players with a display name, optional session-local `id`, optional local ownership flag (`isLocal` in Lua, `is_local` in C++) and position when their pawn is available. |
+| `partyChanges` (C++ `party_changes`) | Includes the party and tells you when the set of replicated player states changes. Works on hosts and guests, including while the local gnome is respawning. |
 | `map` | Includes the roster and normalized map coordinates for players with positions on the local player's active map. Coordinates become available once that map is generated. An empty map stack uses the world map. |
 | `components` | Names from the [component list](lua-api.md). Only requested components are looked up on the playable pawn. Missing components are omitted. |
 
 The first sample flags both world and player as changed. A world, controller, pawn or phase change flags the player again. A ready sample carries host authority when the game state is available. Treat an absent authority flag as unknown. Reset per-player state when leaving `ready`. A revive can keep the same pawn. Compare `frame.alive` between samples if a HUD needs to hide while its owner is dead. If a callback fails, the runtime logs the error and stops that subscription.
 
 For a roster or map marker, use the ID to distinguish players with the same name. Keep IDs only for the current world. A player can rejoin with a different ID. If the ID is missing or duplicated during replication, the row still has its name and any available position. The local flag identifies every initialized local player, even before their pawn is available. It can be absent while local player states are still loading.
+
+## Update a party display
+
+Use `partyChanges` to rebuild the rows of a party display on a join or departure. Movement, a name or ID arriving later, and a respawn of the same player state leave membership unchanged. Read positions and labels from the current sample when updating those parts of the display.
+
+```lua
+local stop = api.observe({partyChanges=true}, function(frame)
+    if frame.partyChanged then
+        print(string.format("[Party] %d players in this world\n", #frame.players))
+    end
+end)
+ModRef.OnUnload = stop
+```
+
+C++ uses `options.party_changes = true` and `frame.party_changed.value_or(false)` for the same check. The first complete roster in each gameplay world reports a change, even if empty. Later samples report true when player states enter or leave, including players whose pawns have yet to replicate. The flag is absent at the title screen, when the game state is unavailable or when a roster entry is still replicating. The next complete sample compares with the last complete roster in that world. An entire join and departure between samples can go unseen.
 
 [API coverage](capabilities.md) | [Guide contents](../README.md)

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <memory>
+#include <functional>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -10,6 +11,7 @@ namespace RC { struct CStringView; namespace LuaMadeSimple { class Lua; } }
 namespace trollheim::world_data {
 struct Binding;
 struct Connection;
+struct Watch;
 
 class Store {
 public:
@@ -18,6 +20,7 @@ public:
     void remove(std::string_view key) const;
 private:
     friend class Client;
+    friend struct Watch;
     Store(std::weak_ptr<Binding> binding, std::string id, std::string token);
     std::weak_ptr<Binding> binding_;
     std::string id_, token_;
@@ -25,12 +28,15 @@ private:
 
 class Client {
 public:
-    explicit Client(std::string mod_id);
+    using Ready = std::function<void(const Store&)>;
+    using Leave = std::function<void()>;
+    explicit Client(std::string mod_id, Ready ready = {}, Leave leave = {});
     ~Client();
     Client(const Client&) = delete;
     Client& operator=(const Client&) = delete;
     void attach(RC::CStringView name, RC::LuaMadeSimple::Lua& main);
     void detach(RC::CStringView name);
+    void stop_watching();
     Store open() const;
 private:
     std::string id_;
