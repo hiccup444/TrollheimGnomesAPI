@@ -1,0 +1,68 @@
+# Add settings to the Mods tab
+
+For a native DLL, see [Register settings from C++](cpp-settings.md).
+
+For a Lua mod, call `api.settings.register` once in your mod's `Scripts/main.lua`. Use the installed mod folder name as the ID and your published mod title as the label. The API builds the rows, handles mouse and controller input and saves edits. Your mod reads the values when applying them.
+
+## Register a page
+
+For a mod installed in `Mods/TrailMarkers`, this creates the section **Trail Markers (TrailMarkers)**.
+
+```lua
+local api = require("TrollheimAPI")
+
+local prefs = api.settings.register("TrailMarkers", {
+    Visible = {
+        kind = "boolean", label = "Show markers", default = true, order = 1
+    },
+    Style = {
+        kind = "choice", label = "Marker style", options = {"Compass", "Dot", "Ring"},
+        default = "Compass", order = 2
+    },
+    Scale = {
+        kind = "float", label = "Marker scale", min = 0.5, max = 2.0,
+        step = 0.05, default = 1.0, suffix = "x", order = 3
+    },
+    Distance = {
+        kind = "integer", label = "Marker range", min = 25, max = 500,
+        step = 25, default = 100, suffix = " m", order = 4
+    }
+}, {label = "Trail Markers"})
+```
+
+Read `prefs:get("Visible")` before drawing markers and `prefs:get("Scale")` when updating their size. Reading at the point of use picks up menu edits while the game is running.
+
+## Choose a control
+
+| Kind | Native control | Required fields beyond `kind` |
+| --- | --- | --- |
+| `boolean` | Checkbox | `default` is `true` or `false`. |
+| `choice` | Left/right arrows with the selected option between them | `options` is a nonempty ordered list of unique IDs. `default` is one of those strings. |
+| `integer` | Slider | Integer `min`, `max` and `default`. Optional positive integer `step` defaults to 1. |
+| `float` | Slider | Finite numeric `min`, `max`, `default` and a positive finite `step`. |
+
+Both bounds are inclusive. Steps start at `min`. For a float with `min = 0`, `max = 1` and `step = 0.3`, the stops are 0, 0.3, 0.6, 0.9 and 1. The console, INI and Lua setters accept any in-range value of the declared type. For example, a script can set 0.45 and the next right press advances to 0.6.
+
+Mod IDs, keys and choice options start with an ASCII letter and can contain letters, digits, underscores and hyphens. Choice strings appear on screen in the declared order. Use `label` for row text with spaces. Rows with an integer `order` appear first, lowest first. Ties and remaining rows sort by key. For a numeric row, `suffix` adds text after the value. Include a leading space if you want one before the unit.
+
+## Read and write values
+
+| Call | Result |
+| --- | --- |
+| `prefs:get(key)` | Current value of a key in your schema. |
+| `prefs:set(key, value)` | Validate and save one setting. |
+| `prefs:setMany({Scale = 1.25, Visible = true})` | Validate and save a group together. |
+| `api.settings.list()` | Registered mods, each with an `id` and `label`. |
+| `api.settings.describe(modId)` | Ordered schema rows, or `nil` before registration. Numeric rows include bounds and step. Choice rows include their options. |
+| `api.settings.read(modId, key)` | Current value across UE4SS Lua states, or `nil` for an unpublished key. |
+| `api.settings.write(modId, changes)` | Submit a group of edits from another mod. |
+
+Make writes on the game thread. Each setter returns `true` on success or `false, reason` if validation or saving fails. A failed group leaves the previous values in place.
+
+## Console and saved settings
+
+In an enabled Unreal console, use `tg.TrailMarkers` to list the settings, `tg.TrailMarkers Scale` to read one and `tg.TrailMarkers Scale 1.25` to change it.
+
+By default, edits save in `Mods/TrailMarkers/TrollheimSettings.ini`, one `key=value` per line. To reuse an existing INI, pass `{label = "Trail Markers", file = "settings.ini"}` as the third argument. Use a basename in the mod folder. Missing or invalid values use the schema defaults. Edit the file with the game closed. The previous file is kept as `.bak` after a successful replacement.
+
+[Guide contents](../README.md)

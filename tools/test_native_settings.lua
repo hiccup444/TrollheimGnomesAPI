@@ -1,0 +1,55 @@
+-- Run from the kit root with Lua 5.4. The fixture exercises the two DLL entry points.
+local shared = "Binaries/Win64/ue4ss/Mods/shared/"
+package.path = shared .. "?.lua;" .. shared .. "?/?.lua;" .. package.path
+local defs = {
+    {"Visible", "Show markers", "", "boolean", false},
+    {"Distance", "Range", " m", "integer", 100, 25, 500, 25},
+    {"Scale", "Scale", "x", "float", 1.0, .5, 2, .05},
+    {"Style", "Marker style", "", "choice", "Compass", "Compass Dot Ring"},
+}
+local values = {Visible=false, Distance=100, Scale=1.0, Style="Dot"}
+local received, changes, revision = {}, 0, 0
+local stopped, available, schema, tick = 0, true
+package.loaded["TrollheimAPI.settings"] = {
+    revision = function() return revision end,
+    register = function(id, rows, page)
+        assert(id == "NativeDemo" and page.label == "Native Demo" and page.file == "options.ini")
+        schema = rows
+        return {get=function(_, key) return values[key] end}
+    end
+}
+package.loadlib = function(path, name)
+    assert(path:match("/NativeDemo/dlls/main.dll$"))
+    if name == "TrollheimDescribeV1" then
+        return function(i)
+            if i == 0 then return "Native Demo", "options.ini", #defs end
+            return table.unpack(defs[i])
+        end
+    end
+    assert(name == "TrollheimApplyV1")
+    return function(key, value)
+        if not available then return false end
+        received[key], changes = value, changes + 1
+        return true
+    end
+end
+function LoopInGameThreadWithDelay(_, fn) tick = fn; return 7 end
+function CancelDelayedAction(id) assert(id == 7); stopped = stopped + 1 end
+local stop = require("TrollheimAPI.native").register("NativeDemo")
+assert(schema.Visible.default == false and schema.Visible.order == 1)
+assert(schema.Scale.min == .5 and schema.Scale.max == 2 and schema.Scale.step == .05)
+assert(schema.Distance.suffix == " m" and schema.Style.options[3] == "Ring")
+tick(); tick()
+assert(received.Visible == false and received.Style == "Dot" and changes == 4)
+values.Visible, values.Scale, revision = true, 1.25, 1
+tick(); tick()
+assert(received.Visible == true and received.Scale == 1.25 and changes == 6)
+available, values.Scale, revision = false, 1.5, 2
+tick(); stop()
+assert(stopped == 1 and changes == 6)
+local real = dofile(shared .. "TrollheimAPI/settings.lua")
+package.loaded["TrollheimAPI.settings"] = real
+defs[4][6] = "Compass Compass Ring"
+local ok, reason = pcall(dofile(shared .. "TrollheimAPI/native.lua").register, "NativeDemo")
+assert(not ok and tostring(reason):find("duplicate choice ID"))
+print("Native schema, typed startup values, changed keys and callback teardown passed.")

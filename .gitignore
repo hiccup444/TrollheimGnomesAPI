@@ -1,0 +1,28 @@
+# Release bundles and local build output
+/dist/
+/Developer/native/build*/
+/Developer/native/stage/
+**/__pycache__/
+*.py[cod]
+.vs/
+.vscode/
+Testing/
+CMakeFiles/
+CMakeCache.txt
+*.obj
+*.pdb
+*.log
+*.dmp
+*.tmp
+*.bak
+.env
+.env.*
+
+# Only the guide and its documentation pages belong in this repository.
+*.[mM][dD]
+!/README.md
+!/docs/**/*.md
+[Aa][Gg][Ee][Nn][Tt][Ss].[Mm][Dd]
+reports/
+test-results/
+artifacts/

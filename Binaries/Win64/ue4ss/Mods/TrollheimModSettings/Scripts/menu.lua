@@ -1,0 +1,346 @@
+local Menu = {}
+Menu.__index = Menu
+local entries = "/Game/Blueprints/Widgets/Settings/Entries/"
+local function valid(obj) return obj and obj:IsValid() end
+local function class(name) return StaticFindObject("/Script/UMG." .. name) end
+local function is(object, name) return object:IsA(class(name)) end
+local function entryClass(name)
+    local asset = entries .. name .. "." .. name
+    local path = asset .. "_C"
+    local result = StaticFindObject(path)
+    if not valid(result) then result = LoadAsset(path) end
+    if not valid(result) then
+        LoadAsset(asset)
+        result = StaticFindObject(path)
+    end
+    assert(valid(result), "missing native settings widget " .. name)
+    return result
+end
+
+local function capacity(rule)
+    if rule.kind == "choice" then return #rule.options - 1 end
+    if rule.kind == "boolean" then return 1 end
+    local steps = (rule.max * 1.0 - rule.min) / rule.step
+    local nearest = math.floor(steps + 0.5)
+    if math.abs(steps - nearest) <= math.abs(steps) * 1e-15 then return nearest end
+    return math.ceil(steps)
+end
+
+local function toIndex(rule, value)
+    if rule.kind == "boolean" then return value and 1 or 0 end
+    if rule.kind == "choice" then
+        for i, option in ipairs(rule.options) do if option == value then return i - 1 end end
+    end
+    if value == rule.max then return capacity(rule) end
+    return (value * 1.0 - rule.min) / rule.step
+end
+
+local function fromIndex(rule, index)
+    if rule.kind == "boolean" then return index == 1 end
+    if rule.kind == "choice" then return rule.options[index + 1] end
+    if index == capacity(rule) then return rule.max end
+    return rule.min + rule.step * index
+end
+
+local function render(entry, value, failed)
+    local rule, row = entry.rule, entry.row
+    local index = toIndex(rule, value)
+    if rule.kind == "boolean" then
+        entry.focus:SetStyle(value and row.CheckedStyle or row.UncheckedStyle)
+    elseif rule.kind == "choice" then
+        row.Rotator_SettingValue:SetSelectedItem(index)
+    else
+        local fraction = index / math.max(1, capacity(rule))
+        entry.programmatic = true
+        entry.focus:SetValue(fraction)
+        entry.programmatic = false
+        local number = rule.kind == "float" and string.format("%.15g", value) or tostring(value)
+        row.Text_SettingValue:SetText(FText(number .. rule.suffix))
+        if valid(row.ValueProgressBar) then row.ValueProgressBar:SetPercent(fraction) end
+    end
+    row.Text_SettingName:SetText(FText(rule.label .. (failed and " (save failed)" or "")))
+    entry.value = value
+end
+
+function Menu:slide(entry, fraction)
+    local count = capacity(entry.rule)
+    entry.pending = fromIndex(entry.rule, math.floor(math.max(0, math.min(1, fraction)) * count + 0.5))
+    self.dirty = true
+end
+
+function Menu:adjust(entry, direction)
+    local value = entry.pending
+    if value == nil then value = self.settings.read(entry.mod, entry.rule.key) end
+    local index = toIndex(entry.rule, value)
+    local nearest = math.floor(index + 0.5)
+    if math.abs(index - nearest) <= math.max(1, math.abs(index)) * 1e-15 then index = nearest end
+    if direction == 0 then index = value and 0 or 1
+    elseif direction < 0 then index = math.ceil(index) - 1
+    else index = math.floor(index) + 1 end
+    entry.pending = fromIndex(entry.rule, math.max(0, math.min(capacity(entry.rule), index)))
+    self.dirty = true
+end
+
+function Menu.new(screen, tabs, tabId, settings, owners)
+    return setmetatable({screen = screen, tabs = tabs, id = tabId, settings = settings, owners = owners,
+        pc = screen:GetOwningPlayer(), rows = {}, original = {}}, Menu)
+end
+
+-- Some settings screens filter one shared panel instead of switching content widgets.
+-- Insert the list inside that panel so tab navigation and the footer stay in place.
+local function mountPanel(panel, page)
+    assert(valid(panel), "missing native settings panel")
+    local host = panel.WidgetTree.RootWidget
+    while valid(host) do
+        if is(host, "Overlay") or is(host, "CanvasPanel") or is(host, "VerticalBox") or is(host, "HorizontalBox") then
+            local slot = host:AddChild(page)
+            assert(valid(slot), "settings panel rejected Mods list")
+            if is(host, "CanvasPanel") then
+                slot:SetAnchors({Minimum = {X=0,Y=0}, Maximum = {X=1,Y=1}})
+                slot:SetOffsets({Left=0, Top=0, Right=0, Bottom=0})
+            elseif is(host, "Overlay") then
+                slot:SetHorizontalAlignment(0)
+                slot:SetVerticalAlignment(0)
+            else
+                slot:SetSize({SizeRule=1, Value=1})
+            end
+            return host
+        end
+        if not is(host, "PanelWidget") or host:GetChildrenCount() ~= 1 then break end
+        host = host:GetChildAt(0)
+    end
+    error("unrecognized native settings panel layout")
+end
+
+function Menu:attach()
+    local factory = StaticFindObject("/Script/UMG.Default__WidgetBlueprintLibrary")
+    self.factory = factory
+    self.types = {}
+    self.headerType = entryClass("WBP_GameSetting_Header")
+    local buttonType = self.screen.TabButtonType
+    if not valid(buttonType) then
+        buttonType = self.tabs:GetTabButtonBaseByID(self.tabs:GetTabIdAtIndex(0)):GetClass()
+    end
+    assert(valid(buttonType), "native tab button class unavailable")
+    assert(not valid(self.tabs:GetTabButtonBaseByID(self.id)), "Mods tab ID already in use")
+    self.page = factory:Create(self.pc, class("UserWidget"), self.pc)
+    assert(valid(self.page) and valid(self.page.WidgetTree), "could not create Mods page")
+    self.list = StaticConstructObject(class("ScrollBox"), self.page.WidgetTree)
+    self.page.WidgetTree.RootWidget = self.list
+    self.list:SetScrollWhenFocusChanges(1)
+    self:build()
+    local switcher = self.tabs:GetLinkedSwitcher()
+    if valid(switcher) then
+        assert(valid(switcher:AddChild(self.page)), "native tab switcher rejected Mods page")
+    else
+        self.page:SetVisibility(1)
+        self.host = mountPanel(self.screen.Settings_Panel, self.page)
+    end
+    self.registered = self.tabs:RegisterDynamicTab({TabId=self.id, TabText=FText("Mods"),
+        TabButtonType=buttonType, CreatedTabContentWidget=self.page, bHidden=false})
+    assert(self.registered, "native settings menu rejected Mods tab")
+end
+
+function Menu:build()
+    for _, row in ipairs(self.rows) do
+        for _, address in ipairs(row.addresses) do self.owners[address] = nil end
+    end
+    self.rows = {}
+    self.list:ClearChildren()
+    local ids = {}
+    for _, mod in ipairs(self.settings.list()) do
+        ids[#ids + 1] = mod.id
+        local header = self.factory:Create(self.pc, self.headerType, self.pc)
+        assert(valid(header) and valid(header.Text_SettingName), "native settings header bindings have changed")
+        self.list:AddChild(header)
+        header.Text_SettingName:SetTextTransformPolicy(0)
+        header.Text_SettingName:SetText(FText(mod.label .. " (" .. mod.id .. ")"))
+        header:SetVisibility(3)
+        for _, rule in ipairs(self.settings.describe(mod.id)) do
+            local kind = rule.kind
+            local asset = ({boolean="Bool", choice="Discrete"})[kind] or "Scalar"
+            self.types[asset] = self.types[asset] or entryClass("WBP_GameListSettingEntry_" .. asset)
+            local row = self.factory:Create(self.pc, self.types[asset], self.pc)
+            assert(valid(row) and valid(row.Text_SettingName), "missing native settings row")
+            local entry = {menu=self, index=#self.rows+1, row=row, rule=rule, mod=mod.id, addresses={}}
+            self.rows[entry.index] = entry
+            local function own(widget, action)
+                local address = widget:GetAddress()
+                entry.addresses[#entry.addresses+1] = address
+                self.owners[address] = {entry=entry, action=action}
+            end
+            local function button(widget, direction)
+                -- Keep the stock pressed and hover styles. The original click calls a UGameSetting.
+                local root = widget.WidgetTree.RootWidget
+                root.OnClicked:Remove(widget, "HandleButtonClicked")
+                root.OnClicked:Add(widget, "StopDoubleClickPropagation")
+                own(widget, direction)
+            end
+            if kind == "boolean" then
+                entry.focus = row.CheckBox_Button
+                button(entry.focus, 0)
+            elseif kind == "choice" then
+                local labels = {}
+                for i, option in ipairs(rule.options) do labels[i] = FText(option) end
+                local rotator = row.Rotator_SettingValue
+                rotator:PopulateTextLabels(labels)
+                rotator:SetVisibility(3)
+                rotator:SetIsFocusable(false)
+                button(row.Button_Decrease, -1)
+                button(row.Button_Increase, 1)
+                entry.focus = row.Button_Increase
+            else
+                local slider = row.Slider_SettingValue
+                slider.OnValueChanged:Remove(row, "HandleSliderValueChanged")
+                slider.OnValueChanged:Add(slider, "SetValue")
+                -- D-pad edits are handled by navigate after the row receives focus.
+                slider.RequiresControllerLock = true
+                slider.MouseUsesStep = true
+                slider.IsFocusable = true
+                slider:SetMinValue(0)
+                slider:SetMaxValue(1)
+                slider:SetStepSize(1 / math.max(1, capacity(rule)))
+                slider:SetLocked(capacity(rule) == 0)
+                entry.focus = slider
+                own(slider)
+            end
+            self.list:AddChild(row)
+            render(entry, self.settings.read(mod.id, rule.key))
+        end
+    end
+    for i, entry in ipairs(self.rows) do
+        if i > 1 then entry.focus:SetNavigationRuleExplicit(2, self.rows[i-1].focus) end
+        if i < #self.rows then entry.focus:SetNavigationRuleExplicit(3, self.rows[i+1].focus) end
+    end
+    self.catalog = table.concat(ids, " ")
+end
+
+function Menu:attached(tabs)
+    return valid(self.tabs) and tabs:GetAddress() == self.tabs:GetAddress() and valid(self.page)
+        and valid(tabs:GetTabButtonBaseByID(self.id))
+end
+
+function Menu:setActive(active)
+    if self.active == active then return end
+    self.active = active
+    if valid(self.host) then
+        if active then
+            for i = 0, self.host:GetChildrenCount() - 1 do
+                local child = self.host:GetChildAt(i)
+                if child:GetAddress() ~= self.page:GetAddress() then
+                    self.original[#self.original + 1] = {widget=child, visibility=child:GetVisibility()}
+                    child:SetVisibility(1)
+                end
+            end
+        else
+            for _, item in ipairs(self.original) do
+                if valid(item.widget) then item.widget:SetVisibility(item.visibility) end
+            end
+            self.original = {}
+        end
+        self.page:SetVisibility(active and 0 or 1)
+    end
+    self.selected = 1
+    self:highlight(nil)
+    if active and self.rows[1] then self.rows[1].focus:SetUserFocus(self.pc) end
+end
+
+function Menu:highlight(index)
+    local function border(i, visibility)
+        local entry = self.rows[i]
+        if entry and valid(entry.row) then
+            local background = entry.row.WidgetTree.RootWidget
+            if valid(background) and valid(background.HoverOverlay) then
+                background.HoverOverlay:SetVisibility(visibility)
+            end
+        end
+    end
+    if self.highlighted ~= index then border(self.highlighted, 1) end
+    border(index, 3)
+    self.highlighted = index
+end
+
+function Menu:navigate(input, now)
+    local key
+    if input.Open(true) then key = "Open"
+    elseif self.active then
+        for _, name in ipairs({"Back", "Up", "Down", "Left", "Right", "Confirm"}) do
+            if input[name](true) then key = name; break end
+        end
+    end
+    if not key then self.held = nil; return end
+    local repeatable = key ~= "Open" and key ~= "Back" and key ~= "Confirm"
+    if self.held == key and (not repeatable or now < self.repeatAt) then return end
+    self.repeatAt = now + (self.held == key and 0.16 or 0.42)
+    self.held = key
+    if key == "Open" or key == "Back" then
+        if self.active then
+            self.tabs:SelectTabByID(self.previousTab or self.tabs:GetTabIdAtIndex(0), false)
+        else
+            self.tabs:SelectTabByID(self.id, false)
+        end
+        return
+    end
+    if #self.rows == 0 then return end
+    local index = math.min(self.selected or 1, #self.rows)
+    if key == "Up" then index = math.max(1, index - 1)
+    elseif key == "Down" then index = math.min(#self.rows, index + 1) end
+    self.selected = index
+    local entry = self.rows[index]
+    self:highlight(index)
+    entry.focus:SetUserFocus(self.pc)
+    self.list:ScrollWidgetIntoView(entry.row, false, 0, 0)
+    if key == "Left" or key == "Right" then
+        self:adjust(entry, key == "Right" and 1 or -1)
+    elseif key == "Confirm" and entry.rule.kind == "boolean" then
+        self:adjust(entry, 0)
+    end
+end
+
+function Menu:flush()
+    self.dirty = false
+    local batches = {}
+    for _, entry in ipairs(self.rows) do
+        if entry.pending ~= nil then
+            local value = entry.pending
+            entry.pending = nil
+            batches[entry.mod] = batches[entry.mod] or {}
+            batches[entry.mod][entry.rule.key] = value
+        end
+    end
+    for mod, changes in pairs(batches) do
+        local ok, reason = self.settings.write(mod, changes)
+        if not ok then print("[TrollheimModSettings] " .. tostring(reason) .. "\n") end
+        for _, entry in ipairs(self.rows) do
+            if entry.mod == mod and changes[entry.rule.key] ~= nil and valid(entry.row) then
+                render(entry, self.settings.read(mod, entry.rule.key), not ok)
+            end
+        end
+    end
+end
+
+function Menu:refresh()
+    local ids = {}
+    for _, mod in ipairs(self.settings.list()) do ids[#ids+1] = mod.id end
+    if table.concat(ids, " ") ~= self.catalog then self:build() end
+    for _, entry in ipairs(self.rows) do
+        local value = self.settings.read(entry.mod, entry.rule.key)
+        if value ~= entry.value then render(entry, value) end
+    end
+end
+
+function Menu:remove()
+    self:setActive(false)
+    for _, row in ipairs(self.rows) do
+        for _, address in ipairs(row.addresses) do self.owners[address] = nil end
+    end
+    if self.registered and valid(self.tabs) then
+        if self.tabs:GetSelectedTabId():GetComparisonIndex() == self.id:GetComparisonIndex() and self.tabs:GetTabCount() > 1 then
+            self.tabs:SelectTabByID(self.tabs:GetTabIdAtIndex(0), false)
+        end
+        self.tabs:RemoveTab(self.id)
+    end
+    if valid(self.page) then self.page:RemoveFromParent() end
+end
+
+return Menu

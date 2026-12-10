@@ -1,0 +1,53 @@
+# Use the Lua API
+
+Load the library with `local api = require("TrollheimAPI")`. Read or change live Unreal objects on the game thread. Get a fresh pawn after a respawn and a fresh world after travel.
+
+## Wait for the player
+
+`api.session()` reports `awaiting_world`, `awaiting_controller`, `awaiting_player` or `ready`. A ready session gives you `world`, `controller` and the playable gnome in `pawn`.
+
+For a HUD that follows the player between worlds, use `api.onPlayerReady(enter[, intervalMs])`. Return a cleanup function from `enter(session)` to release timers or cached state when the pawn, controller or world changes. Old objects can already be invalid inside cleanup. Call the returned stop function on the game thread to unsubscribe. The default interval is 500 ms. For changes to the viewport world alone, use `api.watchWorld(callback[, intervalMs])`. Its callback can receive `nil` during travel.
+
+For a periodic HUD or party overlay, see [Observe gameplay](observing-gameplay.md).
+
+## Find objects
+
+| Call | What you get |
+| --- | --- |
+| `api.world([context])` | The viewport world, or the world for a supplied actor. Supply a context on a dedicated server. |
+| `api.controller([world, index])`, `api.pawn(controller)` | A player controller (index 0 by default) and its currently possessed pawn. |
+| `api.resolve(path)`, `api.isA(object, classPath)` | Look up a loaded object by full path or check its class and inheritance. |
+| `api.assets.blueprintClass(assetPath)` | Load a Blueprint and get its generated class. Give the asset path including the object name, without the `_C` suffix. Loading can stall the game thread. |
+| `api.component(actor, classPath)`, `api.worldSubsystem(world, classPath)` | The first matching component on an actor or the requested subsystem for that world. |
+
+For known components, use `api.components.NAME(actor)`. The available names are `backpack`, `inventory`, `equipment`, `crafting`, `construction`, `upgrades`, `cooking`, `harvest`, `interaction`, `quests`, `dialogue`, `abilities`, `combatStatuses`, `destructibleHealth` and `movement`. A missing component returns `nil`.
+
+## Inventory, crafting and building
+
+| Call | Result |
+| --- | --- |
+| `api.inventory.summary(actor)` | A snapshot with `count`, `weight` and `full`, preferring the backpack. |
+| `api.crafting.process(station)` | The station's current crafting process, if one exists. |
+| `api.construction.mode(builder)` | The builder's current construction mode object, if active. |
+| `api.quests.wouldTalkProgress(providerActor, world)` | Whether talking to this provider advances a quest. Returns `nil` for a missing provider or world. |
+
+Subscribe with `local stop, reason = api.crafting.onCrafted(function(station, component) ... end)`. Each completed craft observed on this machine queues one notification. The runtime checks the queue on the game thread every 50 ms and skips components destroyed before delivery. Call `stop()` to unsubscribe and discard queued events. If registration fails, the result is `nil, reason`. A subscriber that falls behind by more than 1,024 events stops with a message in UE4SS.log. Other subscribers keep receiving events. [CraftObserver example](../Developer/examples/CraftObserver/Scripts/main.lua)
+
+`api.hook(functionPath, callback[, postCallback])` returns an unsubscribe function or `nil, reason`. Use the full function path from the reference. For a Blueprint, register after its asset loads. Leave observer callbacks without a return value because UE4SS can use a return value to override the game's result.
+
+## Players, maps and the host
+
+```lua
+for _, player in ipairs(api.players.list(session.world)) do
+    local uv = player.position and api.map.project(session.world, player.position)
+    if uv then
+        print(string.format("%s: %.3f, %.3f\n", player.name, uv.X, uv.Y))
+    end
+end
+```
+
+The roster includes the local player. A remote player can stay on the roster while your client has no position for them. Positions are copied `{X, Y, Z}` values. Display names can repeat. `api.map.manager(world)` and `api.map.project(world, location)` use the world's default map. Pass the player's controller as the last argument to either call to follow their active map. An empty map stack falls back to the world map. Projection returns `nil` while the selected map is generating.
+
+Use `api.time.subsystem(world)` or `api.revel.subsystem(world)` to get those subsystems. On the host, `api.time.setPaused(world, true)` pauses the shared day clock and `false` resumes it. Check the returned `ok, reason` when calling it from a mod that can also run on clients.
+
+[Settings API](settings.md) | [Guide contents](../README.md)

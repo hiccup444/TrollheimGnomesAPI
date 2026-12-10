@@ -1,0 +1,45 @@
+# Look up game types
+
+Open [Reference.html](../Developer/Reference.html) locally from the Developer Kit for a searchable list of types, methods, properties and enums. The [JSON reference](../Developer/reference.json), editor definitions and C++ names come from the same Windows capture on Steam build **27200368**, Unreal Engine **5.7.4**. In Lua, `api.version` is the installed API version and `api.referenceBuild` identifies the capture.
+
+## Find the method you need
+
+Try searching for `GetItemCountById`. The declaring type is `OL_InventoryComponent` and the method takes a `PrimaryAssetId`. Get the inventory with `api.components.inventory(actor)` and pass the game's item ID to `inventory:GetItemCountById(itemId)`. For completed crafts, subscribe through `api.crafting.onCrafted`. Trollheim dispatches `OnItemCrafted` through AngelScript. A reflected function can appear in this reference even when UE4SS cannot attach a direct function hook.
+
+The reference lists members declared by each type. Look under the base type for inherited methods. The capture includes selected game script modules and Blueprints loaded at capture time. Some base types, defaults and parameter directions are absent. Blueprint frame fields can include local variables as well as parameters.
+
+## Follow an inherited type in Unreal Editor
+
+For engine classes, open any blank Unreal project and choose **Tools > Class Viewer**. I used Unreal Editor 5.4 for these screenshots. The kit runs against Trollheim itself, and its game-specific classes are in the offline reference.
+
+![Tools menu in Unreal Editor with Class Viewer under Tools](images/editor-tools.png)
+
+Search for **Character**. The tree shows that a Character is a Pawn, and a Pawn is an Actor. This matters when choosing an object for a call. An actor location is available on the gnome through its base class. Trollheim inventory methods belong to an inventory component.
+
+![Unreal Editor Class Viewer filtered to Character, with Actor and Pawn as its parents](images/editor-character.png)
+
+## Set up Lua completion
+
+Open the kit root in an editor with Lua Language Server to use the included `.luarc.json`. In an existing workspace, add `Developer/editor` and your installed `Mods/shared` folder to `Lua.workspace.library`. Set Lua 5.4 and include `?/?.lua` in `Lua.runtime.path`.
+
+```lua
+---@type TG.Script_VallhundGame_OL_InventoryComponent
+local inventory = api.components.inventory(pawn)
+```
+
+Native values keep their UE4SS representation. Use `FText:ToString()` for display text and `TArray:ForEach(...)` to visit a native array property.
+
+## Compare a game update
+
+Enter a world and load the screens or assets your mod uses. Run **Dump Objects & Properties** in UE4SS, or call `DumpAllObjects()` from a development mod. From the kit root, use Python 3.10 or newer to generate a fresh reference and compare it with the bundled one. Replace `YOUR_BUILD_ID` with Steam's numeric build ID.
+
+```shell
+python tools/build_reference.py UE4SS_ObjectDump.txt --build YOUR_BUILD_ID --out Captures/new
+python tools/compare_builds.py Developer/reference.json Captures/new/reference.json
+```
+
+Use the same gameplay state for both captures. A Blueprint missing from the second capture may simply have been unloaded.
+
+For UE4SS's Lua bindings, see the [UE4SS documentation](https://docs.ue4ss.com/release/). I drew on Elliott Tate's player lifecycle and settings examples when designing those parts of the API. [Subnautica 2 UE4SS guide](https://gist.github.com/elliotttate/f10daaa59bd9cdc7f608ccd7a1767b2d)
+
+[Guide contents](../README.md)

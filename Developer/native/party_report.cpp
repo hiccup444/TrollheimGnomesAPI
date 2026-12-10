@@ -1,0 +1,36 @@
+#include <Mod/CppUserModBase.hpp>
+#include <DynamicOutput/Output.hpp>
+#include <trollheim/observe.hpp>
+
+namespace {
+using namespace trollheim::gameplay;
+void report(const Context& ctx, const Frame& frame) {
+    if (!frame.player_changed) return;
+    std::wstring line = L"[NativePartyReport] ";
+    if (frame.phase == Phase::ready) {
+        line += L"Player ready, party size " + std::to_wstring(frame.players.size());
+        if (frame.inventory) line += L", inventory weight " + std::to_wstring(frame.inventory->weight);
+        if (ctx.components.count("movement")) line += L", movement available";
+        if (!frame.players.empty() && frame.players.front().uv) line += L", map projected";
+        if (frame.authority) line += *frame.authority ? L", host" : L", client";
+    } else line += L"Waiting for the playable gnome";
+    RC::Output::send(std::wstring_view(line + L"\n"));
+}
+
+class NativePartyReport final : public RC::CppUserModBase {
+public:
+    Observer observer{"NativePartyReport", Options{500, true, true, true, {"movement"}}, report};
+    NativePartyReport() {
+        ModName = STR("NativePartyReport");
+        ModAuthors = STR("Sniccup");
+        register_on_lua_start([](RC::CppUserModBase* mod, RC::CStringView name, auto&, auto& main, auto&, RC::LuaMadeSimple::Lua*) {
+            static_cast<NativePartyReport*>(mod)->observer.attach(name, main);
+        });
+    }
+};
+}
+extern "C" __declspec(dllexport) RC::CppUserModBase* start_mod() { return new NativePartyReport(); }
+extern "C" __declspec(dllexport) void uninstall_mod(RC::CppUserModBase* mod) {
+    static_cast<NativePartyReport*>(mod)->observer.stop();
+    delete mod;
+}

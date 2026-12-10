@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trollheim API Reference</title>
+<style>
+:root{color-scheme:dark;font:16px/1.55 'Segoe UI',sans-serif;background:#17211f;color:#eeeee4}body{margin:0}header,main{max-width:1240px;margin:auto;padding:18px 4%}header{border-bottom:1px solid #46594e}h1,h2{font-family:Georgia,serif;font-weight:normal;color:#f2dbad}h1{margin:0}label{display:block;margin-bottom:5px}input,select,button{font:inherit;color:inherit;background:#22342c;border:1px solid #526a5d;border-radius:4px;padding:7px}input{width:min(30em,90%)}button{text-align:left;cursor:pointer}button:hover,:focus-visible{outline:2px solid #f0c678}main{display:grid;grid-template-columns:minmax(200px,32%) 1fr;gap:24px}nav{max-height:72vh;overflow:auto}nav button{display:block;width:100%;margin:4px 0;overflow-wrap:anywhere}article{min-width:0}code,li{overflow-wrap:anywhere}code{color:#cde0cf}ul{padding-left:20px}section{border-top:1px solid #45564c}small{color:#b1c7bb}@media(max-width:720px){main{display:block}nav{max-height:24vh}}
+summary{cursor:pointer}a{color:#c9dfb6}.method-path{display:block;user-select:all;padding:4px 0}
+</style>
+<header><h1>Trollheim API Reference</h1><small id="build"></small><label for="q">Search paths, methods and fields</label><input id="q" type="search" placeholder="e.g. GetItemCountById"><select id="scope" aria-label="Module"><option value="">All modules</option></select></header>
+<main><div><p id="count" aria-live="polite"></p><nav id="results" aria-label="Matching types"></nav></div><article id="detail"></article></main>
+<script>
+const db=/*CATALOG*/null;
+const el=id=>document.getElementById(id);
+const node=(tag,content)=>{const n=document.createElement(tag);n.textContent=content;return n};
+const group = type => type.path.startsWith('/Game/') ? 'Game Blueprints' : type.path.split('.')[0].slice(8);
+const indexed = db.types.map(type => ({
+    type, group: group(type),
+    names: [type.path, ...type.fields.map(pair => pair[0]), ...type.functions.map(fn => fn.name),
+        ...(type.values || []).map(pair => pair[0])].join(' ').toLowerCase()
+}));
+const byPath = new Map(db.types.map(type => [type.path, type]));
+el('build').textContent = 'UE4SS capture from Steam build ' + db.steamBuild;
+for (const name of [...new Set(indexed.map(entry => entry.group))].sort()) {
+    el('scope').append(node('option', name));
+}
+function listSection(article, title, items) {
+    if (!items.length) return;
+    const section = document.createElement('section');
+    const list = document.createElement('ul');
+    for (const item of items) {
+        const li = document.createElement('li');
+        li.append(item);
+        list.append(li);
+    }
+    section.append(node('h3', title), list);
+    article.append(section);
+}
+function selectType(type) {
+    location.hash = encodeURIComponent(type.path);
+    detail(type);
+}
+function detail(type) {
+    const article = el('detail');
+    article.replaceChildren(node('h2', type.path.split('.').pop()), node('code', type.path), node('p', type.kind));
+    if (type.base) {
+        const p = node('p', 'Base type: ');
+        if (byPath.has(type.base)) {
+            const link = node('a', type.base);
+            link.href = '#' + encodeURIComponent(type.base);
+            link.onclick = () => { el('q').value = ''; el('scope').value = ''; };
+            p.append(link);
+        } else p.append(type.base);
+        article.append(p);
+    }
+    const methods = type.functions.map(fn => {
+        const details = document.createElement('details');
+        const args = fn.frameFields ? '...' : fn.params.map(pair => pair.join(': ')).join(', ');
+        const signature = (fn.delegate ? '[delegate] ' : '') + fn.name + '(' + args + ')' + (fn.returns ? ' -> ' + fn.returns : '');
+        details.append(node('summary', signature));
+        const path = node('code', type.path + ':' + fn.name);
+        path.className = 'method-path';
+        details.append(path);
+        if (fn.frameFields?.length) {
+            details.append(node('p', 'Blueprint frame fields (arguments and locals): ' +
+                fn.frameFields.map(pair => pair.join(': ')).join(', ')));
+        }
+        return details;
+    });
+    listSection(article, 'Declared functions', methods);
+    listSection(article, 'Declared fields', type.fields.map(pair => pair.join(': ')));
+    listSection(article, 'Enum values', (type.values || []).map(pair => pair.join(' = ')));
+}
+function render() {
+    const terms = el('q').value.trim().toLowerCase().split(/[\s:]+/).filter(Boolean);
+    const matches = indexed.filter(entry => (!el('scope').value || el('scope').value === entry.group)
+        && terms.every(term => entry.names.includes(term)));
+    const nav = el('results');
+    nav.replaceChildren();
+    el('count').textContent = matches.length + (matches.length === 1 ? ' matching type' : ' matching types');
+    let end = 0;
+    function more() {
+        for (const {type, group} of matches.slice(end, end + 100)) {
+            const button = node('button', type.path.split('.').pop() + ' - ' + group);
+            button.onclick = () => selectType(type);
+            nav.append(button);
+        }
+        end += 100;
+        if (end < matches.length) {
+            const button = node('button', 'Show more');
+            button.onclick = () => { button.remove(); more(); };
+            nav.append(button);
+        }
+    }
+    more();
+    const selected = byPath.get(decodeURIComponent(location.hash.slice(1)));
+    if (selected && matches.some(entry => entry.type === selected)) detail(selected);
+    else if (matches.length) detail(matches[0].type);
+    else el('detail').replaceChildren();
+}
+el('q').oninput = render;
+el('scope').onchange = render;
+window.onhashchange = render;
+render();
+</script></html>
