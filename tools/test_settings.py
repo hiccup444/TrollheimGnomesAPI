@@ -139,11 +139,23 @@ def main():
         ''')
         reloaded.execute('''
             assert(h:isRegistered() and h:get("Size")==7)
+            local before = settings.revision("Demo")
+            assert(settings.revision("NeverRegistered")==0)
+            local save = ModRef.SetSharedVariable
+            ModRef.SetSharedVariable=function(self,k,v)
+                if k:find("/registry/pages",1,true) then error("catalog unavailable") end
+                return save(self,k,v)
+            end
+            assert(not pcall(h.unregister,h))
+            assert(h:isRegistered() and settings.revision("Demo")==before)
+            ModRef.SetSharedVariable=save
             h:unregister();h:unregister()
+            assert(settings.revision("DEMO")==before+1)
             assert(not h:isRegistered() and #settings.list()==0 and settings.describe("Demo")==nil)
             assert(settings.read("Demo","Size")==nil and not settings.write("Demo",{Size=9}))
             local nextPage=settings.register("Demo",{NewFlag={kind="boolean",default=false}})
             assert(nextPage:isRegistered() and nextPage:get("NewFlag")==false)
+            assert(settings.revision("demo")==before+2)
             assert(cmd("",{"NewFlag","true"},{Log=function(_,msg) assert(msg=="NewFlag = true") end}))
             assert(not h:isRegistered() and nextPage:get("NewFlag"))
         ''')
@@ -191,7 +203,7 @@ def main():
             h:unregister()
         ''')
         assert shared[old_slot] is True
-        assert {value for key, value in shared.items() if key.lower().endswith("/kinds/pick")} == {True, ""}
+        assert consumer.eval('settings.read("Kinds","Pick")') is None
 
         native = source.with_name("native.lua")
         shutil.copyfile(SOURCE.with_name("native.lua"), native)
@@ -279,19 +291,44 @@ def main():
             local save=ModRef.SetSharedVariable
             local fault=false
             ModRef.SetSharedVariable=function(self,k,v)
-                if not fault and k:find("/schema/nativelocal/Scale/default",1,true) then
+                if fault or k:match("/schema/nativelocal/[01]/Scale/default$") then
                     fault=true
                     error("fixture publish error")
                 end
                 return save(self,k,v)
             end
             assert(not pcall(native.register,"NativeLocal",gen) and fault)
-            ModRef.SetSharedVariable=save
             preserved()
+            ModRef.SetSharedVariable=save
+            local library=package.loadlib
             gen=originalGen+2
+            package.loadlib=function(path,name)
+                if name=="TrollheimDescribeV1" then return function(i)
+                    if i==0 then return "Uncommitted title","local.ini",1 end
+                    return "Added","Added","","boolean",true
+                end end
+                return library(path,name)
+            end
+            local failed=false
+            ModRef.SetSharedVariable=function(self,k,v)
+                if failed or k:find("/registry/pages",1,true) then
+                    failed=true
+                    error("persistent catalog failure")
+                end
+                return save(self,k,v)
+            end
+            assert(not pcall(native.register,"NativeLocal",gen) and failed)
+            preserved()
+            assert(settings.read("NativeLocal","Added")==nil and #settings.describe("NativeLocal")==4)
+            for _,row in ipairs(settings.list()) do
+                if row.id=="NativeLocal" then assert(row.label=="Native Local") end
+            end
+            ModRef.SetSharedVariable,package.loadlib=save,library
+            gen=originalGen+3
             local oldStop=stop
             stop=native.register("NativeLocal",gen)
             oldStop(); committedPoll()
+            assert(settings.read("NativeLocal","Added")==nil)
             assert(native.access("NativeLocal",gen,"get","Count")==3)
             assert(not native.access("NativeLocal",originalGen,"get","Count"))
         """)

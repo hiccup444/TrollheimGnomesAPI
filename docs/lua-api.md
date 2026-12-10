@@ -43,7 +43,7 @@ local ok, reason = api.checkRequirements("1.0.0", {{
 }})
 ```
 
-- Omit `parameters` to accept any arguments. Use `{}` for exactly zero arguments. The list excludes the return value. Use `returns="void"` to require no result, or a field descriptor for a result.
+- Omit `parameters` to accept any arguments. Use `{}` for exactly zero arguments. Arguments follow the function's declared order, including out and reference parameters. The list excludes the return value, Blueprint graph locals and fields inherited from a parent implementation. Use `returns="void"` to require no result, or a field descriptor for a result.
 - Field descriptors accept `name`, `type`, `arrayDim`, `flags` and `withoutFlags`. All are optional. `arrayDim` checks a fixed-size Unreal array's dimension. A dynamic `TArray` has dimension 1 regardless of its current length.
 - Use Unreal's exported C++ spelling for `type`. For example, `UOL_InventoryItemInstance*` requires that pointer type and `TArray<FOL_DefaultInventoryItem>` checks the inner type. The mismatch message includes the actual spelling. Two types with identical exported names in different packages cannot be distinguished by this check.
 - Flags are bit masks. All bits in `flags` must be set and all bits in `withoutFlags` must be clear. Function descriptors use Unreal's `EFunctionFlags`. Fields, arguments and results use `EPropertyFlags`, such as `0x2` for a const parameter, `0x100` for an out parameter and `0x8000000` for a reference parameter.

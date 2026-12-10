@@ -199,29 +199,43 @@ local function startAsync(handle, values, removes, encoded, done, owner)
         local ticket, err = startWrite(store.context.root, store.id, before, text, owner)
         if not ticket then error(err, 0) end
         job.ticket = ticket
-        local timer
-        local function poll()
+        local timer, poll
+        local function schedule()
+            local ok, result = pcall(ExecuteInGameThreadWithDelay, 50, poll)
+            if not ok or not result then
+                discard(job)
+                return nil, tostring(result or "Cannot schedule world data completion")
+            end
+            timer = result
+            return true
+        end
+        poll = function()
             if not job.ticket then return end
+            timer = nil
             local active, why = guarded(activeStore, handle)
             local ok, reason
             if active then
                 ok, reason = finishWrite(ticket, true)
-                if ok == false then return end
+                if ok == false then
+                    local scheduled, err = schedule()
+                    if not scheduled then complete(nil, err) end
+                    return
+                end
                 job.ticket = nil
             else
                 discard(job)
                 reason = why
             end
-            CancelDelayedAction(timer)
             complete(ok, reason)
         end
-        local ok, result = pcall(LoopInGameThreadWithDelay, 50, poll)
-        if not ok or not result then discard(job); error(result or "Cannot schedule world data completion", 0) end
-        timer = result
+        local scheduled, reason = schedule()
+        if not scheduled then error(reason, 0) end
         cancel = function()
             if not job.ticket then return false end
             discard(job)
-            CancelDelayedAction(timer)
+            -- A failed cancellation can leave one queued poll. Its ticket is already retired.
+            local ok, err = pcall(CancelDelayedAction, timer)
+            if not ok then print("[TrollheimAPI] Could not remove world data poll: " .. tostring(err) .. "\n") end
             complete(nil, "World data write cancelled")
             return true
         end

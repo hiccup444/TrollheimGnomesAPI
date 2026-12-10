@@ -42,14 +42,18 @@ extern "C" __declspec(dllexport) int Describe(lua_State* state) {
         auto signature = lua.prepare_new_table();
         lua.set_string("flags"); lua.set_integer(fn->GetFunctionFlags()); signature.fuse_pair();
         std::int64_t index = 0;
-        for (auto* prop = fn->GetPropertyLink(); prop; prop = prop->GetPropertyLinkNext()) {
+        // Walk this function's declared fields. PropertyLink can continue into a super function.
+        unsigned parameter_count = 0;
+        for (auto* prop = static_cast<FProperty*>(fn->GetChildProperties()); prop; prop = prop->GetNextFieldAsProperty()) {
             const auto flags = static_cast<std::uint64_t>(prop->GetPropertyFlags());
             if (!(flags & 0x80)) continue; // CPF_Parm
+            ++parameter_count;
             if (flags & 0x400) lua.set_string("returns"); // CPF_ReturnParm
             else lua.set_integer(++index);
             field(lua, prop);
             signature.fuse_pair();
         }
+        if (parameter_count != fn->GetNumParms()) throw std::runtime_error("Incomplete reflected parameter list");
         signature.make_local();
         return 1;
     } catch (const std::exception& err) {

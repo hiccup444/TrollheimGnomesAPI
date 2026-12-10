@@ -139,7 +139,7 @@ end)
 if not accepted then print("[Trail] Could not start checkpoint: " .. reason .. "\n") end
 ```
 
-The callback runs on the game thread. It can run before `flushAsync` returns when the values already match. Keep using a buffer after completion. Edits, clears and extra flushes on that buffer return an error while a write is in flight. On failure its pending values remain available. Call `pending:cancel()` during unload to discard an outstanding publication and keep its buffered edits. Cancellation returns true only for a pending write and calls its completion immediately with `nil, reason`. A second cancellation returns false. Register the cancellation with your existing mod scope when you create the buffer.
+The callback runs on the game thread. It can run before `flushAsync` returns when the values already match. Keep using a buffer after completion. Edits, clears and extra flushes on that buffer return an error while a write is in flight. On failure its pending values remain available. Call `pending:cancel()` during unload to discard an outstanding publication and keep its buffered edits. Cancellation returns true only for a pending write and calls its completion immediately with `nil, reason`. The completion runs once even if a poll was already queued. A second cancellation returns false. Register the cancellation with your existing mod scope when you create the buffer.
 
 ```lua
 scope:defer(function() pending:cancel() end)

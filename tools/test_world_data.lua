@@ -164,8 +164,18 @@ do
 end
 do
     local callback
-    function LoopInGameThreadWithDelay(ms, cb) assert(ms==50 and not callback); callback=cb;return 7 end
-    function CancelDelayedAction(h) assert(h==7);callback=nil end
+    local failCancel, failSchedule = false, false
+    function ExecuteInGameThreadWithDelay(ms, cb)
+        assert(ms == 50 and not callback)
+        if failSchedule then error("scheduler unavailable") end
+        callback = function() callback = nil; cb() end
+        return 7
+    end
+    function CancelDelayedAction(h)
+        assert(h == 7)
+        if failCancel then error("timer already dispatched") end
+        callback = nil
+    end
     local buf=a:buffer()
     assert(buf:write("checkpoint", 19))
     local status,why
@@ -173,6 +183,22 @@ do
     assert(buf:flushAsync(done))
     assert(buf:cancel() and not buf:cancel())
     assert(status==nil and why=="World data write cancelled" and not callback and not next(prepared))
+    failCancel = true
+    local completions = 0
+    assert(buf:flushAsync(function(ok, reason)
+        completions = completions + 1
+        assert(not ok and reason == "World data write cancelled")
+        assert(buf:write("checkpoint", 19))
+    end))
+    assert(buf:cancel() and completions == 1 and not next(prepared))
+    callback()
+    assert(not callback and not buf:cancel() and completions == 1)
+    failCancel = false
+    assert(buf:flushAsync(done))
+    failSchedule = true
+    callback()
+    assert(not status and why:find("scheduler unavailable",1,true) and not next(prepared))
+    failSchedule = false
     why=nil
     assert(buf:flushAsync(done))
     local prev=files.CampNotes
