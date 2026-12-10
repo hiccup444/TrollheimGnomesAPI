@@ -63,9 +63,12 @@ int subscribe(Lua& lua, UFunction* function) {
                         const auto index = context->GetInternalIndex();
                         if (index < 0) return;
                         const auto item = FUObjectArray::IndexToObject(index);
-                        if (item && item->GetUObject() == context)
-                            stream->publish({to_string(context->GetPathName()), reinterpret_cast<std::uintptr_t>(context),
-                                             index, item->GetSerialNumber()});
+                        if (!item || item->GetUObject() != context) return;
+                        auto serial = item->GetSerialNumber();
+                        if (serial == 0) serial = FUObjectArray::AllocateSerialNumber(index);
+                        if (serial == 0 || item->GetSerialNumber() != serial) return;
+                        stream->publish({to_string(context->GetPathName()), reinterpret_cast<std::uintptr_t>(context),
+                                         index, serial});
                     } catch (...) {
                         // Report capture failure through Lua, outside ProcessEvent.
                         stream->fail_capture();
@@ -104,7 +107,7 @@ extern "C" __declspec(dllexport) int NextEvent(lua_State* state) {
         // UE4SS uses the same object-array check for deferred object callbacks.
         const auto item = FUObjectArray::IndexToObject(event->index);
         if (!item || reinterpret_cast<std::uintptr_t>(item->GetUObject()) != event->identity
-            || (event->serial != 0 && item->GetSerialNumber() != event->serial)) {
+            || item->GetSerialNumber() != event->serial) {
             lua.set_bool(false);
             return 1;
         }
