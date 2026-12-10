@@ -1,4 +1,4 @@
--- Run from the kit root with Lua 5.4. The fixture exercises the two DLL entry points.
+-- Run from the kit root with Lua 5.4.
 local shared = "Binaries/Win64/ue4ss/Mods/shared/"
 package.path = shared .. "?.lua;" .. shared .. "?/?.lua;" .. package.path
 local defs = {
@@ -22,6 +22,7 @@ package.loaded["TrollheimAPI.settings"] = {
 }
 package.loadlib = function(path, name)
     assert(path:match("/NativeDemo/dlls/main.dll$"))
+    if name == "TrollheimSettingsAliveV1" then return function(g) return g == 42 and available end end
     if name == "TrollheimDescribeV1" then
         return function(i)
             if i == 0 then return "Native Demo", "options.ini", #defs end
@@ -44,7 +45,7 @@ package.loadlib = function(path, name)
 end
 function LoopInGameThreadWithDelay(_, fn) tick = fn; return 7 end
 function CancelDelayedAction(id) assert(id == 7); stopped = stopped + 1 end
-local stop = require("TrollheimAPI.native").register("NativeDemo")
+local stop = require("TrollheimAPI.native").register("NativeDemo",42)
 assert(schema.Visible.default == false and schema.Visible.order == 1)
 assert(schema.Scale.min == .5 and schema.Scale.max == 2 and schema.Scale.step == .05)
 assert(schema.Distance.suffix == " m" and schema.Style.options[3] == "Ring")
@@ -73,6 +74,6 @@ assert(stopped == 1 and closed == 1 and changes == 8)
 local real = dofile(shared .. "TrollheimAPI/settings.lua")
 package.loaded["TrollheimAPI.settings"] = real
 defs[4][6] = "Compass Compass Ring"
-local ok, reason = pcall(dofile(shared .. "TrollheimAPI/native.lua").register, "NativeDemo")
+local ok, reason = pcall(dofile(shared .. "TrollheimAPI/native.lua").register, "NativeDemo",42)
 assert(not ok and tostring(reason):find("duplicate choice ID"))
 print("Native schema, typed startup values, changed keys and callback teardown passed.")

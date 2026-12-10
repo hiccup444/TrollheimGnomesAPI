@@ -2,17 +2,44 @@ local settings = require("TrollheimAPI.settings")
 local source = debug.getinfo(1, "S").source:gsub("\\", "/")
 local mods = assert(source:match("^@(.*/)[^/]+/TrollheimAPI/native%.lua$"))
 local native = {}
+local pages = {}
 
-function native.register(id)
+-- Native callers use the same owning handle as the menu service. An old
+-- menu state or a replaced page cannot edit the current owner's settings.
+function native.access(id, generation, op, arg)
+    local page = pages[id]
+    if not page or page.generation ~= generation or not page.handle:isRegistered() then
+        return nil, "Native settings page is not registered"
+    end
+    if op == "get" then
+        if not page.schema[arg] then return nil, "Unknown setting: " .. tostring(arg) end
+        return page.handle:get(arg)
+    end
+    if op ~= "set" or type(arg) ~= "table" then return nil, "Invalid native settings operation" end
+    for key, value in pairs(arg) do
+        local rule = page.schema[key]
+        if not rule then return nil, "Unknown setting: " .. tostring(key) end
+        local actual = math.type(value) or type(value)
+        local expected = rule.kind == "choice" and "string" or rule.kind
+        if actual ~= expected then return nil, "Expected " .. expected .. " for " .. key end
+    end
+    local ok, reason = page.handle:setMany(arg)
+    if ok then return true end
+    return nil, reason
+end
+
+function native.register(id, generation)
     assert(type(id) == "string" and id:match("^[A-Za-z][A-Za-z0-9_%-]*$"), "invalid native mod ID")
+    assert(math.type(generation) == "integer" and generation > 0, "invalid native settings generation")
     local path = mods .. id .. "/dlls/main.dll"
     local describe = assert(package.loadlib(path, "TrollheimDescribeV1"))
     local apply = assert(package.loadlib(path, "TrollheimApplyV1"))
-    local title, file, count = describe(0)
+    local alive = assert(package.loadlib(path, "TrollheimSettingsAliveV1"))
+    local title, file, count = describe(0, generation)
     assert(title, file)
     local keys, schema = {}, {}
     for i = 1, count do
-        local key, label, suffix, kind, default, low, high, step = describe(i)
+        local key, label, suffix, kind, default, low, high, step = describe(i, generation)
         assert(key, label)
         assert(not schema[key], "duplicate native setting " .. key)
         local row = {label=label, suffix=suffix, kind=kind, default=default, order=i}
@@ -25,18 +52,33 @@ function native.register(id)
         keys[i], schema[key] = key, row
     end
     local handle = settings.register(id, schema, {label=title, file=file})
+    local page = {handle=handle, schema=schema, generation=generation}
+    pages[id] = page
     local applied, failures = {}, {}
     local revision, nextRetry, timer
     local active, tick = true, 0
     local function stop()
         if not active then return end
         active = false
-        if timer then CancelDelayedAction(timer); timer = nil end
+        if pages[id] == page then pages[id] = nil end
+        if timer then
+            local old = timer
+            timer = nil
+            local ok, message = pcall(CancelDelayedAction, old)
+            if not ok then print("[" .. id .. "] Could not cancel settings updates: " .. tostring(message) .. "\n") end
+        end
         handle:unregister()
     end
-    timer = LoopInGameThreadWithDelay(100, function()
+    local function poll()
         if not active then return end
         tick = tick + 1
+        if tick % 10 == 0 then
+            local called, running, message = pcall(alive, generation)
+            if not called or running == nil then
+                print("[" .. id .. "] Could not check settings registration: " .. tostring(called and message or running) .. "\n")
+            end
+            if not called or not running then stop(); return end
+        end
         local current = settings.revision(id)
         if revision == current and (not nextRetry or tick < nextRetry) then return end
         if not handle:isRegistered() then stop(); return end
@@ -49,7 +91,7 @@ function native.register(id)
                 failure, failures[key] = nil, nil
             end
             if value ~= applied[key] and (not failure or failure.retryAt and tick >= failure.retryAt) then
-                local called, ok, reason = pcall(apply, key, value)
+                local called, ok, reason = pcall(apply, key, value, generation)
                 if called and ok == false then stop(); return end
                 if called and ok then
                     applied[key], failures[key], failure = value, nil, nil
@@ -72,7 +114,10 @@ function native.register(id)
                 nextRetry = math.min(nextRetry or failure.retryAt, failure.retryAt)
             end
         end
-    end)
+    end
+    local scheduled, result = pcall(LoopInGameThreadWithDelay, 100, poll)
+    if not scheduled or not result then stop(); error(result or "Could not schedule native settings", 0) end
+    timer = result
     return stop
 end
 

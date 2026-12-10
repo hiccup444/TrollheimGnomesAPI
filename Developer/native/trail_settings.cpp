@@ -1,5 +1,6 @@
 #include <trollheim/settings.hpp>
 #include <DynamicOutput/Output.hpp>
+#include <LuaMadeSimple/LuaMadeSimple.hpp>
 
 namespace trollheim::settings {
 namespace {
@@ -33,4 +34,29 @@ const Page& page() {
     }, apply};
     return settings;
 }
+}
+
+extern "C" __declspec(dllexport) int TrollheimTrailPresetV1(lua_State* state) {
+    namespace settings = trollheim::settings;
+    RC::LuaMadeSimple::Lua lua(state);
+    try {
+        if (!lua.is_string()) throw std::invalid_argument("Expected show, compact or wide");
+        const std::string action(lua.get_string());
+        if (action == "compact" || action == "wide") {
+            const bool compact = action == "compact";
+            settings::set_many({
+                {"Visible", true}, {"Style", std::string(compact ? "Dot" : "Compass")},
+                {"Scale", compact ? 0.75 : 1.5}, {"Distance", std::int64_t(compact ? 50 : 250)}
+            });
+        } else if (action != "show") throw std::invalid_argument("Expected show, compact or wide");
+        const auto message = std::string("Visible=") + (std::get<bool>(settings::get("Visible")) ? "true" : "false")
+            + " Style=" + std::get<std::string>(settings::get("Style"))
+            + " Scale=" + std::to_string(std::get<double>(settings::get("Scale")))
+            + " Distance=" + std::to_string(std::get<std::int64_t>(settings::get("Distance")));
+        lua.set_string(message);
+        return 1;
+    } catch (const std::exception& e) {
+        lua.set_nil(); lua.set_string(e.what());
+        return 2;
+    }
 }

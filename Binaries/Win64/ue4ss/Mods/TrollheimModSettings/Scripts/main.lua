@@ -13,8 +13,10 @@ for _, name in ipairs({"Open", "Back", "Up", "Down", "Left", "Right", "Confirm"}
     input[name] = query
 end
 local nativePages = {}
-for id in pairs(TrollheimNativePages or {}) do
-    local ok, stop = pcall(function() return require("TrollheimAPI.native").register(id) end)
+local native = require("TrollheimAPI.native")
+TrollheimNativeSettingsV1 = native.access
+for id, generation in pairs(TrollheimNativePages or {}) do
+    local ok, stop = pcall(native.register, id, generation)
     if ok then nativePages[#nativePages+1] = stop
     else print("[TrollheimModSettings] " .. id .. ": " .. tostring(stop) .. "\n") end
 end
@@ -115,11 +117,15 @@ local handle = LoopInGameThreadWithDelay(32, function()
     end
 end)
 ModRef.OnUnload = function()
-    for _, stop in ipairs(nativePages) do stop() end
     CancelDelayedAction(handle)
     for _, state in pairs(screens) do
         if state.menu then pcall(state.menu.flush, state.menu); pcall(detach, state) end
     end
+    for _, stop in ipairs(nativePages) do
+        local ok, message = pcall(stop)
+        if not ok then print("[TrollheimModSettings] " .. tostring(message) .. "\n") end
+    end
+    TrollheimNativeSettingsV1 = nil
     UnregisterHook(clickPath, clickPre, clickPost)
     UnregisterHook(hookPath, pre, post)
 end

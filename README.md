@@ -16,7 +16,7 @@ I made this kit for people writing mods for Trollheim: Gnomes. Lua and C++ mods 
 | [Save data with a world](docs/world-data.md) | Store data under your mod ID and restore it with the selected world save. |
 | [API coverage by language](docs/capabilities.md) | Check which helpers exist and where each part of the runtime lives. |
 | [Use the Lua API](docs/lua-api.md) | Find the player, follow world changes, work with other players and hook crafting events. |
-| [Register settings from C++](docs/cpp-settings.md) | Install the working example, declare native settings and receive player edits in your DLL. |
+| [Register settings from C++](docs/cpp-settings.md) | Declare a page, receive player edits, and read or change your settings from gameplay. |
 | [Build a C++ mod](docs/cpp.md) | Compile and install a native DLL using the game's reflected names. |
 | [Look up game types](docs/reference.md) | Browse the offline reference, set up editor completion and compare game builds. |
 | [Planned features](#planned-features) | Future support for registering custom items, buildings and cosmetics. |

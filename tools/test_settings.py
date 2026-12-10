@@ -18,15 +18,16 @@ def main():
         directory.mkdir()
         shared = {}
 
-        def vm():
+        def vm(mod_id="Demo"):
             lua = LuaRuntime(unpack_returned_tuples=True)
+            lua.globals().expected_command = "tg." + mod_id
             lua.globals().put = shared.__setitem__
             lua.globals().get = shared.get
             lua.execute("""
                 ModRef = {SetSharedVariable = function(_, k, v) put(k, v) end,
                           GetSharedVariable = function(_, k) return get(k) end}
                 function RegisterConsoleCommandHandler(command, callback)
-                    assert(command == "tg.Demo")
+                    assert(command == expected_command)
                     cmd = callback
                 end
             """)
@@ -117,6 +118,88 @@ def main():
             assert(cmd("",{"NewFlag","true"},{Log=function(_,msg) assert(msg=="NewFlag = true") end}))
             assert(not h:isRegistered() and nextPage:get("NewFlag"))
         ''')
+        native = source.with_name("native.lua")
+        shutil.copyfile(SOURCE.with_name("native.lua"), native)
+        native_dir = mods / "NativeLocal"
+        native_dir.mkdir()
+
+        def native_vm(generation):
+            state = vm("NativeLocal")
+            state.globals().gen = generation
+            state.execute("""
+                package.loaded["TrollheimAPI.settings"] = settings
+                local schema = {
+                    {"Enabled","Enabled","","boolean",false},
+                    {"Count","Count","","integer",0,0,10,1},
+                    {"Scale","Scale","","float",0.0,0.0,2.0,0.25},
+                    {"Style","Style","","choice","One","One Two"},
+                }
+                alive, depth, applies, stopped = true, 0, 0, 0
+                function LoopInGameThreadWithDelay(_, fn) poll=fn; return 17 end
+                function CancelDelayedAction(id) assert(id==17); stopped=stopped+1 end
+                package.loadlib=function(path, export)
+                    assert(path:find("/NativeLocal/dlls/main.dll",1,true))
+                    if export=="TrollheimDescribeV1" then return function(i, g)
+                        assert(g == gen)
+                        if i==0 then return "Native Local","local.ini",#schema end
+                        return table.unpack(schema[i])
+                    end end
+                    if export=="TrollheimSettingsAliveV1" then return function(g) return g==gen and alive end end
+                    assert(export=="TrollheimApplyV1")
+                    return function(key,value,g)
+                        assert(g==gen and depth==0)
+                        depth, applies = 1, applies+1
+                        assert(native.access("NativeLocal",gen,"get",key)==value)
+                        if key=="Enabled" and value==true then
+                            assert(native.access("NativeLocal",gen,"set",{Count=3,Enabled=false}))
+                        end
+                        depth=0
+                        return true
+                    end
+                end
+            """)
+            state.globals().native = state.eval("dofile")(native.as_posix())
+            state.execute('stop = native.register("NativeLocal",gen)')
+            return state
+
+        first = native_vm(21)
+        first.execute("""
+            assert(native.access("NativeLocal",gen,"get","Enabled")==false)
+            assert(math.type(native.access("NativeLocal",gen,"get","Count"))=="integer")
+            assert(math.type(native.access("NativeLocal",gen,"get","Scale"))=="float")
+            poll(); assert(applies==4)
+            assert(native.access("NativeLocal",gen,"set",{Enabled=true,Style="Two",Scale=1.25}))
+            poll(); poll()
+            assert(native.access("NativeLocal",gen,"get","Enabled")==false)
+            assert(native.access("NativeLocal",gen,"get","Count")==3)
+            assert(native.access("NativeLocal",gen,"get","Scale")==1.25)
+            assert(native.access("NativeLocal",gen,"get","Style")=="Two" and applies==9)
+            before = settings.revision("NativeLocal")
+            for _,bad in ipairs({{Count=11,Style="One"},{Scale=2.25},{Scale=1},{Count=0.0},
+                                  {Count="3"},{Style=false},{Style="Missing"},{enabled=false},{Enabled="false"}}) do
+                local ok,err=native.access("NativeLocal",gen,"set",bad)
+                assert(not ok and err)
+            end
+            local ok,err = native.access("NativeLocal",gen+1,"set",{Count=9}); assert(not ok and err)
+            ok,err = native.access("NativeLocal",gen,"get","Unknown"); assert(not ok and err)
+            assert(settings.revision("NativeLocal")==before and native.access("NativeLocal",gen,"get","Count")==3)
+        """)
+        ini = native_dir / "local.ini"
+        original = ini.read_bytes()
+        assert b"Count=3" in original and b"Enabled=false" in original
+        blocked = native_dir / "local.ini.tmp"
+        blocked.mkdir()
+        first.execute('assert(not native.access("NativeLocal",gen,"set",{Count=4,Style="One"}))')
+        assert ini.read_bytes() == original
+        blocked.rmdir()
+        second = native_vm(22)
+        second.execute('assert(native.access("NativeLocal",gen,"get","Count")==3)')
+        first.execute('assert(not native.access("NativeLocal",gen,"set",{Count=4})); stop()')
+        second.execute("""
+            poll(); alive=false
+            for _=1,10 do poll() end
+            assert(stopped==1 and not native.access("NativeLocal",gen,"get","Style"))
+        """)
     print("Independent mod states, bounds, console edits, restart, write failure and backup recovery passed.")
 
 
