@@ -1,5 +1,6 @@
 # Release bundles and local build output
 /dist/
+/build/
 /Captures/
 UE4SS_ObjectDump*.txt
 /Developer/native/build*/

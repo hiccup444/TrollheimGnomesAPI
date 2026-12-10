@@ -10,6 +10,18 @@ VERSION = re.search(r'^api\.version = "(\d+\.\d+\.\d+)"$', API_MODULE.read_text(
 TEXT = {".cmake", ".cpp", ".hpp", ".html", ".json", ".lua", ".md", ".py", ".txt"}
 
 
+def guide_files(readme):
+    links = re.findall(r"\]\((docs/[\w-]+\.md)(?:#[\w-]+)?\)", readme.read_text(encoding="utf-8"))
+    pages = {ROOT / link for link in links}
+    if ROOT / "docs/installation.md" not in pages:
+        raise ValueError("The guide index must link the runtime installation instructions")
+    images = set()
+    for page in pages:
+        for image in re.findall(r"!\[[^\]]*\]\((images/[\w.-]+)\)", page.read_text(encoding="utf-8")):
+            images.add(page.parent / image)
+    return pages | images
+
+
 def package(label, paths, readme, base=ROOT):
     target = ROOT / "dist" / f"Trollheim-API-{label}-{VERSION}.zip"
     target.parent.mkdir(exist_ok=True)
@@ -53,5 +65,5 @@ if __name__ == "__main__":
     developer.extend(kit / "native" / name for name in ("CMakeLists.txt", "TrollheimAPI.cmake", "README.txt", "enabled.txt"))
     tools = [p for p in (ROOT / "tools").iterdir() if p.suffix in {".py", ".lua", ".html"} and p.is_file()]
     package("Runtime", runtime, ROOT / "docs/installation.md")
-    images = [p for p in (ROOT / "docs/images").iterdir() if p.suffix in {".jpg", ".gif", ".png"} and p.is_file()]
-    package("Developer-Kit", [*runtime, ROOT / ".luarc.json", *developer, *tools, *ROOT.glob("docs/**/*.md"), *images], ROOT / "README.md")
+    readme = ROOT / "README.md"
+    package("Developer-Kit", [*runtime, ROOT / ".luarc.json", *developer, *tools, *guide_files(readme)], readme)
