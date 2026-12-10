@@ -9,7 +9,8 @@ void report(const Context& ctx, const Frame& frame) {
     static std::optional<bool> previously_alive;
     static std::optional<QuestSnapshot> previous_quests;
     const bool members_changed = frame.party_changed.value_or(false);
-    if (!frame.player_changed && previously_alive == frame.alive && !members_changed && previous_quests == frame.quests) return;
+    const bool has_deltas = frame.party_deltas && (!frame.party_deltas->joined.empty() || !frame.party_deltas->left.empty());
+    if (!frame.player_changed && previously_alive == frame.alive && !members_changed && !has_deltas && previous_quests == frame.quests) return;
     previously_alive = frame.alive;
     previous_quests = frame.quests;
     std::wstring line = L"[NativePartyReport] ";
@@ -35,13 +36,18 @@ void report(const Context& ctx, const Frame& frame) {
         if (frame.authority) line += *frame.authority ? L", host" : L", client";
     } else line += L"Waiting for the playable gnome";
     if (members_changed) line += L", roster changed (" + std::to_wstring(frame.players.size()) + L")";
+    if (frame.party_deltas) {
+        const bool host = frame.authority.value_or(false);
+        for (const auto& member : frame.party_deltas->joined) line += (host ? L", joined: " : L", roster added: ") + RC::to_wstring(member.name);
+        for (const auto& member : frame.party_deltas->left) line += (host ? L", left: " : L", roster removed: ") + RC::to_wstring(member.name);
+    }
     RC::Output::send(std::wstring_view(line + L"\n"));
 }
 
 class NativePartyReport final : public RC::CppUserModBase {
 public:
     Observer observer{"NativePartyReport", Options{.interval_ms=500, .inventory=true, .party=true, .map=true,
-        .components={"movement"}, .alive=true, .time_of_day=true, .party_changes=true, .quests=true}, report};
+        .components={"movement"}, .alive=true, .time_of_day=true, .quests=true, .party_deltas=true}, report};
     NativePartyReport() {
         ModName = STR("NativePartyReport");
         ModAuthors = STR("Sniccup");

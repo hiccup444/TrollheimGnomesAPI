@@ -42,6 +42,19 @@ std::optional<bool> optional_flag(const Lua& lua) {
     if (value < 0) return {};
     return value != 0;
 }
+void read_members(const Lua& lua, std::vector<PartyMember>& members, std::int64_t count) {
+    members.reserve(static_cast<std::size_t>(count));
+    for (std::int64_t i = 0; i < count; ++i) {
+        if (!lua.is_string()) throw std::invalid_argument("Missing party member name");
+        PartyMember member{std::string(lua.get_string())};
+        if (!lua.is_integer()) throw std::invalid_argument("Missing party member ID");
+        const auto id = lua.get_integer();
+        if (id >= 0) member.id = static_cast<std::int32_t>(id);
+        if (!lua.is_integer()) throw std::invalid_argument("Missing party member local flag");
+        member.is_local = optional_flag(lua);
+        members.push_back(std::move(member));
+    }
+}
 }
 
 namespace trollheim::gameplay {
@@ -56,6 +69,7 @@ Observer::Observer(std::string id, Options opts, Sample sample) : id_(std::move(
         if (key.empty() || key.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ") != std::string::npos)
             throw std::invalid_argument("Invalid player component name");
     }
+    if (opts.party_deltas) opts.party_changes = true;
     options = std::move(opts);
     receive = sample;
     owner = this;
@@ -115,6 +129,7 @@ extern "C" __declspec(dllexport) int TrollheimObserveOptionsV1(lua_State* state)
     lua.set_bool(options.time_of_day);
     lua.set_bool(options.party_changes);
     lua.set_bool(options.quests);
+    if (options.party_deltas) { lua.set_bool(true); return 11; }
     return 10;
 }
 
@@ -126,11 +141,11 @@ extern "C" __declspec(dllexport) int TrollheimObserveFrameV1(lua_State* state) {
         const auto generation = lua.get_integer();
         if (!active(generation)) { lua.set_bool(false); return 1; }
         const auto count = lua.get_stack_size();
-        const auto base = 11 + static_cast<int>(options.components.size())
+        auto base = 11 + static_cast<int>(options.components.size())
             + (options.alive ? 1 : 0) + (options.time_of_day ? 3 : 0) + (options.party_changes ? 1 : 0)
-            + (options.quests ? 6 : 0);
+            + (options.quests ? 6 : 0) + (options.party_deltas ? 2 : 0);
         constexpr int player_fields = 8;
-        if (count < base || (count-base)%player_fields != 0) throw std::invalid_argument("Invalid gameplay frame");
+        if (count < base) throw std::invalid_argument("Invalid gameplay frame");
         Frame f{};
         f.phase = phase_of(lua.get_string());
         f.world_changed = lua.get_bool();
@@ -166,6 +181,20 @@ extern "C" __declspec(dllexport) int TrollheimObserveFrameV1(lua_State* state) {
                 if (!tracked.tag.empty()) f.quests->tracked = std::move(tracked);
             }
         }
+        if (options.party_deltas) {
+            if (!lua.is_integer(1) || !lua.is_integer(2)) throw std::invalid_argument("Missing party delta counts");
+            const auto joined = lua.get_integer(), left = lua.get_integer();
+            const auto limit = (count - base) / 3;
+            if (joined < -1 || left < 0 || left > limit || joined > limit - left || (joined == -1 && left != 0))
+                throw std::invalid_argument("Invalid party delta counts");
+            if (joined >= 0) {
+                base += static_cast<int>(3 * (joined + left));
+                auto& delta = f.party_deltas.emplace();
+                read_members(lua, delta.joined, joined);
+                read_members(lua, delta.left, left);
+            }
+        }
+        if ((count-base)%player_fields != 0) throw std::invalid_argument("Invalid gameplay frame");
         for (const auto& name : options.components) {
             if (auto* component = object(lua)) context.components.emplace(name, component);
         }

@@ -10,6 +10,12 @@ local function flag(value)
     if value == nil then return -1 end
     return value and 1 or 0
 end
+local function appendMembers(args, members)
+    for _, member in ipairs(members) do
+        local i = #args
+        args[i+1], args[i+2], args[i+3] = member.name, member.id or -1, flag(member.isLocal)
+    end
+end
 
 local observers, closed = {}, false
 local function attach(id, generation)
@@ -20,14 +26,14 @@ local function attach(id, generation)
     local path = mods .. id .. "/dlls/main.dll"
     local options = assert(package.loadlib(path, "TrollheimObserveOptionsV1"))
     local deliver = assert(package.loadlib(path, "TrollheimObserveFrameV1"))
-    local ms, pack, party, map, requested, alive, playerIdentity, timeOfDay, partyChanges, quests = options(generation)
+    local ms, pack, party, map, requested, alive, playerIdentity, timeOfDay, partyChanges, quests, partyDeltas = options(generation)
     if ms == false then return end
     assert(ms, pack)
     local names = {}
     for name in requested:gmatch("%S+") do names[#names+1] = name end
     local entry = {generation=generation}
     entry.stop = api.observe({intervalMs=ms, inventory=pack, party=party, map=map, components=names,
-                        alive=alive, timeOfDay=timeOfDay, partyChanges=partyChanges, quests=quests}, function(frame)
+                        alive=alive, timeOfDay=timeOfDay, partyChanges=partyChanges, quests=quests, partyDeltas=partyDeltas}, function(frame)
         if observers[id] ~= entry then return end
         local s, inv = frame.session, frame.inventory
         local args = {s.phase, frame.worldChanged, frame.playerChanged, address(s.world),
@@ -52,6 +58,15 @@ local function attach(id, generation)
             args[#args+1] = flag(tracked and tracked.active)
             args[#args+1] = flag(tracked and tracked.completed)
             args[#args+1] = flag(tracked and tracked.readyForTurnIn)
+        end
+        if partyDeltas then
+            local delta = frame.partyDeltas
+            args[#args+1] = delta and #delta.joined or -1
+            args[#args+1] = delta and #delta.left or 0
+            if delta then
+                appendMembers(args, delta.joined)
+                appendMembers(args, delta.left)
+            end
         end
         for _, name in ipairs(names) do
             args[#args+1] = address(frame.components and frame.components[name])

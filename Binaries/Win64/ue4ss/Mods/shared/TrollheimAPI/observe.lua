@@ -10,22 +10,27 @@ local track = require("TrollheimAPI.core").trackObject
 ---@field inventory? boolean
 ---@field party? boolean
 ---@field partyChanges? boolean
+---@field partyDeltas? boolean Compare player states visible in this machine's complete roster samples. Includes partyChanges.
 ---@field map? boolean
 ---@field components? string[]
 ---@field quests? boolean Include the selected journal quest.
 
 ---@class TrollheimGameplayFrame
----@field session {phase:string, world?:any, controller?:any, pawn?:any}
+---@field session TrollheimSession
 ---@field worldChanged boolean
 ---@field playerChanged boolean
 ---@field authority? boolean
 ---@field alive? boolean
 ---@field timeOfDay? TrollheimTimeOfDay
----@field inventory? {count:integer, weight:number, full:boolean}
----@field players? {name:string, id?:integer, isLocal?:boolean, position?:{X:number,Y:number,Z:number}, uv?:{X:number,Y:number}}[]
+---@field inventory? TrollheimInventorySummary
+---@field players? TrollheimObservedPlayer[]
 ---@field partyChanged? boolean
+---@field partyDeltas? {joined:TrollheimPartyMember[], left:TrollheimPartyMember[]} Absent until two comparable samples exist. Can be present when partyChanged is false.
 ---@field components? table<string, any>
 ---@field quests? TrollheimQuestSnapshot
+
+---@class TrollheimObservedPlayer : TrollheimPartyPlayer
+---@field uv? {X:number, Y:number}
 
 ---@param options TrollheimObserveOptions
 ---@param sample fun(frame:TrollheimGameplayFrame)
@@ -38,7 +43,7 @@ local function observe(options, sample)
     local wantAlive, wantTime = options.alive, options.timeOfDay
     local wantQuests = options.quests
     local wantParty = options.party or wantMap
-    local trackParty = options.partyChanges and require("TrollheimAPI.party_changes")()
+    local trackParty = (options.partyChanges or options.partyDeltas) and require("TrollheimAPI.party_changes")(options.partyDeltas)
     local components = {}
     for _, name in ipairs(options.components or {}) do
         components[name] = assert(api.components[name], "unknown player component: " .. tostring(name))
@@ -76,7 +81,7 @@ local function observe(options, sample)
                 if wantPack then frame.inventory = api.inventory.summary(s.pawn) end
             end
             if trackParty then
-                frame.players, frame.partyChanged = trackParty(s.world)
+                frame.players, frame.partyChanged, frame.partyDeltas = trackParty(s.world)
             elseif wantParty and s.phase == "ready" then
                 frame.players = api.players.list(s.world)
             end

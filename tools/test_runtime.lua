@@ -229,5 +229,31 @@ loop()
 assert(reported)
 ModRef.OnUnload()
 assert(closed==2)
-print("Runtime contract and both example entry points passed.")
+local partySample, partyStopped, notices = nil, false, {}
+api.observe = function(options, sample)
+    assert(options.partyDeltas)
+    partySample = sample
+    return function() partyStopped = true end
+end
+api.hud.notify = function(title, message)
+    assert(title == "Party")
+    notices[#notices+1] = message
+    return true
+end
+dofile("Developer/examples/PartyAlerts/Scripts/main.lua")
+partySample({session={phase="ready"}})
+partySample({session={phase="awaiting_player"}, partyDeltas={joined={{name="Twig",isLocal=false}},left={}}})
+assert(#notices == 0)
+partySample({session={phase="ready"}, authority=true, partyDeltas={
+    joined={{name="Local",isLocal=true},{name="Fern",isLocal=false},{name="Moss",isLocal=false}},
+    left={{name="",isLocal=false}}
+}})
+assert(#notices == 2 and notices[1] == "Fern, Moss joined the world." and notices[2] == "A player left the world.")
+partySample({session={phase="ready"}, authority=false, partyChanged=false, partyDeltas={
+    joined={{name="Moss",isLocal=false}}, left={{name="Fern",isLocal=false}}
+}})
+assert(notices[3] == "Moss appeared on your roster." and notices[4] == "Fern disappeared from your roster.")
+ModRef.OnUnload()
+assert(partyStopped)
+print("Runtime contract and Lua example entry points passed.")
 

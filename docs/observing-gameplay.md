@@ -35,7 +35,7 @@ Start with [NativePartyReport](../Developer/native/party_report.cpp). It logs po
 1. Link your DLL to [Trollheim::Gameplay](cpp.md#link-the-kit-to-your-own-mod).
 2. Keep one `trollheim::gameplay::Observer` in your mod instance. Pass the installed mod folder ID, `Options` and a function taking `const Context&` and `const Frame&`.
 3. Forward UE4SS's Lua-start event to `observer.attach(name, main)` and its Lua-stop event to `observer.detach(name, main)` as in the example. The bundled `TrollheimRuntime` schedules the callbacks.
-4. Call `observer.stop()` before deleting your mod instance. To replace an observer while the runtime is active, stop the old one, construct its replacement, and attach it to the active runtime. Each observer receives frames sampled with its own options. If a worker needs data, copy the frame before handing it off.
+4. Call `observer.stop()` before deleting your mod instance. To replace an observer during play, stop the old one and attach its replacement on the game thread using the active runtime's `main` state. Retain that state only until its matching Lua-stop callback. The replacement receives frames sampled with its own options. If a worker needs data, copy the frame before handing it off.
 
 ```cpp
 using namespace trollheim::gameplay;
@@ -60,6 +60,7 @@ The [public header](../Developer/native/include/trollheim/observe.hpp) defines e
 | `inventory` | Local item count, weight and full flag. Absent until an inventory exists. |
 | `party` | Non-bot players with a display name, optional session-local `id`, optional local ownership flag (`isLocal` in Lua, `is_local` in C++) and position when their pawn is available. |
 | `partyChanges` (C++ `party_changes`) | Includes the party and tells you when the set of replicated player states changes. Works on hosts and guests, including while the local gnome is respawning. |
+| `partyDeltas` (C++ `party_deltas`) | Includes `partyChanges` and identifies player states added to or removed from this machine's observed roster. |
 | `map` | Includes the roster and normalized map coordinates for players with positions on the local player's active map. Coordinates become available once that map is generated. An empty map stack uses the world map. |
 | `components` | Names from the [component list](lua-api.md). Only requested components are looked up on the playable pawn. Missing components are omitted. |
 
@@ -68,6 +69,12 @@ The first sample flags both world and player as changed. A world, controller, pa
 For a roster or map marker, use the ID to distinguish players with the same name. Keep IDs only for the current world. A player can rejoin with a different ID. If the ID is missing or duplicated during replication, the row still has its name and any available position. The local flag identifies every initialized local player, even before their pawn is available. It can be absent while local player states are still loading.
 
 ## Update a party display
+
+With `partyDeltas = true`, read `frame.partyDeltas.joined` and `frame.partyDeltas.left` when `frame.partyDeltas` is present. Each entry contains a copied `name`, optional session `id` and optional `isLocal` flag. Players with the same display name remain separate entries. A departure uses the last complete roster's name and ID. In C++, `frame.party_deltas` is an optional `PartyDeltas` with `joined` and `left` vectors of `PartyMember`.
+
+The first complete roster establishes the baseline. Both lists are empty on later unchanged samples. A world or game-state replacement starts a fresh baseline. Read `partyDeltas` directly on each frame. While a local controller is waiting for its player state, `partyChanged` can report a change before deltas are available. When all local states and array entries are available again, deltas compare against the previous complete roster, even if `partyChanged` is now false.
+
+Use the host's observer for multiplayer join and leave announcements. Guests see the player states that have replicated to their machine. An existing party member whose state arrives late appears in `joined` when the guest first sees them. A member who appears and disappears entirely between samples produces no delta.
 
 Use `partyChanges` to rebuild the rows of a party display on a join or departure. Movement, a name or ID arriving later, and a respawn of the same player state leave membership unchanged. Read positions and labels from the current sample when updating those parts of the display.
 

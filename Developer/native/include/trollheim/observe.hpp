@@ -41,6 +41,14 @@ struct Player {
     std::optional<std::int32_t> id;
     std::optional<bool> is_local;
 };
+struct PartyMember {
+    std::string name;
+    std::optional<std::int32_t> id;
+    std::optional<bool> is_local;
+};
+struct PartyDeltas {
+    std::vector<PartyMember> joined, left;
+};
 
 struct Frame {
     Phase phase;
@@ -52,6 +60,7 @@ struct Frame {
     std::optional<TimeOfDay> time_of_day;
     std::optional<bool> party_changed;
     std::optional<QuestSnapshot> quests;
+    std::optional<PartyDeltas> party_deltas;
 };
 
 struct Options {
@@ -64,6 +73,7 @@ struct Options {
     bool time_of_day = false;
     bool party_changes = false;
     bool quests = false;
+    bool party_deltas = false;
 };
 
 using Sample = void (*)(const Context&, const Frame&);

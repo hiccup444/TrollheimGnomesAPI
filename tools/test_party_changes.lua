@@ -57,7 +57,7 @@ tick()
 assert(not frame.players and frame.partyChanged == nil and scans == 0)
 session.world = room
 tick()
-assert(#frame.players == 1 and frame.partyChanged == true and pins == 1)
+assert(#frame.players == 1 and frame.partyChanged == true and pins == 1 and frame.partyDeltas == nil)
 tick()
 assert(frame.partyChanged == false and pins == 1)
 members = {first,second}
@@ -100,3 +100,71 @@ local before = samples
 stop(); stop(); tick()
 assert(cancellations==1 and registrations==1 and samples==before and scans==12)
 print("Party change snapshots, serial reuse, incomplete replication and travel passed")
+
+local host, one, two = player(20, 5), player(21, 5), player(22, 78)
+host.label, one.label, two.label = "Host", "Moss", "Moss"
+local pc = object(23)
+local statics = classes["/Script/Engine.Default__GameplayStatics"]
+statics.GetNumLocalPlayerControllers = function() return 1 end
+statics.GetPlayerController = function() return pc end
+function CancelDelayedAction(id) assert(id == 2); cancellations = cancellations + 1 end
+local stopDeltas = api.observe({partyDeltas=true}, function(f) frame=f end)
+local function read()
+    local beforeScan = scans
+    tick()
+    assert(scans == beforeScan + 1, "expected one roster scan")
+    return frame.partyDeltas
+end
+room = object(24, {main=true, GameState=gameState(25)})
+session = {phase="awaiting_player", world=room}
+members = {}
+assert(read() == nil and frame.partyChanged)
+members = {host}; assert(read() == nil)
+pc.PlayerState = host; assert(read() == nil)
+local baseline = read()
+assert(#baseline.joined == 0 and #baseline.left == 0)
+members = {host, one, two}
+local joined = read()
+assert(frame.partyChanged and #joined.joined == 2 and #joined.left == 0)
+assert(joined.joined[1].name == "Moss" and joined.joined[2].name == "Moss")
+assert(joined.joined[1].id == nil and joined.joined[2].id == 78 and joined.joined[1].isLocal == false)
+joined.joined[1].name, frame.players[2].name = "changed by caller", "also changed"
+members = {host,two}
+local lost = read()
+assert(#lost.left == 1 and lost.left[1].name == "Moss" and lost.left[1].id == nil)
+members = {host,one,two}; read()
+one.label, one.PlayerId = "Birch", 7
+local renamed = read()
+assert(not frame.partyChanged and #renamed.joined == 0 and #renamed.left == 0)
+frame.players[2].name = "changed again"
+members={host, false, two}; assert(read() == nil)
+members={one, two}; assert(read() == nil)
+members={host, one, one, two}; assert(read() == nil)
+members={host, one, two}
+session.pawn, session.phase = object(26), "ready"
+local restored = read()
+assert(#restored.joined == 0 and #restored.left == 0)
+local replacement = player(21,7)
+replacement.label = "Birch"
+members={host,replacement,two}
+local replaced = read()
+assert(#replaced.joined==1 and #replaced.left==1 and replaced.joined[1].name=="Birch")
+assert(replaced.left[1].name=="Birch" and replaced.left[1].id==7 and replaced.left[1].isLocal==false)
+members={host}; local both = read()
+assert(#both.joined==0 and #both.left==2 and both.left[2].id==78)
+room.GameState = gameState(25)
+members={host,two}; assert(read()==nil)
+local fresh=read(); assert(#fresh.joined==0 and #fresh.left==0)
+local late=player(28, 22)
+late.label="Late"
+pc.PlayerState=nil
+members={host,two,late}; assert(read()==nil and frame.partyChanged)
+pc.PlayerState=host
+local catchesUp=read()
+assert(not frame.partyChanged and #catchesUp.joined==1 and catchesUp.joined[1].name=="Late")
+session.world = object(24,{main=true,GameState=gameState(27)})
+members={host}; assert(read()==nil and frame.worldChanged)
+session.world=menu; tick(); assert(frame.partyDeltas==nil)
+stopDeltas()
+assert(registrations==2 and cancellations==2)
+print("Party deltas preserve identity, metadata, local readiness and snapshot ownership")

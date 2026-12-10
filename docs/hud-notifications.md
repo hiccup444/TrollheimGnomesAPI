@@ -28,4 +28,6 @@ bool submitted = hud.notify("Camp Journal", "Your camp checkpoint has been saved
 
 The game-thread call returns `false` and fills `reason` on failure. [NativeEventLogger](../Developer/native/event_logger.cpp) includes the lifecycle wiring and handles a failed notification. To try it, install the Runtime ZIP, copy [NativeEventLogger](../Developer/examples/NativeEventLogger) into `ue4ss/Mods`, enter a world and finish a craft. The HUD displays **Event Logger** followed by **A craft has finished.**
 
+Copy [PartyAlerts](../Developer/examples/PartyAlerts) into `ue4ss/Mods` for a working party notification. The host sees when a player joins or leaves. Guests see when someone appears on or disappears from their own roster. A guest can receive roster entries for people who were already playing when they connected. The initial roster is quiet.
+
 [Guide contents](../README.md)
