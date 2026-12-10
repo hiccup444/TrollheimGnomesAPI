@@ -11,6 +11,7 @@ using Lua = RC::LuaMadeSimple::Lua;
 std::recursive_mutex gate;
 const Subscriptions* owner{};
 Callbacks callbacks{};
+std::int64_t sequence{}, active_generation{};
 }
 
 namespace trollheim::events {
@@ -27,26 +28,33 @@ Subscriptions::Subscriptions(std::string id, Callbacks handlers) : id_(std::move
 Subscriptions::~Subscriptions() { stop(); }
 void Subscriptions::stop() {
     std::lock_guard lock(gate);
-    if (owner == this) { owner = nullptr; callbacks = {}; }
+    if (owner == this) { owner = nullptr; callbacks = {}; active_generation = 0; }
 }
 void Subscriptions::attach(RC::CStringView name, Lua& main) const {
-    if (RC::StringViewType(name.data, name.size) == STR("TrollheimRuntime"))
-        main.execute_string("TrollheimNativeEvents = TrollheimNativeEvents or {}; TrollheimNativeEvents['" + id_ + "'] = true");
+    if (RC::StringViewType(name.data, name.size) != STR("TrollheimRuntime")) return;
+    std::lock_guard lock(gate);
+    if (owner != this) return;
+    active_generation = ++sequence;
+    main.execute_string("TrollheimNativeEvents = TrollheimNativeEvents or {}; TrollheimNativeEvents['"
+        + id_ + "'] = " + std::to_string(active_generation));
 }
 }
 
 extern "C" __declspec(dllexport) int TrollheimEventOptionsV1(lua_State* state) {
     Lua lua(state);
     std::lock_guard lock(gate);
-    lua.set_bool(callbacks.crafted != nullptr);
-    lua.set_bool(callbacks.inventory_changed != nullptr);
+    const bool active = owner && lua.is_integer() && lua.get_integer() == active_generation && active_generation != 0;
+    lua.set_bool(active && callbacks.crafted != nullptr);
+    lua.set_bool(active && callbacks.inventory_changed != nullptr);
     return 2;
 }
 extern "C" __declspec(dllexport) int TrollheimEventDeliverV1(lua_State* state) {
     Lua lua(state);
     std::lock_guard lock(gate);
     try {
-        if (!owner) { lua.set_bool(false); return 1; }
+        if (!lua.is_integer()) throw std::invalid_argument("Missing gameplay event owner generation");
+        const auto generation = lua.get_integer();
+        if (!owner || generation != active_generation || !generation) { lua.set_bool(false); return 1; }
         const auto kind = lua.get_string();
         const auto callback = kind == "crafted" ? callbacks.crafted :
             kind == "inventoryChanged" ? callbacks.inventory_changed : nullptr;
@@ -55,7 +63,7 @@ extern "C" __declspec(dllexport) int TrollheimEventDeliverV1(lua_State* state) {
         auto* component = reinterpret_cast<RC::Unreal::UObject*>(static_cast<std::uintptr_t>(lua.get_integer()));
         if (!actor || !component) throw std::invalid_argument("Missing event context");
         callback(actor, component);
-        lua.set_bool(owner != nullptr);
+        lua.set_bool(owner && generation == active_generation);
         return 1;
     } catch (const std::exception& e) {
         lua.set_nil(); lua.set_string(e.what());

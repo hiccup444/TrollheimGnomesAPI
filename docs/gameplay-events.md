@@ -1,6 +1,6 @@
 # Gameplay events
 
-Use `api.events` when a mod should react to a completed craft or refresh its display after the local backpack changes. Register at mod startup, including from the title screen. A subscription waits for the game's definitions, follows them across travel, and returns a stop function you can call before or after it starts delivering. If the bridge is missing or a loaded definition has an incompatible signature, registration returns `nil, reason`. A failure discovered after registration appears in `UE4SS.log`.
+Use `api.events` to react to a completed craft or refresh a display after the local backpack changes. Register at mod startup, including from the title screen. Subscriptions follow the player into a world and across travel. A successful registration returns a stop function. If registration fails, for example when the crafting helper is missing, it returns `nil, reason`. Errors discovered later appear in `UE4SS.log`.
 
 ## Lua
 
@@ -19,11 +19,11 @@ ModRef.OnUnload = function() scope:close() end
 | Subscription | Callback arguments | Delivery |
 | --- | --- | --- |
 | `api.events.onCrafted(callback)` | Station actor, crafting component | One callback for each completion observed on this machine whose component still exists. `api.crafting.onCrafted` uses the same listener. |
-| `api.events.onInventoryChanged(callback)` | Local playable pawn, backpack inventory component | One callback when the gnome's encumbrance manager receives one or more backpack index notifications in the same batch. This includes slot changes that leave the total weight unchanged. |
+| `api.events.onInventoryChanged(callback)` | Local playable pawn, backpack inventory component | One callback when the local backpack's inventory revision changes. This works for the host and for updates a guest receives from the server. It includes stack edits and slot moves that leave the total weight unchanged. |
 
-Read the starting inventory when the player becomes ready. The inventory callback reports later changes to the current backpack. For a HUD, read the fields you need inside the callback. A batch can contain several operations, so the values you read describe the current inventory. If a player only opens a chest, its contents belong to a separate inventory.
+Read the starting inventory when the player becomes ready. The listener records the first revision of each new backpack, including after respawn, and reports later changes. While subscribed, it checks one revision value every 250 ms. Listeners in the same Lua state share this check. Several edits between checks produce one callback. Read any fields your HUD needs inside that callback. Chests and other players' inventories have their own revisions.
 
-The runtime drains up to 64 entries per subscription every 50 ms on the game thread. Craft completions each have their own entry. Repeated index changes to the same inventory share one entry until that subscriber reads it. The runtime skips destroyed objects and discards notifications for a previous backpack. If a subscriber accumulates over 1,024 pending entries or throws an error, the runtime stops it and records the reason in `UE4SS.log`. Other subscribers continue.
+Both callbacks run on the game thread. For crafting, the runtime delivers up to 64 queued completions per subscription every 50 ms and skips components that have been destroyed. If a crafting subscriber accumulates over 1,024 pending completions, or either callback throws an error, the runtime stops that subscriber and logs the reason. Other subscribers continue.
 
 ## C++
 

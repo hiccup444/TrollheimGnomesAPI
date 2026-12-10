@@ -1,13 +1,10 @@
 #include <LuaMadeSimple/LuaMadeSimple.hpp>
 #include <Unreal/Hooks.hpp>
 #include <Unreal/UObject.hpp>
-#include <Unreal/CoreUObject/UObject/Class.hpp>
-#include <Unreal/CoreUObject/UObject/UnrealType.hpp>
 #include <Helpers/String.hpp>
 #include <String/StringType.hpp>
 #include <windows.h>
 #include <cstdint>
-#include <cstddef>
 #include "craft_queue.hpp"
 #include <map>
 #include <memory>
@@ -21,7 +18,6 @@ using Lua = LuaMadeSimple::Lua;
 using trollheim::craft::Stream;
 struct Subscription {
     UFunction* function;
-    const FObjectPropertyBase* parameter;
     std::shared_ptr<Stream> stream;
 };
 std::mutex subscriptions_mutex;
@@ -40,13 +36,8 @@ int call(lua_State* state, Function fn) {
     }
 }
 
-int subscribe(Lua& lua, UFunction* function, const FObjectPropertyBase* parameter) {
+int subscribe(Lua& lua, UFunction* function) {
     if (!function) throw std::invalid_argument("Missing notification function");
-    const int offset = parameter ? parameter->GetOffset_Internal() : 0;
-    if (parameter && (offset < 0 || parameter->GetElementSize() != sizeof(void*) ||
-        offset > static_cast<int>(function->GetParmsSize()) - static_cast<int>(sizeof(void*)))) {
-        throw std::runtime_error("Inventory notification parameter is outside the reflected argument buffer");
-    }
     // UE4SS can retire the callback after the subscribing Lua state closes.
     HMODULE module{};
     if (!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_PIN,
@@ -54,12 +45,12 @@ int subscribe(Lua& lua, UFunction* function, const FObjectPropertyBase* paramete
     std::lock_guard lock(subscriptions_mutex);
     std::shared_ptr<Stream> stream;
     for (const auto& [id, sub] : subscriptions) {
-        if (sub.function == function && sub.parameter == parameter) { stream = sub.stream; break; }
+        if (sub.function == function) { stream = sub.stream; break; }
     }
     const bool first = !stream;
-    if (first) stream = std::make_shared<Stream>(parameter != nullptr);
+    if (first) stream = std::make_shared<Stream>();
     const auto id = next_id++;
-    subscriptions.emplace(id, Subscription{function, parameter, stream});
+    subscriptions.emplace(id, Subscription{function, stream});
     try {
         {
             std::lock_guard queue_lock(stream->mutex);
@@ -67,15 +58,10 @@ int subscribe(Lua& lua, UFunction* function, const FObjectPropertyBase* paramete
         }
         if (first) {
             stream->hook = Hook::RegisterProcessEventPreCallback(
-                [function, parameter, offset, stream](auto&, UObject* context, UFunction* called, void* values) {
-                    if (called != function) return;
-                    auto* subject = context;
-                    if (parameter) {
-                        if (!values) return;
-                        subject = parameter->GetObjectPropertyValue(static_cast<const std::byte*>(values) + offset);
-                    }
-                    if (subject) stream->publish({to_string(subject->GetPathName()), reinterpret_cast<std::uintptr_t>(subject)});
-                }, {false, true, STR("TrollheimAPI"), parameter ? STR("InventoryChanged") : STR("CraftCompleted")});
+                [function, stream](auto&, UObject* context, UFunction* called, void*) {
+                    if (called == function && context)
+                        stream->publish({to_string(context->GetPathName()), reinterpret_cast<std::uintptr_t>(context)});
+                }, {false, true, STR("TrollheimAPI"), STR("CraftCompleted")});
             if (!stream->hook || stream->hook == UINT64_MAX) throw std::runtime_error("Cannot install gameplay event listener");
         }
     } catch (...) {
@@ -91,16 +77,7 @@ int subscribe(Lua& lua, UFunction* function, const FObjectPropertyBase* paramete
 
 extern "C" __declspec(dllexport) int Subscribe(lua_State* state) {
     return call(state, [](Lua& lua) {
-        return subscribe(lua, reinterpret_cast<UFunction*>(lua.get_integer()), nullptr);
-    });
-}
-
-extern "C" __declspec(dllexport) int SubscribeInventory(lua_State* state) {
-    return call(state, [](Lua& lua) {
-        auto* function = reinterpret_cast<UFunction*>(lua.get_integer());
-        auto* property = reinterpret_cast<const FObjectPropertyBase*>(lua.get_integer());
-        if (!property) throw std::invalid_argument("Missing inventory parameter");
-        return subscribe(lua, function, property);
+        return subscribe(lua, reinterpret_cast<UFunction*>(lua.get_integer()));
     });
 }
 
@@ -118,7 +95,7 @@ extern "C" __declspec(dllexport) int NextEvent(lua_State* state) {
         auto& event = inbox.events.front();
         lua.set_string(event->component_path);
         lua.set_integer(event->identity);
-        inbox.discard_front();
+        inbox.events.pop_front();
         return 2;
     });
 }
