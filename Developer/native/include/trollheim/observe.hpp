@@ -19,7 +19,13 @@ struct Context {
 struct Inventory { std::int64_t count, weight; bool full; };
 struct Position { double x, y, z; };
 struct MapPoint { double x, y; };
-struct Player { std::string name; std::optional<Position> position; std::optional<MapPoint> uv; };
+struct Player {
+    std::string name;
+    std::optional<Position> position;
+    std::optional<MapPoint> uv;
+    std::optional<std::int32_t> id;
+    std::optional<bool> is_local;
+};
 
 struct Frame {
     Phase phase;
@@ -27,6 +33,7 @@ struct Frame {
     std::optional<bool> authority;
     std::optional<Inventory> inventory;
     std::vector<Player> players;
+    std::optional<bool> alive;
 };
 
 struct Options {
@@ -35,6 +42,7 @@ struct Options {
     bool party = false;
     bool map = false;
     std::vector<std::string> components;
+    bool alive = false;
 };
 
 using Sample = void (*)(const Context&, const Frame&);

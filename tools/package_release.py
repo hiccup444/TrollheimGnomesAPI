@@ -24,13 +24,20 @@ def package(label, paths, readme, base=ROOT):
 
 
 if __name__ == "__main__":
-    runtime = [*ROOT.glob("Binaries/**/*.lua"), *ROOT.glob("Binaries/**/enabled.txt"), *ROOT.glob("Binaries/**/MenuInput.dll"), ROOT / "Binaries/Win64/ue4ss/Mods/TrollheimRuntime/dlls/CraftEvents.dll"]
+    mods = ROOT / "Binaries/Win64/ue4ss/Mods"
+    runtime = [
+        *mods.rglob("*.lua"),
+        *mods.rglob("enabled.txt"),
+        mods / "TrollheimModSettings/Scripts/MenuInput.dll",
+        mods / "TrollheimRuntime/Scripts/CraftEvents.dll",
+        mods / "TrollheimRuntime/Scripts/WorldData.dll",
+    ]
     kit = ROOT / "Developer"
     developer = [kit / name for name in ("API.txt", "reference.json", "Reference.html")]
     for pattern in ("examples/**/main.lua", "examples/**/enabled.txt", "examples/*/dlls/main.dll", "editor/*.lua",
-                    "native/include/**/*.hpp", "native/tests/*.cpp"):
+                    "native/include/**/*.hpp", "native/tests/*.cpp", "native/*.cpp", "native/*.hpp"):
         developer.extend(kit.glob(pattern))
-    developer.extend(kit / "native" / name for name in ("CMakeLists.txt", "example.cpp", "menu_input.cpp", "craft_events.cpp", "craft_queue.hpp", "settings_adapter.cpp", "trail_settings.cpp", "trail_mod.cpp", "observe_adapter.cpp", "party_report.cpp", "README.txt", "enabled.txt"))
-    tools = [p for p in (ROOT / "tools").iterdir() if p.is_file()]
+    developer.extend(kit / "native" / name for name in ("CMakeLists.txt", "README.txt", "enabled.txt"))
+    tools = [p for p in (ROOT / "tools").iterdir() if p.suffix in {".py", ".lua", ".html"} and p.is_file()]
     package("Runtime", runtime, ROOT / "docs/installation.md")
     package("Developer-Kit", [*runtime, ROOT / ".luarc.json", *developer, *tools, *ROOT.glob("docs/**/*.md"), *ROOT.glob("docs/images/*.png"), *ROOT.glob("docs/images/*.gif")], ROOT / "README.md")

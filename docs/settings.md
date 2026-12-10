@@ -28,6 +28,8 @@ local prefs = api.settings.register("TrailMarkers", {
         step = 25, default = 100, suffix = " m", order = 4
     }
 }, {label = "Trail Markers"})
+
+ModRef.OnUnload = function() prefs:unregister() end
 ```
 
 Read `prefs:get("Visible")` before drawing markers and `prefs:get("Scale")` when updating their size. Reading at the point of use picks up menu edits while the game is running.

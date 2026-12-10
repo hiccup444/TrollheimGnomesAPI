@@ -30,7 +30,7 @@ local api = {
     players = {list=function(w)
         assert(w == world)
         reads.party = reads.party + 1
-        return {{name="Local", position={X=0,Y=1,Z=2}}, {name="Remote"}}
+        return {{name="Local", position={X=0,Y=1,Z=2}, id=0, isLocal=true}, {name="Remote", isLocal=false}}
     end},
     map = {manager=function(w, c)
         assert(w == world and c == controller)
@@ -85,13 +85,17 @@ assert(cancelled[1])
 
 -- Exercise the complete Lua side of the native host with a simulated DLL.
 package.loaded.TrollheimAPI = api
+api.worldData = {native=function() end}
 ModRef = {}
 TrollheimNativeObservers = {PartyTest=true}
-local args, accept = {}, true
+local args, accept, requestAlive = {}, true, false
 package.loadlib = function(path, name)
     assert(path:match("/PartyTest/dlls/main.dll$"))
     if name == "TrollheimObserveOptionsV1" then
-        return function() return 500, true, false, true, "movement" end
+        return function()
+            if requestAlive then return 500, true, false, true, "movement", true, true end
+            return 500, true, false, true, "movement"
+        end
     end
     assert(name == "TrollheimObserveFrameV1")
     return function(...) args = table.pack(...); return accept end
@@ -121,6 +125,34 @@ callbacks[4]()
 callbacks[3]()
 assert(cancelled[4] and not cancelled[3] and steady == 1)
 stopSteady()
+
+local dead, checks = false, 0
+function pawn:GetIsDead()
+    checks = checks + 1
+    return dead
+end
+session = {world=world, controller=controller, pawn=pawn, phase="ready"}
+local stopDefault = api.observe({}, function(f) assert(f.alive == nil) end)
+callbacks[5]()
+stopDefault()
+assert(checks == 0)
+
+accept, requestAlive = true, true
+dofile(base .. "TrollheimRuntime/Scripts/main.lua")
+callbacks[6]()
+assert(args.n == 29 and args[12] == 1 and args[13] == 4 and args[14] == "Local")
+assert(args[20] == 0 and args[21] == 1 and args[22] == "Remote" and args[28] == -1 and args[29] == 0)
+dead = true
+callbacks[6]()
+assert(args[12] == 0 and not args[3])
+dead = false
+callbacks[6]()
+assert(args[12] == 1 and not args[3] and checks == 3)
+session = {phase="awaiting_world"}
+callbacks[6]()
+assert(args.n == 13 and args[12] == -1 and args[13] == 0 and checks == 3)
+ModRef.OnUnload()
+assert(cancelled[6])
 
 local order, scope = {}, api.scope()
 scope:defer(function() table.insert(order, 1) end)

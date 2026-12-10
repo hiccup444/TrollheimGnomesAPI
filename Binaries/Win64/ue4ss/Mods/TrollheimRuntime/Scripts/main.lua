@@ -1,4 +1,5 @@
 local api = require("TrollheimAPI")
+TrollheimWorldDataV1 = api.worldData.native
 local scope = api.scope()
 local source = debug.getinfo(1, "S").source:gsub("\\", "/")
 local mods = assert(source:match("^@(.*/)TrollheimRuntime/Scripts/main%.lua$"))
@@ -9,16 +10,17 @@ local function attach(id)
     local path = mods .. id .. "/dlls/main.dll"
     local options = assert(package.loadlib(path, "TrollheimObserveOptionsV1"))
     local deliver = assert(package.loadlib(path, "TrollheimObserveFrameV1"))
-    local ms, pack, party, map, requested = options()
+    local ms, pack, party, map, requested, alive, playerIdentity = options()
     assert(ms, pack)
     local names = {}
     for name in requested:gmatch("%S+") do names[#names+1] = name end
     local stop
-    stop = api.observe({intervalMs=ms, inventory=pack, party=party, map=map, components=names}, function(frame)
+    stop = api.observe({intervalMs=ms, inventory=pack, party=party, map=map, components=names, alive=alive}, function(frame)
         local s, inv = frame.session, frame.inventory
         local args = {s.phase, frame.worldChanged, frame.playerChanged, address(s.world),
             address(s.controller), address(s.pawn), frame.authority == nil and -1 or (frame.authority and 1 or 0),
             inv ~= nil, inv and inv.count or 0, inv and inv.weight or 0, inv and inv.full or false}
+        if alive then args[#args+1] = frame.alive == nil and -1 or (frame.alive and 1 or 0) end
         for _, name in ipairs(names) do
             args[#args+1] = address(frame.components and frame.components[name])
         end
@@ -27,6 +29,10 @@ local function attach(id)
             local i = #args
             args[i+1], args[i+2], args[i+3], args[i+4] = player.name, p and p.X or false, p and p.Y or false, p and p.Z or false
             args[i+5], args[i+6] = uv and uv.X or false, uv and uv.Y or false
+            if playerIdentity then
+                args[i+7] = player.id or -1
+                args[i+8] = player.isLocal == nil and -1 or (player.isLocal and 1 or 0)
+            end
         end
         local ok, reason = deliver(table.unpack(args))
         if ok == false then stop() else assert(ok, reason) end
@@ -37,5 +43,8 @@ end
 for id in pairs(TrollheimNativeObservers or {}) do
     local ok, reason = pcall(attach, id)
     if not ok then print("[TrollheimRuntime] " .. id .. ": " .. tostring(reason) .. "\n") end
+end
+if TrollheimNativeEvents then
+    require("TrollheimAPI.native_events")(api, scope, mods, TrollheimNativeEvents)
 end
 ModRef.OnUnload = function() scope:close() end

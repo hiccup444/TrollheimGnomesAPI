@@ -10,7 +10,8 @@ The table lists helpers supplied by the Trollheim kit. UE4SS also exposes engine
 | Inspect host authority | Observer or game state | Optional authority flag on a ready frame |
 | Register settings and receive player edits | Schema and settings handle | `SettingsMod`, native page declarations and typed callbacks |
 | Read another mod's schema or write a validated settings batch in code | `api.settings.list/describe/read/write` | Registration and incoming values only |
-| Receive craft events with their station and component | `api.crafting.onCrafted` | Filter UE4SS ProcessEvent for `CraftingComponent:OnItemCrafted`. [Runtime listener](../Developer/native/craft_events.cpp) |
+| Receive completed crafts and local backpack changes | `api.events.onCrafted`, `onInventoryChanged` | `events::Subscriptions` with typed callbacks. [Gameplay events](gameplay-events.md) |
+| Store data with the host's world and restore a saved revision | `api.worldData.open` with Lua values or JSON | `world_data::Client` with JSON values. [World data](world-data.md) |
 | Find assets, arbitrary actor components or world subsystems | `resolve`, `assets.blueprintClass`, `component`, `worldSubsystem` | Generated names and UE4SS reflection |
 | Inspect station crafting, building mode, quest progress, Revel or time of day | Domain-specific helpers, including host-only clock pause | Generated names and UE4SS reflection |
 | Own timers and hooks across travel | `scope`, hook cancellation and player-ready cleanup | Observer lifetime and `stop()`. Own other UE4SS subscriptions in your mod. |

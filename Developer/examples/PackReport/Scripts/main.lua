@@ -2,6 +2,7 @@ local api = require("TrollheimAPI")
 local settings = api.settings.register("PackReport", {
     ShowParty = {kind = "boolean", default = true}
 })
+ModRef.OnUnload = function() settings:unregister() end
 
 -- F7 prints a read-only snapshot of the local character and party.
 RegisterKeyBind(Key.F7, function()
@@ -20,9 +21,11 @@ RegisterKeyBind(Key.F7, function()
         end
         if not settings:get("ShowParty") then return end
         for _, player in ipairs(api.players.list(session.world)) do
-            local uv = player.position and api.map.project(session.world, player.position)
+            local uv = player.position and api.map.project(session.world, player.position, session.controller)
             local where = uv and string.format("%.3f, %.3f", uv.X, uv.Y) or "unavailable"
-            print(string.format("[PackReport] %s | map UV %s\n", player.name, where))
+            local id = player.id and (" #" .. player.id) or ""
+            local localPlayer = player.isLocal and " (local)" or ""
+            print(string.format("[PackReport] %s%s%s | map UV %s\n", player.name, id, localPlayer, where))
         end
     end)
 end)

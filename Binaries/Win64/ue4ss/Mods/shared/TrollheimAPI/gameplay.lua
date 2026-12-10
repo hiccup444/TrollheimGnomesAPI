@@ -52,61 +52,9 @@ function API.crafting.process(station)
     if component then return live(component.CraftingProcess) end
 end
 
--- The crafting component is the receiver of the game's notification.
+-- Keep the crafting helper and the events module on the same subscription.
 function API.crafting.onCrafted(callback)
-    assert(type(callback) == "function", "expected a crafting callback")
-    local path = "/Script/Angelscript.CraftingComponent:OnItemCrafted"
-    local completion = API.resolve(path)
-    if not completion then return nil, "Craft completion is unavailable" end
-    local source = debug.getinfo(1, "S").source:gsub("\\", "/")
-    local mods = assert(source:match("^@(.*/)[^/]+/TrollheimAPI/gameplay%.lua$"))
-    local dll = mods .. "TrollheimRuntime/dlls/CraftEvents.dll"
-    local subscribe, err = package.loadlib(dll, "Subscribe")
-    if not subscribe then
-        -- Use the UE4SS hook if the completion function supports it.
-        local stop, reason = API.hook(path, function(context)
-            local component = live(context:get())
-            local station = component and live(component:GetOwner())
-            if station then callback(station, component) end
-        end)
-        return stop, not stop and (tostring(err) .. ": " .. tostring(reason)) or nil
-    end
-    local pop, popError = package.loadlib(dll, "NextEvent")
-    local close, closeError = package.loadlib(dll, "Unsubscribe")
-    if not (pop and close) then return nil, popError or closeError end
-    local id, reason = subscribe(completion:GetAddress())
-    if not id then return nil, reason end
-    local function release(lease)
-        if lease.id then close(lease.id); lease.id = nil end
-    end
-    local lease = setmetatable({id=id}, {__gc=release})
-    local timer
-    local function stop()
-        release(lease)
-        if timer then CancelDelayedAction(timer); timer = nil end
-    end
-    local function drain()
-        for _=1,64 do
-            if not lease.id then return end
-            local name, identity = pop(lease.id)
-            if not name then assert(not identity, identity); return end
-            local component = API.resolve(name)
-            if component and component:GetAddress() == identity then
-                local station = live(component:GetOwner())
-                if station then callback(station, component) end
-            end
-        end
-    end
-    local ok, handle = pcall(LoopInGameThreadWithDelay, 50, function()
-        local delivered, message = pcall(drain)
-        if not delivered then
-            stop()
-            print("[TrollheimAPI] Craft subscriber stopped: " .. tostring(message) .. "\n")
-        end
-    end)
-    if not ok then release(lease); return nil, tostring(handle) end
-    timer = handle
-    return stop
+    return require("TrollheimAPI.events").onCrafted(callback)
 end
 
 API.construction = {}
@@ -129,10 +77,27 @@ function API.players.list(world)
     if not live(world) then return result end
     local state = live(world.GameState)
     if not state then return result end
+    local statics = core.definition("/Script/Engine.Default__GameplayStatics")
+    local count = statics and statics:GetNumLocalPlayerControllers(world) or 0
+    local locals, complete = {}, count > 0
+    for i = 0, count - 1 do
+        local controller = live(statics:GetPlayerController(world, i))
+        local player = controller and live(controller.PlayerState)
+        if player then locals[player:GetAddress()] = true else complete = false end
+    end
+    local ids = {}
     state.PlayerArray:ForEach(function(_, entry)
         local player = live(entry:get())
         if player and not player.bIsABot then
             local row = { name = player:GetPlayerName():ToString() }
+            if locals[player:GetAddress()] then row.isLocal = true
+            elseif complete then row.isLocal = false end
+            local id = player.PlayerId
+            if math.type(id) == "integer" and id >= 0 then
+                -- Duplicate IDs during replication cannot identify either row.
+                if ids[id] then ids[id].id = nil
+                else row.id = id; ids[id] = row end
+            end
             local pawn = live(player:GetPawn())
             if pawn then
                 local position = pawn:K2_GetActorLocation()

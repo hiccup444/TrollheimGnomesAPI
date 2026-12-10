@@ -74,4 +74,4 @@ local function sameObject(previous, current)
     return live(previous) ~= nil and previous:GetAddress() == current:GetAddress()
 end
 
-return {api=API, live=live, sameObject=sameObject}
+return {api=API, live=live, definition=definition, sameObject=sameObject}

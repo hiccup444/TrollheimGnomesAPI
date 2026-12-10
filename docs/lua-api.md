@@ -39,14 +39,18 @@ Subscribe with `local stop, reason = api.crafting.onCrafted(function(station, co
 
 ```lua
 for _, player in ipairs(api.players.list(session.world)) do
-    local uv = player.position and api.map.project(session.world, player.position)
+    local uv = player.position and api.map.project(session.world, player.position, session.controller)
     if uv then
         print(string.format("%s: %.3f, %.3f\n", player.name, uv.X, uv.Y))
     end
 end
 ```
 
-The roster includes the local player. A remote player can stay on the roster while your client has no position for them. Positions are copied `{X, Y, Z}` values. Display names can repeat. `api.map.manager(world)` and `api.map.project(world, location)` use the world's default map. Pass the player's controller as the last argument to either call to follow their active map. An empty map stack falls back to the world map. Projection returns `nil` while the selected map is generating.
+Use `player.id` to track a roster row across samples in the same world. Two players can share a display name. The ID can be absent while joining or if two states report the same ID. Clear cached IDs on world changes. A reconnect can assign a new ID.
+
+`player.isLocal` is true for players on this machine, false for remote players and nil while local ownership is unknown. A player can stay on the roster while their pawn is out of range. In that case `position` is absent. Available positions are copied `{X, Y, Z}` values.
+
+`api.map.manager(world)` and `api.map.project(world, location)` use the world's default map. Pass the player's controller as the last argument to either call to follow their active map. An empty map stack falls back to the world map. Projection returns `nil` while the selected map is generating.
 
 Use `api.time.subsystem(world)` or `api.revel.subsystem(world)` to get those subsystems. On the host, `api.time.setPaused(world, true)` pauses the shared day clock and `false` resumes it. Check the returned `ok, reason` when calling it from a mod that can also run on clients.
 

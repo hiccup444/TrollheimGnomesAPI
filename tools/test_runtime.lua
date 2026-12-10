@@ -46,20 +46,38 @@ local gnomeClass = object()
 defs["/Script/Angelscript.SprygGnomePlayer"] = gnomeClass
 function pawn:IsA(c) return c == gnomeClass end
 local pc = object({K2_GetPawn=function() return pawn end})
+local localControllers = {pc}
 defs["/Script/Engine.Default__GameplayStatics"] = object({GetPlayerController=function(_,w,i)
-    assert(w == current and i == 0); return pc end})
-local function player(name, p, bot)
-    return object({bIsABot=bot,GetPawn=function() return p end,
+    assert(w == current); return localControllers[i+1] end,
+    GetNumLocalPlayerControllers=function() return #localControllers end})
+local function player(address, id, name, p, bot)
+    return object({id=address, PlayerId=id,bIsABot=bot,GetPawn=function() return p end,
       GetPlayerName=function() return {ToString=function() return name end} end})
 end
+local localPlayer = player(101,257,"Fern",pawn,false)
+local remote = player(102,258,"Fern",missing,false)
+local bot = player(103,259,"Bot",pawn,true)
+pc.PlayerState = localPlayer
 state.PlayerArray = {ForEach=function(_, cb)
-    for i,v in ipairs({player("Fern",pawn,false),player("Ash",missing,false),player("Bot",pawn,true)}) do
+    for i,v in ipairs({localPlayer,remote,bot}) do
         cb(i, {get=function() return v end})
     end
 end}
 current=object({id=1, GameState=state}); loop(); loop()
 local roster=api.players.list(current)
 assert(#roster == 2 and roster[1].position.X == 100 and not roster[2].position)
+assert(roster[1].name == roster[2].name and roster[1].id == 257 and roster[2].id == 258)
+assert(roster[1].isLocal == true and roster[2].isLocal == false)
+remote.PlayerId = 257
+roster = api.players.list(current)
+assert(roster[1].id == nil and roster[2].id == nil)
+remote.PlayerId = -1
+localControllers[2] = object({PlayerState=missing})
+roster = api.players.list(current)
+assert(roster[1].isLocal == true and roster[2].isLocal == nil and roster[2].id == nil)
+localControllers[2].PlayerState = remote
+assert(api.players.list(current)[2].isLocal == true)
+localControllers[2], remote.PlayerId = nil, 258
 location.X = 900; assert(roster[1].position.X == 100)
 state.MapManager=object({IsGenerated=function() return true end,
     GetUVPositionFromWorldLocation=function(_,loc) return {X=loc.X/1000,Y=loc.Y/1000} end})
@@ -70,10 +88,10 @@ local stack = object({GetTopMap=function() return top end})
 local mapUser = "/Script/OLWorldMap.OL_MapUserComponent"
 defs[mapUser] = object()
 pc.GetWorld = function() return current end
-pc.PlayerState = object({GetComponentByClass=function(_, class)
+pc.PlayerState.GetComponentByClass = function(_, class)
     assert(class == defs[mapUser])
     return stack
-end})
+end
 assert(api.map.project(current, location, pc).Y == .75)
 top.IsGenerated = function() return false end
 assert(api.map.project(current, location, pc) == nil)
@@ -135,19 +153,15 @@ assert(api.assets.blueprintClass(asset)==defs[asset.."_C"])
 dofile("Developer/examples/PackReport/Scripts/main.lua")
 keys[Key.F7]();scheduled()
 current=object({id=2,GameState=state});keys[Key.F7]();scheduled()
+assert(api.settings.read("PackReport","ShowParty") == true)
+ModRef.OnUnload()
+assert(api.settings.describe("PackReport") == nil)
 package.loadlib = function() return nil, "fixture without native bridge" end
-dofile("Developer/examples/CraftObserver/Scripts/main.lua");loop()
-assert(registered and registered[1] == fn)
+local unavailable, reason = api.crafting.onCrafted(function() end)
+assert(not unavailable and reason == "fixture without native bridge" and not registered)
 local reported = false
 local station = object({GetFullName = function() reported = true; return "TestStation" end})
 local crafting = object({GetOwner = function() return station end})
-local context = {get = function() return crafting end}
-registered[2](context)
-assert(reported)
-reported = false
-station.expired = true
-registered[2](context)
-assert(not reported)
 local queue, closed = {}, 0
 defs[fn].id = 15
 crafting.id, station.expired = 22, false
@@ -162,7 +176,7 @@ local exports = {
     Unsubscribe=function(id) assert(id == 3); closed=closed+1 end
 }
 package.loadlib=function(path, name)
-    assert(path:match("/TrollheimRuntime/dlls/CraftEvents.dll$"))
+    assert(path:match("/TrollheimRuntime/Scripts/CraftEvents.dll$"))
     return exports[name]
 end
 local delivered = 0
@@ -179,5 +193,12 @@ loop()
 assert(delivered==1)
 endCraft();endCraft()
 assert(closed==1)
+station.expired=false
+dofile("Developer/examples/CraftObserver/Scripts/main.lua")
+queue={{"/Game/Station.Component",22}}
+loop()
+assert(reported)
+ModRef.OnUnload()
+assert(closed==2)
 print("Runtime contract and both example entry points passed.")
 

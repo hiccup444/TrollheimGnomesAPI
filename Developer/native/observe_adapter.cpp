@@ -70,7 +70,9 @@ extern "C" __declspec(dllexport) int TrollheimObserveOptionsV1(lua_State* state)
         names += name;
     }
     lua.set_string(names);
-    return 5;
+    lua.set_bool(options.alive);
+    lua.set_bool(true); // Include session ID and local ownership in roster rows.
+    return 7;
 }
 
 extern "C" __declspec(dllexport) int TrollheimObserveFrameV1(lua_State* state) {
@@ -79,8 +81,9 @@ extern "C" __declspec(dllexport) int TrollheimObserveFrameV1(lua_State* state) {
     if (!receive) { lua.set_bool(false); return 1; }
     try {
         const auto count = lua.get_stack_size();
-        const auto base = 11 + static_cast<int>(options.components.size());
-        if (count < base || (count-base)%6 != 0) throw std::invalid_argument("Invalid gameplay frame");
+        const auto base = 11 + static_cast<int>(options.components.size()) + (options.alive ? 1 : 0);
+        constexpr int player_fields = 8;
+        if (count < base || (count-base)%player_fields != 0) throw std::invalid_argument("Invalid gameplay frame");
         Frame f{};
         f.phase = phase_of(lua.get_string());
         f.world_changed = lua.get_bool();
@@ -91,15 +94,22 @@ extern "C" __declspec(dllexport) int TrollheimObserveFrameV1(lua_State* state) {
         const bool has_pack = lua.get_bool();
         Inventory pack{lua.get_integer(), lua.get_integer(), lua.get_bool()};
         if (has_pack) f.inventory = pack;
+        if (options.alive) {
+            const auto alive = lua.get_integer();
+            if (alive >= 0) f.alive = alive != 0;
+        }
         for (const auto& name : options.components) {
             if (auto* component = object(lua)) context.components.emplace(name, component);
         }
-        for (int i=base; i<count; i+=6) {
+        for (int i=base; i<count; i+=player_fields) {
             Player p{std::string(lua.get_string())};
             const auto x=coordinate(lua), y=coordinate(lua), z=coordinate(lua);
             const auto u=coordinate(lua), v=coordinate(lua);
+            const auto id = lua.get_integer(), local_flag = lua.get_integer();
             if (x && y && z) p.position = Position{*x,*y,*z};
             if (u && v) p.uv = MapPoint{*u,*v};
+            if (id >= 0) p.id = static_cast<std::int32_t>(id);
+            if (local_flag >= 0) p.is_local = local_flag != 0;
             f.players.push_back(std::move(p));
         }
         receive(context, f);

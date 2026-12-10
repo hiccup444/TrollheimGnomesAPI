@@ -5,7 +5,7 @@
 3. Open the inner `TrollheimGnomes` folder, where you see `Binaries` and `Content`.
 4. Extract the **Trollheim API Runtime** ZIP here and merge the `Binaries` folders. If you're using the Developer Kit, copy its `Binaries` folder here instead.
 
-Under `Binaries/Win64/ue4ss/Mods`, look for `shared/TrollheimAPI/TrollheimAPI.lua` and the two files `TrollheimModSettings/enabled.txt` and `TrollheimRuntime/enabled.txt`. The first file is the library that mods load. The other two enable the settings menu and the native gameplay service. The runtime ZIP includes `TrollheimRuntime/dlls/CraftEvents.dll` for mods that listen for completed crafts.
+Under `Binaries/Win64/ue4ss/Mods`, look for `shared/TrollheimAPI/TrollheimAPI.lua`, `TrollheimModSettings/enabled.txt` and `TrollheimRuntime/enabled.txt`. Keep `CraftEvents.dll` and `WorldData.dll` in `TrollheimRuntime/Scripts`. Mods use those files for gameplay notifications and world saves.
 
 ## Change a mod's settings
 

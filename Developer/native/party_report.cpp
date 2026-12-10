@@ -5,12 +5,19 @@
 namespace {
 using namespace trollheim::gameplay;
 void report(const Context& ctx, const Frame& frame) {
-    if (!frame.player_changed) return;
+    static std::optional<bool> previously_alive;
+    if (!frame.player_changed && previously_alive == frame.alive) return;
+    previously_alive = frame.alive;
     std::wstring line = L"[NativePartyReport] ";
     if (frame.phase == Phase::ready) {
         line += L"Player ready, party size " + std::to_wstring(frame.players.size());
+        if (frame.alive) line += *frame.alive ? L", alive" : L", dead";
         if (frame.inventory) line += L", inventory weight " + std::to_wstring(frame.inventory->weight);
         if (ctx.components.count("movement")) line += L", movement available";
+        for (const auto& player : frame.players) {
+            if (player.is_local == true && player.id)
+                line += L", local player #" + std::to_wstring(*player.id);
+        }
         if (!frame.players.empty() && frame.players.front().uv) line += L", map projected";
         if (frame.authority) line += *frame.authority ? L", host" : L", client";
     } else line += L"Waiting for the playable gnome";
@@ -19,7 +26,7 @@ void report(const Context& ctx, const Frame& frame) {
 
 class NativePartyReport final : public RC::CppUserModBase {
 public:
-    Observer observer{"NativePartyReport", Options{500, true, true, true, {"movement"}}, report};
+    Observer observer{"NativePartyReport", Options{500, true, true, true, {"movement"}, true}, report};
     NativePartyReport() {
         ModName = STR("NativePartyReport");
         ModAuthors = STR("Sniccup");

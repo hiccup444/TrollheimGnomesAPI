@@ -8,6 +8,7 @@ return function(options, sample)
     local interval = options.intervalMs or 500
     assert(math.type(interval) == "integer" and interval > 0, "expected a positive interval in milliseconds")
     local wantPack, wantMap = options.inventory, options.map
+    local wantAlive = options.alive
     local wantParty = options.party or wantMap
     local components = {}
     for _, name in ipairs(options.components or {}) do
@@ -29,6 +30,7 @@ return function(options, sample)
                 or not same(lastController, s.controller) or not same(lastPawn, s.pawn) or s.phase ~= lastPhase}
             lastWorld, lastController, lastPawn, lastPhase = s.world, s.controller, s.pawn, s.phase
             if s.phase == "ready" then
+                if wantAlive then frame.alive = not s.pawn:GetIsDead() end
                 local state = s.world.GameState
                 if state and state:IsValid() then frame.authority = state:HasAuthority() end
                 if next(components) then

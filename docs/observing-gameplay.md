@@ -7,11 +7,14 @@ Use an observer for a HUD, party display or other feature that follows the local
 ```lua
 local api = require("TrollheimAPI")
 local scope = api.scope()
+local waitingForInventory = true
 
 scope:defer(api.observe({intervalMs=500, party=true, map=true, inventory=true}, function(frame)
+    if frame.playerChanged then waitingForInventory = true end
     if frame.session.phase ~= "ready" then return end
-    if frame.playerChanged and frame.inventory then
+    if waitingForInventory and frame.inventory then
         print(string.format("[PartyReport] Inventory weight %d\n", frame.inventory.weight))
+        waitingForInventory = false
     end
     for _, player in ipairs(frame.players) do
         if player.uv then
@@ -51,11 +54,14 @@ The [public header](../Developer/native/include/trollheim/observe.hpp) defines e
 | Option | Data |
 | --- | --- |
 | Interval | Defaults to 500 ms. Use `intervalMs` in Lua or `interval_ms` in C++. Short transitions between samples can be missed. |
+| `alive` | Optional boolean for the local gnome. A dead gnome can remain possessed through the respawn screen. |
 | `inventory` | Local item count, weight and full flag. Absent until an inventory exists. |
-| `party` | Non-bot players, including the local player. A remote pawn outside replication range can have a name and no position. Display names can repeat. |
+| `party` | Non-bot players with a display name, optional session-local `id`, optional local ownership flag (`isLocal` in Lua, `is_local` in C++) and position when their pawn is available. |
 | `map` | Includes the roster and normalized map coordinates for players with positions on the local player's active map. Coordinates become available once that map is generated. An empty map stack uses the world map. |
 | `components` | Names from the [component list](lua-api.md). Only requested components are looked up on the playable pawn. Missing components are omitted. |
 
-The first sample flags both world and player as changed. A world, controller, pawn or phase change flags the player again. A ready sample carries host authority when the game state is available. Treat an absent authority flag as unknown. Reset per-player state when leaving `ready`. If a callback fails, the runtime logs the error and stops that subscription.
+The first sample flags both world and player as changed. A world, controller, pawn or phase change flags the player again. A ready sample carries host authority when the game state is available. Treat an absent authority flag as unknown. Reset per-player state when leaving `ready`. A revive can keep the same pawn. Compare `frame.alive` between samples if a HUD needs to hide while its owner is dead. If a callback fails, the runtime logs the error and stops that subscription.
+
+For a roster or map marker, use the ID to distinguish players with the same name. Keep IDs only for the current world. A player can rejoin with a different ID. If the ID is missing or duplicated during replication, the row still has its name and any available position. The local flag identifies every initialized local player, even before their pawn is available. It can be absent while local player states are still loading.
 
 [API coverage](capabilities.md) | [Guide contents](../README.md)
