@@ -1,5 +1,6 @@
 -- Run from the kit root with Lua 5.4.
 local base = "Binaries/Win64/ue4ss/Mods/"
+package.path = base .. "shared/?.lua;" .. package.path
 local shared = base .. "shared/TrollheimAPI/"
 local callbacks, cancelled = {}, {}
 function LoopInGameThreadWithDelay(interval, callback)

@@ -7,6 +7,7 @@ local dll = mods .. "TrollheimRuntime/Scripts/CraftEvents.dll"
 local events = {
     onInventoryChanged=require("TrollheimAPI.inventory_events"),
     onTrackedQuestChanged=require("TrollheimAPI.quest_events"),
+    onLifeChanged=require("TrollheimAPI.life_events"),
 }
 local craftPath = "/Script/Angelscript.CraftingComponent:OnItemCrafted"
 local subscribers = {}

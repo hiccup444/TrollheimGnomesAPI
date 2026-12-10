@@ -129,6 +129,21 @@ bag.InventoryList.ArrayReplicationKey=10
 assert(tick(250)==1 and received==5)
 stop();stop()
 assert(tick(250)==0 and tick(1000)==0 and tick(50)==0)
+local hud = setmetatable({}, {__mode="v"})
+local function subscribeHud(key)
+    local view = {}
+    hud[key] = view
+    return assert(events.onInventoryChanged(function() return view end))
+end
+local stopFirst, stopSecond = subscribeHud(1), subscribeHud(2)
+stopFirst()
+collectgarbage("collect")
+assert(not hud[1] and hud[2], "stopping one backpack listener retained its HUD or released its peer")
+bag.InventoryList = nil
+assert(tick(250)==1 and tick(250)==0)
+collectgarbage("collect")
+assert(not hud[2], "invalid backpack left a stopped callback holding its HUD")
+stopFirst(); stopSecond()
 local stopNative={}
 -- Exercise native registration, independent interests and quiet-period teardown.
 local host = dofile(lib .. "native_events.lua")

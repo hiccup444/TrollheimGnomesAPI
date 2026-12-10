@@ -44,7 +44,7 @@ Subscriptions::Subscriptions(std::string id, Callbacks handlers) : id_(std::move
     if (id_.empty() || id_.find_first_of("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz") != 0 ||
         id_.find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-") != std::string::npos)
         throw std::invalid_argument("Expected installed mod folder ID");
-    if (!handlers.crafted && !handlers.inventory_changed && !handlers.tracked_quest_changed)
+    if (!handlers.crafted && !handlers.inventory_changed && !handlers.tracked_quest_changed && !handlers.life_changed)
         throw std::invalid_argument("Expected an event callback");
     std::lock_guard lock(gate);
     if (owner) throw std::logic_error("Event callbacks already registered for this DLL");
@@ -95,7 +95,8 @@ extern "C" __declspec(dllexport) int TrollheimEventOptionsV1(lua_State* state) {
     lua.set_bool(active && callbacks->crafted);
     lua.set_bool(active && callbacks->inventory_changed);
     lua.set_bool(active && callbacks->tracked_quest_changed);
-    return 3;
+    lua.set_bool(active && callbacks->life_changed);
+    return 4;
 }
 extern "C" __declspec(dllexport) int TrollheimEventDeliverV1(lua_State* state) {
     Lua lua(state);
@@ -114,6 +115,14 @@ extern "C" __declspec(dllexport) int TrollheimEventDeliverV1(lua_State* state) {
             const auto previous = read_quest(lua);
             const auto current = read_quest(lua);
             handlers->tracked_quest_changed(previous, current);
+        } else if (kind == "lifeChanged") {
+            if (!handlers->life_changed || lua.get_stack_size() != 3 ||
+                !lua.is_integer(1) || !lua.is_bool(2) || !lua.is_bool(3))
+                throw std::invalid_argument("Invalid local gnome life change");
+            auto* pawn = reinterpret_cast<RC::Unreal::UObject*>(static_cast<std::uintptr_t>(lua.get_integer()));
+            const bool was_alive = lua.get_bool(), is_alive = lua.get_bool();
+            if (!pawn || was_alive == is_alive) throw std::invalid_argument("Invalid local gnome life transition");
+            handlers->life_changed(pawn, was_alive, is_alive);
         } else {
             const auto* callback = kind == "crafted" ? &handlers->crafted :
                 kind == "inventoryChanged" ? &handlers->inventory_changed : nullptr;

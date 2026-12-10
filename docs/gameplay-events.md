@@ -1,6 +1,6 @@
 # Gameplay events
 
-Use `api.events` to react to crafting, backpack edits or changes to the selected journal quest. Register at mod startup, including from the title screen. Subscriptions follow the player into a world and across travel. A successful registration returns a stop function. If registration fails, for example when the crafting helper is missing, it returns `nil, reason`. Errors discovered later appear in `UE4SS.log`.
+Use `api.events` to react to crafts, backpack edits, journal changes and the local gnome dying or reviving. Register at mod startup, including from the title screen. Subscriptions follow the player into a world and across travel. A successful registration returns a stop function. If registration fails, for example when the crafting helper is missing, it returns `nil, reason`. Errors discovered later appear in `UE4SS.log`.
 
 ## Lua
 
@@ -20,11 +20,14 @@ ModRef.OnUnload = function() scope:close() end
 | --- | --- | --- |
 | `api.events.onCrafted(callback)` | Station actor, crafting component | Runs in singleplayer and on the multiplayer host, including for crafts started by guests. `api.crafting.onCrafted` uses the same listener. |
 | `api.events.onInventoryChanged(callback)` | Local playable pawn, backpack inventory component | One callback when the local backpack's inventory revision changes. This works for the host and for updates a guest receives from the server. It includes stack edits and slot moves that leave the total weight unchanged. |
+| `api.events.onLifeChanged(callback)` | Local playable pawn, previous alive flag, current alive flag | Reports death and revival on the same local gnome. A new pawn starts with a fresh baseline. |
 | `api.events.onTrackedQuestChanged(callback)` | Previous and current [quest snapshots](quests.md) | Runs when the local journal selection, title or status changes on the host or a guest. Each listener receives its own copies. |
 
 Keep multiplayer craft counters on the host. The callback identifies the station and its crafting component. It does not identify the player who started the craft. Guests can use `onInventoryChanged` to refresh their backpack display as ingredients are consumed and crafted items arrive. A backpack change alone cannot confirm a craft.
 
 Read the starting inventory when the player becomes ready. The listener records the first revision of each new backpack, including after respawn, and reports later changes. While subscribed, it checks one revision value every 250 ms. Listeners in the same Lua state share this check. Several edits between checks produce one callback. Read any fields your HUD needs inside that callback. Chests and other players' inventories have their own revisions.
+
+Use `onLifeChanged` to hide a HUD when its gnome dies and bring it back after a revive. Check `isAlive` (the third argument) to choose which state to draw. Life listeners in the same Lua state share a 500 ms check while subscribed. The first reading is silent. A replacement pawn can already be alive when it appears, so initialize its HUD in `onPlayerReady` as well. Leaving the world does not count as a death. Several changes between samples can go unseen.
 
 Quest listeners in the same Lua state share one sample per second while subscribed. The first available sample after subscribing or entering another world establishes a baseline. Use `api.quests.snapshot(world)` to draw the initial HUD. An unavailable sample leaves the last known selection in place. A callback with `current.tracked == nil` means the journal selection cleared. Several edits within a second can produce a single change or none if the journal returns to its earlier state.
 
@@ -34,7 +37,7 @@ The native hook retains the latest 1,024 completions once for all subscribers. T
 
 ## C++
 
-Copy `Developer/examples/NativeEventLogger` to `ue4ss/Mods` to run the example. Enter a world and pick up an item, complete a craft or change the tracked quest. Look for `[NativeEventLogger]` in `UE4SS.log`.
+Copy `Developer/examples/NativeEventLogger` to `ue4ss/Mods` to run the example. Enter a world and pick up an item, complete a craft, change the tracked quest or let your gnome die. Look for `[NativeEventLogger]` in `UE4SS.log`.
 
 Link your DLL to [Trollheim::Events](cpp.md#link-the-kit-to-your-own-mod) and include [events.hpp](../Developer/native/include/trollheim/events.hpp). Create one `trollheim::events::Subscriptions` member per mod DLL. Supply your installed mod folder ID and the callbacks you want. Leave unused callbacks as `nullptr`.
 
@@ -46,7 +49,7 @@ void backpack_changed(RC::Unreal::UObject* pawn, RC::Unreal::UObject* backpack) 
 trollheim::events::Subscriptions events{"MyMod", {nullptr, backpack_changed}};
 ```
 
-Forward the UE4SS Lua-start notification to `events.attach(name, main)` and its matching Lua-stop notification to `events.detach(name, main)`. Use the main Lua instance from each callback. Call `events.stop()` before destroying your mod. Craft and backpack callbacks receive borrowed game objects valid during the call. The `tracked_quest_changed` callback receives two `const trollheim::gameplay::QuestSnapshot&` values. Copy a snapshot to retain it. [Complete example](../Developer/native/event_logger.cpp)
+Forward the UE4SS Lua-start notification to `events.attach(name, main)` and its matching Lua-stop notification to `events.detach(name, main)`. Use the main Lua instance from each callback. Call `events.stop()` before destroying your mod. Craft and backpack callbacks receive borrowed game objects valid during the call. The `tracked_quest_changed` callback receives two `const trollheim::gameplay::QuestSnapshot&` values. Copy a snapshot to retain it. Set `Callbacks::life_changed` to receive `(RC::Unreal::UObject* pawn, bool was_alive, bool is_alive)`. Use the pawn inside the callback. [Complete example](../Developer/native/event_logger.cpp)
 
 ### Put craft notifications behind a checkbox
 

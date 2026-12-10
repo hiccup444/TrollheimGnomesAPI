@@ -2,11 +2,13 @@ local core = require("TrollheimAPI.core")
 local API = core.api
 
 -- A controller can possess a loading pawn before the player's gnome is available.
+---@class TrollheimPlayableGnome : TG.Script_Angelscript_SprygGnomePlayer, TG.Script_VallhundGame_OL_CharacterBase
+
 ---@class TrollheimReadySession
 ---@field phase 'ready'
 ---@field world any
 ---@field controller any
----@field pawn TG.Script_Angelscript_SprygGnomePlayer
+---@field pawn TrollheimPlayableGnome
 
 ---@class TrollheimWaitingSession
 ---@field phase 'awaiting_world'|'awaiting_controller'|'awaiting_player'

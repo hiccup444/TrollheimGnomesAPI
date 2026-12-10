@@ -10,6 +10,7 @@ end
 
 local function stop(sub)
     subscribers[sub] = nil
+    sub.callback = nil
     if not next(subscribers) then reset() end
 end
 
@@ -58,6 +59,7 @@ local function listen(callback)
             if timer ~= handle then return end
             local sampled, reason = pcall(sample)
             if not sampled then
+                for listener in pairs(subscribers) do listener.callback = nil end
                 subscribers = {}
                 reset()
                 print("[TrollheimAPI] Backpack listener unavailable: " .. tostring(reason) .. "\n")

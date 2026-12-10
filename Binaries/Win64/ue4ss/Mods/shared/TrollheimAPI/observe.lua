@@ -2,6 +2,7 @@ local api = require("TrollheimAPI.gameplay")
 require("TrollheimAPI.lifecycle")
 
 local track = require("TrollheimAPI.core").trackObject
+local alive = require("TrollheimAPI.alive")
 
 ---@class TrollheimObserveOptions
 ---@field intervalMs? integer Milliseconds between samples, default 500.
@@ -69,7 +70,7 @@ local function observe(options, sample)
                 or controllerChanged or pawnChanged or s.phase ~= lastPhase}
             lastPhase = s.phase
             if s.phase == "ready" then
-                if wantAlive then frame.alive = not s.pawn:GetIsDead() end
+                if wantAlive then frame.alive = alive(s.pawn) end
                 if wantTime then frame.timeOfDay = api.time.snapshot(s.world) end
                 if wantQuests then frame.quests = api.quests.snapshot(s.world) end
                 local state = s.world.GameState

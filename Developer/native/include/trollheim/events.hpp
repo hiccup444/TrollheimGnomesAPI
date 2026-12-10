@@ -11,11 +11,13 @@ namespace trollheim::events {
 using Callback = std::function<void(RC::Unreal::UObject* actor, RC::Unreal::UObject* component)>;
 // Copy either snapshot to keep it after the callback.
 using QuestCallback = std::function<void(const gameplay::QuestSnapshot& previous, const gameplay::QuestSnapshot& current)>;
+using LifeCallback = std::function<void(RC::Unreal::UObject* pawn, bool was_alive, bool is_alive)>;
 
 struct Callbacks {
     Callback crafted{};
     Callback inventory_changed{};
     QuestCallback tracked_quest_changed{};
+    LifeCallback life_changed{};
 };
 
 class Subscriptions {

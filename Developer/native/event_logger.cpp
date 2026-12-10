@@ -8,6 +8,10 @@ namespace {
 void changed(RC::Unreal::UObject*, RC::Unreal::UObject*) {
     RC::Output::send(STR("[NativeEventLogger] Local backpack changed\n"));
 }
+void life_changed(RC::Unreal::UObject*, bool, bool alive) {
+    if (alive) RC::Output::send(STR("[NativeEventLogger] Local gnome revived\n"));
+    else RC::Output::send(STR("[NativeEventLogger] Local gnome died\n"));
+}
 void quest_changed(const trollheim::gameplay::QuestSnapshot&, const trollheim::gameplay::QuestSnapshot& current) {
     if (!current.tracked) {
         RC::Output::send(STR("[NativeEventLogger] Journal selection cleared\n"));
@@ -31,7 +35,7 @@ class EventLogger final : public RC::CppUserModBase {
     }
 public:
     trollheim::events::Subscriptions events{"NativeEventLogger", {
-        [this](auto*, auto*) { crafted(); }, changed, quest_changed}};
+        [this](auto*, auto*) { crafted(); }, changed, quest_changed, life_changed}};
     EventLogger() {
         ModName = STR("NativeEventLogger");
         ModAuthors = STR("Sniccup");

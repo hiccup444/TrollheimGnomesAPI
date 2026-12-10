@@ -33,6 +33,7 @@ For known components, use `api.components.NAME(actor)`. The available names are 
 | `api.construction.mode(builder)` | The builder's current construction mode object, if active. |
 | `api.quests.wouldTalkProgress(providerActor, world)` | Whether talking to this provider advances a quest. Returns `nil` for a missing provider or world. |
 | `api.quests.snapshot(world)` | [Tracked quest](quests.md) with tag, title and replicated status when available. |
+| `api.events.onLifeChanged(callback)` | Receives the local pawn and its previous and current alive flags. A replacement gnome starts a new baseline. |
 | `api.events.onTrackedQuestChanged(callback)` | Subscribe to [journal changes](gameplay-events.md). The callback receives the previous and current snapshots. A cleared journal has no `current.tracked`. |
 
 Subscribe with `local stop, reason = api.crafting.onCrafted(function(station, component) ... end)`. Singleplayer and the multiplayer host receive one notification per completed craft, including crafts started by guests. Guest mods should use `api.events.onInventoryChanged` for backpack updates and leave craft counting to the host. The runtime checks the queue on the game thread every 50 ms and skips components destroyed before delivery. Call `stop()` to unsubscribe and discard queued events. If registration fails, the result is `nil, reason`. A subscriber that falls behind by more than 1,024 events stops with a message in UE4SS.log. Other subscribers keep receiving events. [CraftObserver example](../Developer/examples/CraftObserver/Scripts/main.lua)

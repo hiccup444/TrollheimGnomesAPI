@@ -17,6 +17,9 @@ end
 local function deliverObjects(deliver, generation, name, actor, component)
     return deliver(generation, name, actor:GetAddress(), component:GetAddress())
 end
+local function deliverLife(deliver, generation, name, pawn, before, current)
+    return deliver(generation, name, pawn:GetAddress(), before, current)
+end
 
 return function(api, scope, mods, registry)
     local running, timer, closed = {}, nil, false
@@ -29,8 +32,8 @@ return function(api, scope, mods, registry)
 
     local function heartbeat()
         for id, entry in pairs(running) do
-            local ok, crafted, inventory, tracked = pcall(entry.options, entry.generation)
-            if not ok or not (crafted or inventory or tracked) then remove(id, entry) end
+            local ok, crafted, inventory, tracked, life = pcall(entry.options, entry.generation)
+            if not ok or not (crafted or inventory or tracked or life) then remove(id, entry) end
         end
     end
 
@@ -42,16 +45,16 @@ return function(api, scope, mods, registry)
         local path = mods .. id .. "/dlls/main.dll"
         local options = assert(package.loadlib(path, "TrollheimEventOptionsV1"))
         local deliver = assert(package.loadlib(path, "TrollheimEventDeliverV1"))
-        local crafted, inventory, tracked = options(generation)
-        if not (crafted or inventory or tracked) then return end
+        local crafted, inventory, tracked, life = options(generation)
+        if not (crafted or inventory or tracked or life) then return end
 
         local entry = {hooks=api.scope(), options=options, generation=generation, count=0}
         running[id] = entry
         if prior then remove(id, prior) end
         local function listen(name, subscribe, emit)
-            local ok, stop, reason = pcall(subscribe, function(first, second)
+            local ok, stop, reason = pcall(subscribe, function(...)
                 if running[id] ~= entry then return end
-                local called, accepted, err = pcall(emit, deliver, generation, name, first, second)
+                local called, accepted, err = pcall(emit, deliver, generation, name, ...)
                 if called and accepted == false then remove(id, entry)
                 elseif not called or not accepted then
                     entry.count = entry.count - 1
@@ -67,6 +70,7 @@ return function(api, scope, mods, registry)
         if crafted then listen("crafted", api.events.onCrafted, deliverObjects) end
         if inventory then listen("inventoryChanged", api.events.onInventoryChanged, deliverObjects) end
         if tracked then listen("trackedQuestChanged", api.events.onTrackedQuestChanged, deliverQuest) end
+        if life then listen("lifeChanged", api.events.onLifeChanged, deliverLife) end
         if entry.count == 0 then remove(id, entry)
         elseif not timer then timer = assert(LoopInGameThreadWithDelay(1000, heartbeat)) end
     end
