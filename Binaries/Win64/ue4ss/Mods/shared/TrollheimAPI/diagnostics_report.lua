@@ -1,6 +1,7 @@
 local bus = require("TrollheimAPI.diagnostics")
 local json = require("TrollheimAPI.world_json")
 local report = {}
+report.incompleteWarning="Some diagnostic samples could not be recorded. The results may be incomplete."
 local function sorted(t)
     local keys = {}
     for k in pairs(t) do keys[#keys+1]=k end
@@ -47,7 +48,7 @@ function report.snapshot(selected)
     local token = bus.read("sequence")
     local stoppedAt = tonumber(bus.read("end"))
     if stoppedAt and selected==nil and frozenToken==token and frozenMods then
-        return frozenMods,frozenSeconds
+        return frozenMods,frozenSeconds,bus.incomplete(token)
     end
     local finish = stoppedAt or os.clock()
     local seconds = math.max(0.001,finish-(tonumber(bus.read("start")) or finish))
@@ -89,7 +90,7 @@ function report.snapshot(selected)
         end
     end
     if stoppedAt and selected==nil then frozenToken,frozenMods,frozenSeconds=token,mods,seconds end
-    return mods,seconds
+    return mods,seconds,bus.incomplete(token)
 end
 local function summarize(services)
     local total = {listeners=0,timers=0,duplicate=false,intervals={}}
@@ -160,11 +161,12 @@ function report.lines(services,seconds)
 end
 
 function report.export(folder)
-    local mods,seconds=report.snapshot()
-    if not next(mods) then return nil,"No samples to export yet" end
+    local mods,seconds,incomplete=report.snapshot()
+    if not next(mods) and not incomplete then return nil,"No samples to export yet" end
     local lines={"Trollheim API "..require("TrollheimAPI.version").." | mod performance diagnostics",os.date("Captured %Y-%m-%d %H:%M:%S"),
         string.format("Capture length: %.1f seconds. Rates are capture averages.",seconds),
         "Measured API work only. Times exclude nested measured work. Shared sampler costs appear under their owning Lua state."}
+    if incomplete then table.insert(lines,2,report.incompleteWarning) end
     for _,id in ipairs(report.ranked(mods)) do
         lines[#lines+1]=""; lines[#lines+1]=id
         for _,line in ipairs(report.lines(mods[id],seconds)) do lines[#lines+1]=line end

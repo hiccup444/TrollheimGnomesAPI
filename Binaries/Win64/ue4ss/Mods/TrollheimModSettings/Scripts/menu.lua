@@ -344,7 +344,7 @@ function Menu:updateDiagnostics()
     local now=os.clock()
     if self.nextDiagnostics and now<self.nextDiagnostics then return end
     self.nextDiagnostics=now+1
-    local mods,seconds=reports.snapshot()
+    local mods,seconds,incomplete=reports.snapshot()
     local ids,scores=reports.ranked(mods)
     self.modIds=ids
     local selected=mods[self.pinnedMod] and self.pinnedMod or ids[1]
@@ -369,6 +369,7 @@ function Menu:updateDiagnostics()
         or {"Start a capture, play until the stutter occurs, then return here."}
     table.insert(lines,1,"Only activity measured through TrollheimAPI is shown.")
     table.insert(lines,2,"Other mods and the game itself may also affect performance.")
+    if incomplete then table.insert(lines,1,reports.incompleteWarning) end
     -- Headers cannot take focus. D-pad navigation scrolls them into view.
     for i,text in ipairs(lines) do
         local entry=self.detailLabels[i]

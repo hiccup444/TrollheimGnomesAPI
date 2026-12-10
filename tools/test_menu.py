@@ -274,13 +274,23 @@ def verify(minimap):
             local produce=assert(load('local d=require("TrollheimAPI.diagnostics"); return d',
                 "@/Mods/Fixture/Scripts/main.lua"))
             package.loaded["TrollheimAPI.diagnostics"]=nil
+            ExecuteInGameThreadWithDelay=function() return 1 end
             local d=produce()
             d.call("PackReport","observe","sample",function() end)
             d.call("PartyAlerts","watchWorld","sample",function()
                 micros=micros+15000
             end)
+            assert(not select(3,require("TrollheimAPI.diagnostics_report").snapshot()))
+            local originalSet=ModRef.SetSharedVariable
+            ModRef.SetSharedVariable=function(self,k,v)
+                if k:find("/metric/",1,true) then error("test counter write failure") end
+                return originalSet(self,k,v)
+            end
+            d.count("reflection","hits","PartyAlerts")
+            ModRef.SetSharedVariable=originalSet
             package.loadlib=originalLoad
             rows()[2].Button_Increase:click()
+            assert(rows()[6].Text_SettingName.text==require("TrollheimAPI.diagnostics_report").incompleteWarning)
             assert(rows()[3].Text_SettingName.text:find("1/2  PartyAlerts",1,true))
             rows()[3].Button_Increase:click()
             assert(rows()[3].Text_SettingName.text:find("2/2  PackReport",1,true))

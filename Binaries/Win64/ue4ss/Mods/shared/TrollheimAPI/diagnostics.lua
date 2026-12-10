@@ -14,7 +14,8 @@ end
 state = ModRef and ModRef.GetSharedVariable and safeId(state) or nil
 local token, scheduled = "", false
 local recordKey = prefix.."record"
-local publishError
+local nextErrorLog=0
+local failedCapture,pendingWarning,retryWarningAt
 local rows, gauges = {}, {}
 local trends = {}
 local frames = setmetatable({}, {__mode="k"})
@@ -29,19 +30,47 @@ local function timestamp()
     if microseconds then return microseconds()/1000 end
     return clock()*1000
 end
--- Keep instrumentation outside the mod's error boundary. Log a recurring fault once.
-local function guarded(fn,...)
-    local ok,value=pcall(fn,...)
-    if ok then return value end
-    local reason=type(value)=="string" and value or "unknown diagnostics error"
-    if reason~=publishError then
-        publishError=reason
-        pcall(print,"[TrollheimAPI] Diagnostics sample may be incomplete: "..reason.."\n")
-    end
-end
 local function read(k) return ModRef:GetSharedVariable(prefix .. k) end
 local function write(k,v) ModRef:SetSharedVariable(prefix .. k,v) end
 M.read, M.write = read, write
+
+local function publishWarning()
+    if pcall(write,"incomplete/"..pendingWarning,true) then pendingWarning=nil
+    else retryWarningAt=clock()+1 end
+end
+
+local function noteFailure()
+    local capture=token
+    -- A producer's first read of the recording flag can itself be the failure.
+    if capture=="" and read("end")=="" then capture=read("sequence") end
+    if capture and capture~="" and capture~=failedCapture then
+        failedCapture,pendingWarning=capture,capture
+        publishWarning()
+    end
+end
+
+function M.incomplete(capture)
+    if not capture then return false end
+    if capture==failedCapture then return true end
+    local ok,flag=pcall(read,"incomplete/"..capture)
+    return not ok or flag==true
+end
+
+local function fault(reason)
+    local now=clock()
+    if now>=nextErrorLog then
+        nextErrorLog=now+60
+        local message=type(reason)=="string" and reason or "unknown diagnostics error"
+        pcall(print,"[TrollheimAPI] Diagnostics sample may be incomplete: "..message.."\n")
+    end
+    pcall(noteFailure)
+end
+
+local function guarded(fn,...)
+    local ok,value=pcall(fn,...)
+    if ok then return value end
+    fault(value)
+end
 function M.owner()
     local frame = frames[coroutine.running()]
     return frame and frame.owner or state
@@ -121,6 +150,7 @@ end
 local function poll()
     if not state then return false end
     local current = ModRef:GetSharedVariable(recordKey) or ""
+    if pendingWarning and (current~=token or clock()>=retryWarningAt) then publishWarning() end
     if current ~= token then
         rows, trends, token = {}, {}, current
         for _,services in pairs(gauges) do
@@ -133,7 +163,10 @@ local function poll()
         local ok, handle = pcall(ExecuteInGameThreadWithDelay,1000,function()
             guarded(heartbeat)
         end)
-        if not ok or not handle then scheduled = false end
+        if not ok or not handle then
+            scheduled=false
+            fault(ok and "Could not schedule diagnostics heartbeat" or handle)
+        end
     end
     return token ~= ""
 end

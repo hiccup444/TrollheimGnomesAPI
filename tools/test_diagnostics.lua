@@ -164,3 +164,50 @@ verifyGameplay()
 ModRef.GetSharedVariable,ModRef.SetSharedVariable=get,set
 verifyGameplay()
 assert(runs==4 and report.snapshot().Isolation.probe.calls>=2)
+
+-- Keep the reader in a separate producer state so it can only see shared faults.
+package.loaded["TrollheimAPI.diagnostics"]=nil
+local producer=assert(load('local d=require("TrollheimAPI.diagnostics"); return d',
+    "@/Mods/FailingProbe/Scripts/main.lua"))()
+report.stop()
+report.toggle()
+local logCount,attempts=0,0
+local originalPrint=print
+print=function() logCount=logCount+1 end
+ModRef.SetSharedVariable=function(self,k,v)
+    if k:find("/state/",1,true) then
+        attempts=attempts+1
+        error(attempts%2==0 and "fault A" or "fault B")
+    end
+    return set(self,k,v)
+end
+for i=1,200 do producer.count("reflection","hits") end
+assert(attempts==200 and logCount==1)
+now=now+60
+producer.count("reflection","hits")
+assert(logCount==2)
+print=originalPrint
+ModRef.SetSharedVariable=set
+report.stop()
+local empty,_,incomplete=report.snapshot()
+assert(not next(empty) and incomplete)
+local warningReport=assert(report.export("."))
+local f=assert(io.open(warningReport))
+assert(f:read("*a"):find(report.incompleteWarning,1,true))
+f:close()
+assert(os.remove(warningReport))
+report.toggle()
+assert(not select(3,report.snapshot()))
+
+-- A write outage can also block the warning marker. Recover it on the next
+-- producer poll after stop, even if the reader already cached an empty capture.
+ModRef.SetSharedVariable=function() error("test bridge unavailable") end
+producer.count("reflection","hits")
+ModRef.SetSharedVariable=set
+report.stop()
+assert(not select(3,report.snapshot()))
+producer.poll()
+assert(select(3,report.snapshot()))
+report.toggle()
+producer.poll()
+assert(not select(3,report.snapshot()))
