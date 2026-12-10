@@ -28,7 +28,7 @@ With an XInput controller, press **View** (Back on Xbox 360) while Settings is o
 
 ## Troubleshooting and removal
 
-If the tab is missing, check that a mod with settings is enabled. Look in `Binaries/Win64/ue4ss/UE4SS.log` for its name and `TrollheimModSettings`. If you see `module 'TrollheimAPI' not found`, check the extraction path in step 3.
+If the tab is missing, check that a mod with settings is enabled. Look in `Binaries/Win64/ue4ss/UE4SS.log` for its name and `TrollheimModSettings`. If you see `module 'TrollheimAPI' not found`, check that you extracted the runtime into the inner `TrollheimGnomes` folder.
 
 To uninstall, close the game and remove `Mods/TrollheimRuntime`, `Mods/TrollheimModSettings` and `Mods/shared/TrollheimAPI` from the UE4SS folder. Mods that require the API also need to be removed or disabled. Each mod keeps its own saved settings in its mod folder.
 

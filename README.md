@@ -2,7 +2,11 @@
 
 I made this kit for people writing mods for Trollheim: Gnomes. Lua and C++ mods can follow the local gnome across travel and respawn, read the party and backpack, react to crafts and journal changes, and add controls to Settings > Mods. Mods can save their own data with the host's world. Loading an older backup brings back the mod data from that save.
 
+If you're installing someone else's mod, get the **Runtime** ZIP. If you're writing one, get the **Developer Kit** ZIP. It includes the runtime, the [example mods](docs/examples.md) and the [C++ project](Developer/native).
+
 ## Table of contents
+
+### Getting started
 
 | Guide | What you'll find |
 | --- | --- |
@@ -10,21 +14,33 @@ I made this kit for people writing mods for Trollheim: Gnomes. Lua and C++ mods 
 | [Developer Quickstart](docs/developer-quickstart.md) | Set up the game and editor for Lua or the C++ toolchain, private submodule and build. |
 | [Example mods](docs/examples.md) | Pick a Lua or C++ example, find its source and see what to look for in game. |
 | [Write your first Lua mod](docs/first-mod.md) | Run PackReport, read a gnome's backpack and package your own mod. |
+
+### Feature guides
+
+| Guide | What you'll find |
+| --- | --- |
 | [Add settings to the Mods tab](docs/settings.md) | Register checkboxes, choice selectors and sliders. Set labels, bounds, units and steps. |
 | [Observe gameplay in Lua or C++](docs/observing-gameplay.md) | Follow travel and possession, update a HUD and sample inventory or party positions. |
 | [Listen for gameplay events](docs/gameplay-events.md) | React to crafts, backpack edits, journal changes and your gnome dying or reviving from either language. |
 | [Read the tracked quest](docs/quests.md) | Read the quest tag, journal title and progress, or listen for changes. |
 | [Show a HUD notification](docs/hud-notifications.md) | Display a title and message in the local player's notification queue. |
 | [Save data with a world](docs/world-data.md) | Store data under your mod ID and restore it with the selected world save. |
+
+### API and development reference
+
+| Guide | What you'll find |
+| --- | --- |
 | [API coverage by language](docs/capabilities.md) | Check which helpers exist and where each part of the runtime lives. |
 | [Use the Lua API](docs/lua-api.md) | Find the player, follow world changes, work with other players and hook crafting events. |
 | [Register settings from C++](docs/cpp-settings.md) | Declare a page, receive player edits, and read or change your settings from gameplay. |
 | [Build a C++ mod](docs/cpp.md) | Compile and install a native DLL using the game's reflected names. |
 | [Look up game types](docs/reference.md) | Browse the offline reference, set up editor completion and compare game builds. |
-| [Maintain the kit](docs/maintaining-the-kit.md) | Run the API tests or rebuild the settings input helper when changing the kit itself. |
-| [Planned features](#planned-features) | Custom content and multiplayer mod compatibility checks. |
 
-If you're installing someone else's mod, get the **Runtime** ZIP. If you're writing one, get the **Developer Kit** ZIP. It includes the runtime, the [example mods](docs/examples.md) and the [C++ project](Developer/native).
+### Maintainers
+
+| Guide | What you'll find |
+| --- | --- |
+| [Maintain the kit](docs/maintaining-the-kit.md) | Run the API tests or rebuild the settings input helper when changing the kit itself. |
 
 ## Planned features
 

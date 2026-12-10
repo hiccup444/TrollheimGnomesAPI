@@ -23,6 +23,27 @@ cmake --build build/native-checks --config Release
 ctest --test-dir build/native-checks -C Release --output-on-failure
 ```
 
+## Check parameter order in the live game
+
+Run this check after changing the reflection helper or updating Trollheim. It compares named fields against their expected call-frame offsets, checks the declared signature, then swaps two arguments and verifies that the API rejects them. It covers a native function with array and out parameters, an AngelScript function with two arguments of the same type, and a Blueprint function with a return value.
+
+1. Close Trollheim and [install the runtime](installation.md) you want to check. Extract the Developer Kit to a work folder.
+2. In `Binaries/Win64/ue4ss/Mods`, create a temporary mod named `SignatureCheck`. Give it an empty `enabled.txt` and a `Scripts/main.lua` containing the code below. Set `testFile` to the full path of [check_live_signatures.lua](../tools/check_live_signatures.lua) in your extracted kit.
+
+   ```lua
+   local testFile = "C:/TrollheimMods/Kit/tools/check_live_signatures.lua"
+
+   RegisterKeyBind(Key.F8, function()
+       ExecuteInGameThread(function()
+           local ok, reason = pcall(dofile, testFile)
+           if not ok then print("[SignatureCheck] " .. tostring(reason) .. "\n") end
+       end)
+   end)
+   ```
+
+3. Launch Trollheim, wait for the main menu, then press **F8** with the game focused. Open `Binaries/Win64/ue4ss/UE4SS.log` and look for `Native, AngelScript and Blueprint parameter order passed.`
+4. On failure, search the log for `[SignatureCheck]`. The expected offsets come from Win64 build 27233514. If a game update changes a signature, inspect the named fields on the new build before changing the expected values. Close Trollheim and remove the temporary `SignatureCheck` folder when you're done.
+
 ## Rebuild the settings input helper
 
 The runtime ships its Windows controller reader. If you're changing [menu_input.cpp](../Developer/native/menu_input.cpp), run the following from `Developer/native` in an x64 developer prompt and copy the resulting DLL to `Mods/TrollheimModSettings/Scripts`.

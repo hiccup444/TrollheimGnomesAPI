@@ -10,8 +10,8 @@ Call `api.checkRequirements(minimum, functions, properties)` before enabling a f
 
 ```lua
 local loaded, api = pcall(require, "TrollheimAPI")
-if not loaded or type(api) ~= "table" or type(api.checkRequirements) ~= "function" then
-    print("[PackReport] Install Trollheim API 1.0.0 or newer with runtime requirement checks.\n")
+if not loaded then
+    print("[PackReport] Could not load the Trollheim API Runtime: " .. tostring(api) .. "\n")
     return
 end
 
