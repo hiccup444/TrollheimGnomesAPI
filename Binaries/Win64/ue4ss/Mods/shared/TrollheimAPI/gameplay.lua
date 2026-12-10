@@ -132,11 +132,54 @@ API.players = {}
 
 ---@class TrollheimPartyPlayer : TrollheimPartyMember
 ---@field position? {X:number, Y:number, Z:number}
+---@field characterName? string Gnome name when mapMarkers is requested.
+---@field markerId? integer Active world-map marker handle when available.
 
 -- A remote player can have a replicated state before their pawn is relevant.
+local function playerRows(world, options)
+    local visit
+    if options and options.mapMarkers and live(world) then
+        local identity=API.worldSubsystem(world,"/Script/VallhundGame.OL_VaesenIdentitySubsystem")
+        visit=function(player,row,pawn)
+            local character=identity and live(identity:FindPlayerIdentity(player))
+            if character then row.characterName=character:GetDisplayName():ToString() end
+            local marker=pawn and API.component(pawn,"/Script/OLWorldMap.OL_MarkerRegistrarComponent")
+            if marker then row.markerId=marker:GetActiveHandle().ID end
+        end
+    end
+    local rows = roster(world,visit)
+    return rows
+end
+
+-- Callers opting into bounded staleness share a copied roster across UE4SS Lua states.
+local rosterWorld,rosterState
+---@param options? {mapMarkers?: boolean, maxAgeMs?: number}
 ---@return TrollheimPartyPlayer[]
-function API.players.list(world)
-    local rows = roster(world)
+function API.players.list(world, options)
+    local age=options and options.maxAgeMs
+    local gs=age and live(world) and live(world.GameState)
+    if not gs or type(age)~="number" or age<=0 or not ModRef then return playerRows(world,options) end
+    local key="TrollheimAPI/roster/"..(options.mapMarkers and "map" or "players")
+    local identity=world:GetAddress().."/"..gs:GetAddress()
+    local changed=rosterWorld and (not core.weakMatches(rosterWorld,world) or not core.weakMatches(rosterState,gs))
+    if changed or not rosterWorld then
+        rosterWorld,rosterState=core.weakObject(world),core.weakObject(gs)
+    end
+    if not rosterWorld or not rosterState then return playerRows(world,options) end
+    local json=require("TrollheimAPI.world_json")
+    local now=os.clock()
+    local ok,wire=pcall(ModRef.GetSharedVariable,ModRef,key)
+    if ok and not changed and type(wire)=="string" then
+        local owner,time,body=wire:match("^(%S+) (%S+) (.*)$")
+        local stamp=tonumber(time)
+        if owner==identity and stamp and now>=stamp and (now-stamp)*1000<math.min(age,1000) then
+            local decoded,rows=pcall(json.decode,body)
+            if decoded and type(rows)=="table" then return rows end
+        end
+    end
+    local rows=playerRows(world,options)
+    local encoded,body=pcall(json.encode,rows)
+    if encoded then pcall(ModRef.SetSharedVariable,ModRef,key,identity.." "..now.." "..body) end
     return rows
 end
 

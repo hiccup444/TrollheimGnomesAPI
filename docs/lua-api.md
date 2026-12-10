@@ -121,6 +121,8 @@ for _, player in ipairs(api.players.list(session.world)) do
 end
 ```
 
+Pass `{mapMarkers=true}` as the second argument to `api.players.list` for the gnome name (`characterName`) and active map marker handle (`markerId`) when available. These fields help match distant pins after a pawn leaves replication range. Set `maxAgeMs=250` to let mods in different Lua states reuse a roster sample up to 250 ms old. Each call gets its own rows. The cache keeps separate entries for plain and map rosters and accepts a maximum age of one second. Omit `maxAgeMs` for a fresh read.
+
 Use `player.id` to track a roster row across samples in the same world. Two players can share a display name. The ID can be absent while joining or if two states report the same ID. Clear cached IDs on world changes. A reconnect can assign a new ID.
 
 `player.isLocal` is true for players on this machine, false for remote players and nil while local ownership is unknown. A player can stay on the roster while their pawn is out of range. In that case `position` is absent. Available positions are copied `{X, Y, Z}` values.

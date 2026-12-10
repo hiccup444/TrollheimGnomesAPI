@@ -45,7 +45,7 @@ local cancel = api.watchWorld(function(w) changes[#changes+1] = w and w.id or "n
 loop(); loop()
 local cls = object()
 defs["/Script/VallhundGame.VallhundGameState"] = cls
-local state = object({authority = false})
+local state = object({id=100,authority = false})
 function state:IsA(c) return c == cls end
 function state:HasAuthority() return self.authority end
 local location = {X=100, Y=200, Z=300}
@@ -76,6 +76,50 @@ local roster=api.players.list(current)
 assert(#roster == 2 and roster[1].position.X == 100 and not roster[2].position)
 assert(roster[1].name == roster[2].name and roster[1].id == 257 and roster[2].id == 258)
 assert(roster[1].isLocal == true and roster[2].isLocal == false)
+-- A second producer has independent Lua locals and the same UE4SS shared variables.
+local secondAPI=setmetatable({}, {__index=api})
+local env=setmetatable({require=function(name)
+    if name=="TrollheimAPI.lifecycle" then return secondAPI end
+    return require(name)
+end},{__index=_G})
+local secondList=assert(loadfile(folder.."TrollheimAPI/gameplay.lua","t",env))().players.list
+local readArray,reads=state.PlayerArray.ForEach,0
+state.PlayerArray.ForEach=function(...) reads=reads+1; return readArray(...) end
+local oldClock=os.clock
+local sampleTime=5
+os.clock=function() return sampleTime end
+local opts={maxAgeMs=250,mapMarkers=true}
+local identityClass=object()
+local registrar=object()
+defs["/Script/VallhundGame.OL_VaesenIdentitySubsystem"]=identityClass
+defs["/Script/OLWorldMap.OL_MarkerRegistrarComponent"]=registrar
+defs["/Script/Engine.Default__SubsystemBlueprintLibrary"]=object({GetWorldSubsystem=function(_,w,c)
+    assert(w==current and c==identityClass)
+    return object({FindPlayerIdentity=function(_,player)
+        return object({GetDisplayName=function() return {ToString=function() return "Gnome "..player.id end} end})
+    end})
+end})
+function pawn:GetComponentByClass(cls)
+    assert(cls==registrar)
+    return object({GetActiveHandle=function() return {ID=13} end})
+end
+local firstRows=api.players.list(current,opts)
+assert(firstRows[1].markerId==13 and firstRows[2].characterName=="Gnome 102" and not firstRows[2].markerId)
+firstRows[1].name="edited"
+assert(secondList(current,opts)[1].name=="Fern" and reads==1)
+sampleTime=5.26
+secondList(current,opts)
+assert(reads==2)
+api.players.list(current)
+assert(reads==3)
+local firstWorld=current
+current=object({id=firstWorld.id,GameState=state})
+api.players.list(current,opts)
+assert(reads==4)
+current=firstWorld; slots[current.id]=current
+os.clock=oldClock
+state.PlayerArray.ForEach=readArray
+defs["/Script/Engine.Default__SubsystemBlueprintLibrary"].expired=true
 remote.PlayerId = 257
 roster = api.players.list(current)
 assert(roster[1].id == nil and roster[2].id == nil)

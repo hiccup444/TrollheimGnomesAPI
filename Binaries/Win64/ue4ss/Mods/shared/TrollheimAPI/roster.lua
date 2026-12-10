@@ -34,7 +34,7 @@ return function(world, visit)
                 row.position = { X = position.X, Y = position.Y, Z = position.Z }
             end
             result[#result + 1] = row
-            if visit then visit(player, row) end
+            if visit then visit(player, row, pawn) end
         end
     end)
     return result, rosterComplete, complete and count or nil
