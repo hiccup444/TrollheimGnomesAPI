@@ -2,6 +2,8 @@
 
 I made this kit for people writing mods for Trollheim: Gnomes. Lua and C++ mods can follow the local gnome across travel and respawn, read the party and backpack, react to crafts and journal changes, and add controls to Settings > Mods. Mods can save their own data with the host's world. Loading an older backup brings back the mod data from that save.
 
+![Lua and C++ mods use TrollheimAPI to access Trollheim: Gnomes through UE4SS reflection and native helpers.](images/trollheim-api.svg)
+
 If you're installing someone else's mod, get the **Runtime** ZIP. If you're writing one, get the **Developer Kit** ZIP. It includes the runtime, the [example mods](docs/examples.md) and the [C++ project](Developer/native).
 
 ## Table of contents
