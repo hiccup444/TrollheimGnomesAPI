@@ -31,6 +31,7 @@ function RegisterKeyBind(k, cb) keys[k] = cb end
 
 local api = require("TrollheimAPI")
 assert(not loop and not registered)
+assert(not package.loaded["TrollheimAPI.world_json_decoder"] and not package.loaded["TrollheimAPI.world_json_encoder"])
 assert(not api.world() and #api.players.list(nil) == 0)
 local changes = {}
 local cancel = api.watchWorld(function(w) changes[#changes+1] = w and w.id or "none" end)

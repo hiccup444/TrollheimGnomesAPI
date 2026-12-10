@@ -1,5 +1,4 @@
-local decode = require("TrollheimAPI.world_json_decoder")()
-local encode = require("TrollheimAPI.world_json_encoder")()
+local decode, encode
 local json = {null={}, limit=256 * 1024}
 local arrays = setmetatable({}, {__mode="k"})
 
@@ -60,10 +59,12 @@ end
 
 function json.decode(text)
     if type(text) ~= "string" or #text > json.limit then error("Expected up to 256 KiB of JSON", 0) end
+    decode = decode or require("TrollheimAPI.world_json_decoder")()
     return convert(decode(text, nil, json.null, true), true)
 end
 
 function json.encode(value)
+    encode = encode or require("TrollheimAPI.world_json_encoder")()
     local text = encode(convert(value, false), json.null)
     if #text > json.limit then error("World data exceeds the 256 KiB limit", 0) end
     return text
