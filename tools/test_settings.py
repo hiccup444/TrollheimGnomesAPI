@@ -16,12 +16,18 @@ def main():
         shutil.copyfile(SOURCE, source)
         directory = mods / "Demo"
         directory.mkdir()
-        shared = {}
+        old_slot = "TrollheimAPI/settings/Kinds/Pick"
+        shared = {old_slot: True}
+
+        def put(key, value):
+            assert key.startswith("TrollheimAPI/1/settings/")
+            assert isinstance(value, str) and "\x00" not in value
+            shared[key] = value
 
         def vm(mod_id="Demo"):
             lua = LuaRuntime(unpack_returned_tuples=True)
             lua.globals().expected_command = "tg." + mod_id
-            lua.globals().put = shared.__setitem__
+            lua.globals().put = put
             lua.globals().get = shared.get
             lua.execute("""
                 ModRef = {SetSharedVariable = function(_, k, v) put(k, v) end,
@@ -139,6 +145,52 @@ def main():
             assert(cmd("",{"NewFlag","true"},{Log=function(_,msg) assert(msg=="NewFlag = true") end}))
             assert(not h:isRegistered() and nextPage:get("NewFlag"))
         ''')
+
+        # Reuse a setting ID across owners and schemas. The shared-variable mock
+        # accepts only strings, including for unregistration and numeric metadata.
+        (mods / "Kinds").mkdir()
+        flag, choice, integer, decimal, final = (vm("Kinds") for _ in range(5))
+        flag.execute('h=settings.register("Kinds",{Pick={kind="boolean",default=false}})')
+        consumer.execute('assert(settings.read("Kinds","Pick")==false)')
+        choice.execute('''
+            h=settings.register("Kinds",{Pick={kind="choice",default="A",options={"A","B"}}})
+            assert(h:set("Pick","B"))
+        ''')
+        flag.execute('assert(not h:isRegistered() and not h:set("Pick",true)); h:unregister()')
+        consumer.execute('assert(settings.read("Kinds","Pick")=="B" and settings.describe("Kinds")[1].default=="A")')
+        integer.execute('''
+            h=settings.register("Kinds",{Pick={kind="integer",min=math.mininteger,max=math.maxinteger,default=math.maxinteger}})
+            local row=settings.describe("Kinds")[1]
+            assert(row.min==math.mininteger and row.max==math.maxinteger and row.step==1)
+            assert(h:get("Pick")==math.maxinteger and row.default==math.maxinteger)
+            assert(h:set("Pick",math.mininteger))
+        ''')
+        consumer.execute('assert(math.type(settings.read("Kinds","Pick"))=="integer" and settings.read("Kinds","Pick")==math.mininteger)')
+        decimal.execute('''
+            local previousLocale=os.setlocale(nil,"numeric")
+            os.setlocale("fr-FR","numeric")
+            h=settings.register("Kinds", {Pick={kind="float",min=-0.0,max=1.0,step=0.125,
+                default=0x1.0000000000001p-1, label="~0"..string.char(0).."~between",suffix="~"}})
+            os.setlocale("C","numeric")
+            local row=settings.describe("Kinds")[1]
+            assert(row.label=="~0"..string.char(0).."~between" and row.suffix=="~")
+            assert(1/row.min==-math.huge and math.type(row.max)=="float" and row.step==.125)
+            assert(string.pack("d",row.default)==string.pack("d",0x1.0000000000001p-1))
+            assert(h:get("Pick")==row.default and select("#",h:get("Pick"))==1)
+            assert(h:set("Pick",0x1p-1074))
+            os.setlocale(previousLocale,"numeric")
+        ''')
+        consumer.execute('assert(string.pack("d",settings.read("Kinds","Pick"))==string.pack("d",0x1p-1074))')
+        decimal.execute('h:unregister()')
+        consumer.execute('assert(settings.read("Kinds","Pick")==nil and settings.describe("Kinds")==nil)')
+        final.execute('''
+            h=settings.register("Kinds",{Pick={kind="boolean",default=false}})
+            assert(h:get("Pick")==false and settings.describe("Kinds")[1].default==false)
+            h:unregister()
+        ''')
+        assert shared[old_slot] is True
+        assert {value for key, value in shared.items() if key.endswith("/Kinds/Pick")} == {True, ""}
+
         native = source.with_name("native.lua")
         shutil.copyfile(SOURCE.with_name("native.lua"), native)
         native_dir = mods / "NativeLocal"

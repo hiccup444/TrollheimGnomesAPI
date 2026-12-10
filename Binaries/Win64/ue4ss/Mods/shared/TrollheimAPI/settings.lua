@@ -2,6 +2,45 @@ local Settings = {}
 local registered, commands = {}, {}
 local source = debug.getinfo(1, "S").source:gsub("\\", "/")
 local mods = assert(source:match("^@(.*/)[^/]+/TrollheimAPI/settings%.lua$"), "Cannot locate UE4SS Mods folder")
+local storage = "TrollheimAPI/1/settings/"
+
+-- A UE4SS shared variable must keep one native allocation type across reloads.
+-- Empty strings retire slots without leaving an orphaned native allocation.
+local function put(key, value)
+    local name = storage .. key
+    local wire
+    if value == nil then
+        local old = ModRef:GetSharedVariable(name)
+        if not old or old == "" then return end
+        wire = ""
+    elseif value == true then wire = "1"
+    elseif value == false then wire = "0"
+    elseif math.type(value) == "integer" then wire = "i" .. tostring(value)
+    elseif math.type(value) == "float" then
+        -- Lua's numeric literal format uses a locale-independent hexadecimal radix point.
+        wire = "f" .. string.format("%q", value)
+    elseif type(value) == "string" then
+        if value:find("\0", 1, true) then
+            wire = "z" .. value:gsub("[~%z]", {["~"]="~~", ["\0"]="~0"})
+        else
+            wire = "s" .. value
+        end
+    else error("Unsupported setting value type", 2) end
+    ModRef:SetSharedVariable(name, wire)
+end
+
+local function get(key)
+    local wire = ModRef:GetSharedVariable(storage .. key)
+    if not wire or wire == "" then return nil end
+    if wire == "1" then return true end
+    if wire == "0" then return false end
+    local tag, value = wire:sub(1, 1), wire:sub(2)
+    if tag == "s" then return value end
+    if tag == "i" or tag == "f" then return (assert(tonumber(value), "Invalid numeric setting data")) end
+    if tag == "z" then return (value:gsub("~(.)", {["~"]="~", ["0"]="\0"})) end
+    error("Invalid setting data", 2)
+end
+
 local function id(value)
     return type(value) == "string" and value:match("^[A-Za-z][A-Za-z0-9_%-]*$")
 end
@@ -127,50 +166,50 @@ end
 
 local function sharedKey(modId, key)
     assert(id(modId) and id(key), "invalid mod or setting ID")
-    return "TrollheimAPI/settings/" .. modId .. "/" .. key
+    return "value/" .. modId .. "/" .. key
 end
 
 function Settings.read(modId, key)
-    return ModRef:GetSharedVariable(sharedKey(modId, key))
+    return get(sharedKey(modId, key))
 end
 
-local catalogKey = "TrollheimAPI/registry/ids"
-local catalogRevisionKey = "TrollheimAPI/registry/revision"
+local catalogKey = "registry/ids"
+local catalogRevisionKey = "registry/revision"
 local function prefix(modId)
     assert(id(modId), "invalid mod ID")
-    return "TrollheimAPI/schema/" .. modId .. "/"
+    return "schema/" .. modId .. "/"
 end
 
 function Settings.list()
     local result = {}
-    for modId in (ModRef:GetSharedVariable(catalogKey) or ""):gmatch("%S+") do
+    for modId in (get(catalogKey) or ""):gmatch("%S+") do
         local base = prefix(modId)
-        result[#result + 1] = {id=modId, label=ModRef:GetSharedVariable(base .. "title") or modId,
-                                generation=ModRef:GetSharedVariable(base .. "owner")}
+        result[#result + 1] = {id=modId, label=get(base .. "title") or modId,
+                                generation=get(base .. "owner")}
     end
     return result
 end
 
 function Settings.catalogRevision()
-    return ModRef:GetSharedVariable(catalogRevisionKey) or 0
+    return get(catalogRevisionKey) or 0
 end
 
 local function publishCatalog(modId, include)
     local ids = {}
-    for existing in (ModRef:GetSharedVariable(catalogKey) or ""):gmatch("%S+") do
+    for existing in (get(catalogKey) or ""):gmatch("%S+") do
         if existing ~= modId then ids[#ids + 1] = existing end
     end
     if include then ids[#ids + 1] = modId end
     table.sort(ids)
-    ModRef:SetSharedVariable(catalogKey, table.concat(ids, " "))
-    ModRef:SetSharedVariable(catalogRevisionKey, Settings.catalogRevision() + 1)
+    put(catalogKey, table.concat(ids, " "))
+    put(catalogRevisionKey, Settings.catalogRevision() + 1)
 end
 
 local function removeKey(modId, base, key)
-    ModRef:SetSharedVariable(sharedKey(modId, key), nil)
+    put(sharedKey(modId, key), nil)
     local entry = base .. key .. "/"
     for _, field in ipairs({"label","kind","default","allowed","suffix","min","max","step","options","labels"}) do
-        ModRef:SetSharedVariable(entry .. field, nil)
+        put(entry .. field, nil)
     end
 end
 
@@ -194,12 +233,12 @@ end
 ---@return TrollheimSettingRow[]?
 function Settings.describe(modId)
     local base = prefix(modId)
-    local keys = ModRef:GetSharedVariable(base .. "keys")
+    local keys = get(base .. "keys")
     if not keys then return nil end
     local result = {}
     for key in keys:gmatch("%S+") do
         local entry = base .. key .. "/"
-        local function field(k) return ModRef:GetSharedVariable(entry .. k) end
+        local function field(k) return get(entry .. k) end
         local row = {key = key, label = field("label"), kind = field("kind"), default = field("default"),
                      allowed = field("allowed"), suffix = field("suffix") or ""}
         if row.kind == "integer" or row.kind == "float" then
@@ -217,7 +256,7 @@ function Settings.describe(modId)
 end
 
 function Settings.revision(modId)
-    return ModRef:GetSharedVariable(prefix(modId) .. "revision") or 0
+    return get(prefix(modId) .. "revision") or 0
 end
 
 -- Call on the game thread so console, menu and mod edits serialize across Lua states.
@@ -239,14 +278,14 @@ function Settings.write(modId, changes)
     end
     if next(pending) then return false, "Unknown setting: " .. tostring(next(pending)) end
     if not changed then return true end
-    local path = mods .. modId .. "/" .. ModRef:GetSharedVariable(prefix(modId) .. "file")
+    local path = mods .. modId .. "/" .. get(prefix(modId) .. "file")
     local readable, saved = pcall(readSaved, path)
     if not readable then return false, saved end
     for key, value in pairs(data) do saved[key] = value end
     local ok, err = save(path, saved)
     if not ok then return false, err end
-    for key in pairs(changes) do ModRef:SetSharedVariable(sharedKey(modId, key), data[key]) end
-    ModRef:SetSharedVariable(prefix(modId) .. "revision", Settings.revision(modId) + 1)
+    for key in pairs(changes) do put(sharedKey(modId, key), data[key]) end
+    put(prefix(modId) .. "revision", Settings.revision(modId) + 1)
     return true
 end
 
@@ -256,7 +295,7 @@ end
 function Settings.register(modId, schema, options)
     assert(id(modId) and type(schema) == "table" and next(schema), "expected a mod ID and settings")
     local base = prefix(modId)
-    assert(not registered[modId] or registered[modId] ~= ModRef:GetSharedVariable(base .. "owner"),
+    assert(not registered[modId] or registered[modId] ~= get(base .. "owner"),
         "settings already registered for " .. modId)
     options = options or {}
     local file, title = options.file or "TrollheimSettings.ini", options.label or modId
@@ -286,12 +325,12 @@ function Settings.register(modId, schema, options)
     end
     -- UE4SS retains shared variables across Lua reloads. Keys removed by the
     -- owner disappear from the live page; the on-disk INI remains theirs.
-    for old in (ModRef:GetSharedVariable(base .. "keys") or ""):gmatch("%S+") do
+    for old in (get(base .. "keys") or ""):gmatch("%S+") do
         if not schema[old] then removeKey(modId, base, old) end
     end
     for _, key in ipairs(keys) do
         local entry, rule = base .. key .. "/", schema[key]
-        local function field(k, v) ModRef:SetSharedVariable(entry .. k, v) end
+        local function field(k, v) put(entry .. k, v) end
         field("label", rule.label or key)
         field("kind", rule.kind)
         field("default", rule.default)
@@ -315,18 +354,18 @@ function Settings.register(modId, schema, options)
         field("labels", labels)
         local value = convert(rule, values[key])
         if value == nil then value = convert(rule, rule.default) end
-        ModRef:SetSharedVariable(sharedKey(modId, key), value)
+        put(sharedKey(modId, key), value)
     end
-    ModRef:SetSharedVariable(base .. "keys", table.concat(keys, " "))
-    ModRef:SetSharedVariable(base .. "title", title)
-    ModRef:SetSharedVariable(base .. "file", file)
+    put(base .. "keys", table.concat(keys, " "))
+    put(base .. "title", title)
+    put(base .. "file", file)
     local generation = Settings.catalogRevision() + 1
-    ModRef:SetSharedVariable(base .. "owner", generation)
-    ModRef:SetSharedVariable(base .. "revision", Settings.revision(modId) + 1)
+    put(base .. "owner", generation)
+    put(base .. "revision", Settings.revision(modId) + 1)
     publishCatalog(modId, true)
     registered[modId] = generation
     local function ownsPage()
-        return registered[modId] == generation and ModRef:GetSharedVariable(base .. "owner") == generation
+        return registered[modId] == generation and get(base .. "owner") == generation
     end
     local settings = {}
     function settings:isRegistered() return ownsPage() end
@@ -345,9 +384,9 @@ function Settings.register(modId, schema, options)
     function settings:unregister()
         if not ownsPage() then return end
         for _, key in ipairs(keys) do removeKey(modId, base, key) end
-        for _, key in ipairs({"owner","keys","title","file"}) do ModRef:SetSharedVariable(base .. key, nil) end
+        for _, key in ipairs({"owner","keys","title","file"}) do put(base .. key, nil) end
         registered[modId], commands[modId] = nil, false
-        ModRef:SetSharedVariable(base .. "revision", Settings.revision(modId) + 1)
+        put(base .. "revision", Settings.revision(modId) + 1)
         publishCatalog(modId, false)
     end
     commands[modId] = function(_, args, output)
