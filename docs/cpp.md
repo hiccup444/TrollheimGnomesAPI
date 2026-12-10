@@ -16,6 +16,37 @@ cmake --install build --config Game__Shipping__Win64 --prefix stage
 
 Copy `stage/Binaries` into the inner `TrollheimGnomes` folder. Start the game and search `UE4SS.log` for `[TrollheimNativeExample]`. For your own release, change the mod folder and example metadata. Keep the DLL at `Mods/YourMod/dlls/main.dll` and include `Mods/YourMod/enabled.txt`.
 
+## Link the kit to your own mod
+
+In your project's `CMakeLists.txt`, include the kit after your UE4SS target exists. Add the services you use directly to your DLL. For example, a mod that shows a message after a craft can use this setup.
+
+```cmake
+cmake_minimum_required(VERSION 3.23)
+project(CampAlerts LANGUAGES CXX)
+
+set(UE4SS_SOURCE_DIR "" CACHE PATH "UE4SS v4.0.0 source checkout")
+set(TROLLHEIM_KIT_DIR "" CACHE PATH "Extracted Trollheim Developer Kit")
+add_subdirectory("${UE4SS_SOURCE_DIR}" ue4ss EXCLUDE_FROM_ALL)
+include("${TROLLHEIM_KIT_DIR}/Developer/native/TrollheimAPI.cmake")
+
+add_library(CampAlerts SHARED main.cpp)
+target_link_libraries(CampAlerts PRIVATE Trollheim::Events Trollheim::HUD)
+set_target_properties(CampAlerts PROPERTIES OUTPUT_NAME main)
+```
+
+Point `TROLLHEIM_KIT_DIR` to the folder containing the kit's `README.md`. For a complete `main.cpp` using both services, see [NativeEventLogger](../Developer/native/event_logger.cpp). Change its mod ID to match your installed mod folder.
+
+| Target | Use it for |
+| --- | --- |
+| `Trollheim::Names` | Generated class, function and property names. This header-only target can also be used without UE4SS. |
+| `Trollheim::Gameplay` | Player readiness, inventory summaries, party membership and world time. [Gameplay observer](observing-gameplay.md) |
+| `Trollheim::Events` | Completed crafts and local backpack changes. [Gameplay events](gameplay-events.md) |
+| `Trollheim::HUD` | Local HUD notifications. [HUD notifications](hud-notifications.md) |
+| `Trollheim::Settings` | Register a page in the Mods tab and read or update its values. Define `trollheim::settings::page()` once in your DLL. [C++ settings](cpp-settings.md) |
+| `Trollheim::WorldData` | Read and write data that follows the host's world save. [Per-world data](world-data.md) |
+
+Each service supplies its headers and implementation. Keep the service objects on your mod class and forward the UE4SS start and stop callbacks as shown in each service's guide. A mod using multiple services calls them from the same pair of callbacks. Package your own `dlls/main.dll` and `enabled.txt` and list the Trollheim API Runtime as a requirement for the gameplay services.
+
 ## Look up a reflected function
 
 ```cpp

@@ -37,7 +37,7 @@ if __name__ == "__main__":
     for pattern in ("examples/**/main.lua", "examples/**/enabled.txt", "examples/*/dlls/main.dll", "editor/*.lua",
                     "native/include/**/*.hpp", "native/tests/*.cpp", "native/*.cpp", "native/*.hpp"):
         developer.extend(kit.glob(pattern))
-    developer.extend(kit / "native" / name for name in ("CMakeLists.txt", "README.txt", "enabled.txt"))
+    developer.extend(kit / "native" / name for name in ("CMakeLists.txt", "TrollheimAPI.cmake", "README.txt", "enabled.txt"))
     tools = [p for p in (ROOT / "tools").iterdir() if p.suffix in {".py", ".lua", ".html"} and p.is_file()]
     package("Runtime", runtime, ROOT / "docs/installation.md")
     images = [p for p in (ROOT / "docs/images").iterdir() if p.suffix in {".jpg", ".gif", ".png"} and p.is_file()]

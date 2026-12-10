@@ -19,7 +19,7 @@ The call returns `true` when it submits the notification, or `nil, reason` when 
 
 ## C++
 
-Add [hud_adapter.cpp](../Developer/native/hud_adapter.cpp) to your mod target and include [hud.hpp](../Developer/native/include/trollheim/hud.hpp). Keep a `trollheim::hud::Client` for the life of your mod. Forward UE4SS's Lua start and stop callbacks to `hud.attach(name, main)` and `hud.detach(name, main)`. Use the `main` Lua instance from each callback.
+Link your DLL to [Trollheim::HUD](cpp.md#link-the-kit-to-your-own-mod) and include [hud.hpp](../Developer/native/include/trollheim/hud.hpp). Keep a `trollheim::hud::Client` for the life of your mod. Forward UE4SS's Lua start and stop callbacks to `hud.attach(name, main)` and `hud.detach(name, main)`. Use the `main` Lua instance from each callback.
 
 ```cpp
 std::string reason;

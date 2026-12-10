@@ -29,7 +29,7 @@ Both callbacks run on the game thread. For crafting, the runtime delivers up to 
 
 Copy `Developer/examples/NativeEventLogger` to `ue4ss/Mods` to run the example. Enter a world and pick up an item or complete a craft. Look for `[NativeEventLogger]` in `UE4SS.log`.
 
-For your own DLL, compile [events_adapter.cpp](../Developer/native/events_adapter.cpp) alongside your mod and include [events.hpp](../Developer/native/include/trollheim/events.hpp). Create one `trollheim::events::Subscriptions` member per mod DLL. Supply your installed mod folder ID and the callbacks you want. Leave either callback as `nullptr` to skip that subscription.
+Link your DLL to [Trollheim::Events](cpp.md#link-the-kit-to-your-own-mod) and include [events.hpp](../Developer/native/include/trollheim/events.hpp). Create one `trollheim::events::Subscriptions` member per mod DLL. Supply your installed mod folder ID and the callbacks you want. Leave either callback as `nullptr` to skip that subscription.
 
 ```cpp
 void backpack_changed(RC::Unreal::UObject* pawn, RC::Unreal::UObject* backpack) {

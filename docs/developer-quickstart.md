@@ -27,7 +27,7 @@ Continue with [Write your first Lua mod](first-mod.md).
 
 To run the prebuilt example, copy `Developer/examples/NativePartyReport` to the game's `ue4ss/Mods`. Start Trollheim and enter a world. Search `UE4SS.log` for `[NativePartyReport] Player ready`. To compile your own DLL, set up the toolchain below.
 
-1. In Visual Studio Installer, install **Visual Studio 2022 17.13 or newer** with **Desktop development with C++**, the x64 MSVC v143 toolset (14.43 or newer) and a Windows SDK. Install Git, CMake 3.22 or newer, and Rust 1.73 or newer with the Windows MSVC toolchain. [UE4SS v4.0.0 prerequisites](https://github.com/UE4SS-RE/RE-UE4SS/tree/v4.0.0#build-requirements)
+1. In Visual Studio Installer, install **Visual Studio 2022 17.13 or newer** with **Desktop development with C++**, the x64 MSVC v143 toolset (14.43 or newer) and a Windows SDK. Install Git, CMake 3.31 and Rust 1.73 or newer with the Windows MSVC toolchain. [UE4SS v4.0.0 prerequisites](https://github.com/UE4SS-RE/RE-UE4SS/tree/v4.0.0#build-requirements)
 2. Open **x64 Native Tools Command Prompt for VS 2022**. Run `cl`, `git --version`, `cmake --version`, `rustc --version` and `cargo --version`. Each should identify its installed tool.
 3. Get the source access and the pinned checkout below. Then configure the kit from the same prompt.
 
@@ -57,6 +57,6 @@ cmake --build build --config Game__Shipping__Win64 --target NativePartyReport
 cmake --install build --config Game__Shipping__Win64 --component PartyReport --prefix stage
 ```
 
-Close the game. Copy `stage/Binaries` into the inner `TrollheimGnomes` folder and relaunch. Confirm the built DLL is at `Mods/NativePartyReport/dlls/main.dll` and check its log line again. To add menu controls, follow [C++ settings](cpp-settings.md). To read the player or party, follow [Observe gameplay](observing-gameplay.md).
+Close the game. Copy `stage/Binaries` into the inner `TrollheimGnomes` folder and relaunch. Confirm the built DLL is at `Mods/NativePartyReport/dlls/main.dll` and check its log line again. For a new or existing DLL project, [link the kit to your own mod](cpp.md#link-the-kit-to-your-own-mod) and select the services you need.
 
 [Guide contents](../README.md)

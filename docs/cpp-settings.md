@@ -115,6 +115,6 @@ cmake --build build --config Game__Shipping__Win64 --target NativeTrailMarkers
 cmake --install build --config Game__Shipping__Win64 --component TrailMarkers --prefix stage
 ```
 
-For an existing UE4SS project, add [settings_adapter.cpp](../Developer/native/settings_adapter.cpp) to your DLL target, add `Developer/native/include` to its include paths and link the target to `UE4SS`. If you copy the adapter source into another folder, keep [game_thread_lua.hpp](../Developer/native/game_thread_lua.hpp) beside it. Put your DLL in `Mods/YourMod/dlls/main.dll` and list the Trollheim API Runtime as a requirement.
+For an existing UE4SS project, link your DLL to [Trollheim::Settings](cpp.md#link-the-kit-to-your-own-mod) and define `trollheim::settings::page()` once. Put your DLL in `Mods/YourMod/dlls/main.dll` and list the Trollheim API Runtime as a requirement.
 
 [Guide contents](../README.md)

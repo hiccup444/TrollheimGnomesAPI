@@ -32,7 +32,7 @@ ModRef.OnUnload = function() scope:close() end
 
 Start with [NativePartyReport](../Developer/native/party_report.cpp). It logs possession, life and party membership changes and requests the movement component. You can use the observer in a mod that also registers settings.
 
-1. Add [observe_adapter.cpp](../Developer/native/observe_adapter.cpp) to your UE4SS DLL target. Add `Developer/native/include` to the include path.
+1. Link your DLL to [Trollheim::Gameplay](cpp.md#link-the-kit-to-your-own-mod).
 2. Keep one `trollheim::gameplay::Observer` in your mod instance. Pass the installed mod folder ID, `Options` and a function taking `const Context&` and `const Frame&`.
 3. Forward UE4SS's Lua-start event to `observer.attach(name, main)` as in the example. The bundled `TrollheimRuntime` schedules the callbacks independently of the Mods tab.
 4. Call `observer.stop()` before deleting your mod instance. Keep the callback short. If a worker needs data, copy the frame before handing it off.

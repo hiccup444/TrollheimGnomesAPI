@@ -50,7 +50,7 @@ Use `open` from a game-thread gameplay callback for one-off access. Lua accepts 
 
 ## C++
 
-Include [world_data.hpp](../Developer/native/include/trollheim/world_data.hpp) and compile [world_data_adapter.cpp](../Developer/native/world_data_adapter.cpp) into your mod. Keep [game_thread_lua.hpp](../Developer/native/game_thread_lua.hpp) beside the adapter if you copy its source. The `Client` constructor takes a mod ID, an optional ready callback and an optional leave callback. Keep the client in your `CppUserModBase` class. Attach it at Lua start and detach it at Lua stop.
+Link your DLL to [Trollheim::WorldData](cpp.md#link-the-kit-to-your-own-mod) and include [world_data.hpp](../Developer/native/include/trollheim/world_data.hpp). The `Client` constructor takes a mod ID, an optional ready callback and an optional leave callback. Keep the client in your `CppUserModBase` class. Attach it at Lua start and detach it at Lua stop.
 
 ```cpp
 #include <Mod/CppUserModBase.hpp>

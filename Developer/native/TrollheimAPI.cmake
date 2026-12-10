@@ -1,0 +1,23 @@
+if(NOT TARGET Trollheim::Names)
+    add_library(TrollheimAPINames INTERFACE)
+    target_compile_features(TrollheimAPINames INTERFACE cxx_std_17)
+    target_include_directories(TrollheimAPINames INTERFACE "${CMAKE_CURRENT_LIST_DIR}/include")
+    add_library(Trollheim::Names ALIAS TrollheimAPINames)
+endif()
+
+if(NOT TARGET UE4SS OR TARGET Trollheim::Settings)
+    return()
+endif()
+
+function(_trollheim_api_adapter service source)
+    set(target "TrollheimAPI${service}")
+    add_library(${target} OBJECT EXCLUDE_FROM_ALL "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/${source}")
+    target_link_libraries(${target} PUBLIC Trollheim::Names UE4SS)
+    add_library(Trollheim::${service} ALIAS ${target})
+endfunction()
+
+_trollheim_api_adapter(Settings settings_adapter.cpp)
+_trollheim_api_adapter(Gameplay observe_adapter.cpp)
+_trollheim_api_adapter(Events events_adapter.cpp)
+_trollheim_api_adapter(HUD hud_adapter.cpp)
+_trollheim_api_adapter(WorldData world_data_adapter.cpp)
