@@ -106,7 +106,7 @@ One client per mod DLL can register ready and leave callbacks. Ready runs on the
 
 `Store::update` takes a vector of `trollheim::world_data::JsonWrite` entries and an optional vector of keys to remove. Each entry contains a key and its complete JSON value as text. Supply `"null"`, `"false"` or `"[]"` to preserve those JSON types. Duplicate write keys also throw. The C++ and Lua calls use the same atomic file update.
 
-[NativeWorldNotes](../Developer/native/world_notes.cpp) increments a visit counter once per host world entry. Install the Trollheim API Runtime ZIP and copy [the compiled example](../Developer/examples/NativeWorldNotes) into `ue4ss/Mods`. Search `UE4SS.log` for `[NativeWorldNotes] Host visit`. Save, leave and reload the slot to advance its counter. After configuring the build in the [Developer Quickstart](developer-quickstart.md), run these commands from `Developer/native`.
+[NativeWorldNotes](../Developer/native/world_notes.cpp) increments a visit counter when it attaches to a restored host world. Reloading the runtime in an open world also starts a new attachment. Install the Trollheim API Runtime ZIP and copy [the compiled example](../Developer/examples/NativeWorldNotes) into `ue4ss/Mods`. Search `UE4SS.log` for `[NativeWorldNotes] Host visit`. Save, leave and reload the slot to advance its counter. After configuring the build in the [Developer Quickstart](developer-quickstart.md), run these commands from `Developer/native`.
 
 ```shell
 cmake --build build --config Game__Shipping__Win64 --target NativeWorldNotes

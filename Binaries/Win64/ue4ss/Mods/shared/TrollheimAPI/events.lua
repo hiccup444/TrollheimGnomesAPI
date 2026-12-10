@@ -175,7 +175,9 @@ local function listen(deliver)
     subscribers[sub.index] = sub
     local ok, reason = pcall(function()
         if not monitor then monitor = schedule(1000, update) end
-        if IsInGameThread() then
+        -- Before the first engine tick UE4SS has no game-thread ID yet.
+        local threadKnown, onGameThread = pcall(IsInGameThread)
+        if threadKnown and onGameThread then
             local reset = (definition or sub.index == 1) and discover()
             if definition then
                 if reset then attachWaiting(sub) end

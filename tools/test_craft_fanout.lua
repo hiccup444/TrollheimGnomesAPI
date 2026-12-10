@@ -112,4 +112,13 @@ pending(); new(); assert(not active(50) and not active(1000))
 local deferred=assert(events.onCrafted(function() newHits=newHits+1 end))
 assert(not active(50));gameThread=true;active(1000)();seq=1;active(50)();assert(newHits==3)
 deferred();assert(not next(cursor) and not active(50) and not active(1000))
+local isGameThread = IsInGameThread
+IsInGameThread = function() error("GetGameThreadId called before the first engine tick") end
+local coldHits = 0
+local cold = assert(events.onCrafted(function() coldHits = coldHits + 1 end))
+assert(active(1000) and not active(50))
+IsInGameThread = isGameThread
+active(1000)(); seq=1; active(50)()
+assert(coldHits == 1)
+cold(); assert(not active(1000) and not active(50))
 print("Craft fanout: 130 listeners, 1 idle read per tick, 64-delivery fairness, cancellation, overflow and reload passed")
