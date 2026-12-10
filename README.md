@@ -6,6 +6,24 @@ I made this kit for people writing mods for Trollheim: Gnomes. Lua and C++ mods 
 
 If you're installing someone else's mod, get the **Runtime** ZIP. If you're writing one, get the **Developer Kit** ZIP. It includes the runtime, the [example mods](docs/examples.md) and the [C++ project](Developer/native).
 
+## Why should I use this?
+
+Without a shared API, every mod developer may implement their own polling, reflection lookups, player tracking, inventory monitoring and event hooks. Individually, those implementations might be inexpensive, but the overhead would accumulate as players install more mods.
+
+![Four mods each connect to Trollheim through a separate hook and cache.](images/independent-hooks.svg)
+
+Each mod independently installs a hook and processes game data
+
+Crafting is one place where the API shares that work across mods. If four mods subscribe to craft completions, one native hook records each completion in a shared buffer. Each subscriber can then use it for its own counter, notification or journal entry.
+
+![Four mods subscribe through TrollheimAPI to one native craft hook and event buffer.](images/shared-craft-hook.svg)
+
+The native service captures an event once and distributes it to interested subscribers.
+
+UE4SS mods can run in separate Lua states. Inventory, life and tracked quest listeners share a sampler within each state. Two mods in separate states still sample independently. [Gameplay event delivery](docs/gameplay-events.md#event-delivery)
+
+Each call to `api.observe()`, `api.onPlayerReady()` or `api.watchWorld()` also starts its own timer. If ten mods each sample the party every 500 milliseconds, that can still mean 20 party reads per second. Within your mod, you can take one party snapshot per update and reuse it wherever you need it. [Gameplay observers](docs/observing-gameplay.md)
+
 ## Table of contents
 
 ### Getting started

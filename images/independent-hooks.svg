@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="716" viewBox="0 0 1280 716" role="img" aria-labelledby="title desc">
+  <title id="title">Independent mod hooks</title>
+  <desc id="desc">Four mods each use their own hook and cache to read from the same game.</desc>
+  <rect width="1280" height="716" fill="#1d1d1d"/>
+  <path d="M169 152V240 M481 152V240 M794 152V240 M1107 152V240 M169 417V553 M481 417V553 M794 417V553 M1107 417V553" stroke="#cd7076" stroke-width="6" fill="none"/>
+  <rect x="31" y="38" width="276" height="114" rx="21" fill="#292c30" stroke="#5d6878" stroke-width="4"/>
+  <rect x="343" y="38" width="276" height="114" rx="21" fill="#292c30" stroke="#5d6878" stroke-width="4"/>
+  <rect x="656" y="38" width="276" height="114" rx="21" fill="#292c30" stroke="#5d6878" stroke-width="4"/>
+  <rect x="969" y="38" width="276" height="114" rx="21" fill="#292c30" stroke="#5d6878" stroke-width="4"/>
+  <rect x="31" y="240" width="276" height="177" rx="21" fill="#352727" stroke="#ba696e" stroke-width="4"/>
+  <rect x="343" y="240" width="276" height="177" rx="21" fill="#352727" stroke="#ba696e" stroke-width="4"/>
+  <rect x="656" y="240" width="276" height="177" rx="21" fill="#352727" stroke="#ba696e" stroke-width="4"/>
+  <rect x="969" y="240" width="276" height="177" rx="21" fill="#352727" stroke="#ba696e" stroke-width="4"/>
+  <rect x="31" y="553" width="1215" height="126" rx="21" fill="#292c30" stroke="#5d6878" stroke-width="4"/>
+  <g fill="#fafafa" font-family="Segoe UI, Arial, sans-serif" text-anchor="middle">
+    <text x="169" y="112" font-size="40" font-weight="400">Mod 1</text>
+    <text x="481" y="112" font-size="40" font-weight="400">Mod 2</text>
+    <text x="794" y="112" font-size="40" font-weight="400">Mod 3</text>
+    <text x="1107" y="112" font-size="40" font-weight="400">Mod 4</text>
+    <text x="169" y="315" font-size="37" font-weight="400">Hook</text>
+    <text x="169" y="370" font-size="37" font-weight="400">and cache</text>
+    <text x="481" y="315" font-size="37" font-weight="400">Hook</text>
+    <text x="481" y="370" font-size="37" font-weight="400">and cache</text>
+    <text x="794" y="315" font-size="37" font-weight="400">Hook</text>
+    <text x="794" y="370" font-size="37" font-weight="400">and cache</text>
+    <text x="1107" y="315" font-size="37" font-weight="400">Hook</text>
+    <text x="1107" y="370" font-size="37" font-weight="400">and cache</text>
+    <text x="640" y="631" font-size="43" font-weight="600">Trollheim: Gnomes</text>
+  </g>
+</svg>

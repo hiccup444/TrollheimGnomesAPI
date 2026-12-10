@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="710" viewBox="0 0 1280 710" role="img" aria-labelledby="title desc">
+  <title id="title">Shared native craft hook</title>
+  <desc id="desc">Four mods subscribe to one native hook and event buffer between TrollheimAPI and the game.</desc>
+  <rect width="1280" height="710" fill="#1d1d1d"/>
+  <path d="M171 145V233 M484 145V233 M797 145V233 M1109 145V233 M640 410V546" stroke="#009e50" stroke-width="6" fill="none"/>
+  <rect x="33" y="31" width="276" height="114" rx="21" fill="#292c30" stroke="#5d6878" stroke-width="4"/>
+  <rect x="346" y="31" width="276" height="114" rx="21" fill="#292c30" stroke="#5d6878" stroke-width="4"/>
+  <rect x="659" y="31" width="276" height="114" rx="21" fill="#292c30" stroke="#5d6878" stroke-width="4"/>
+  <rect x="971" y="31" width="276" height="114" rx="21" fill="#292c30" stroke="#5d6878" stroke-width="4"/>
+  <rect x="33" y="233" width="1215" height="177" rx="21" fill="#1d2d43" stroke="#3379c0" stroke-width="4"/>
+  <rect x="33" y="546" width="1215" height="126" rx="21" fill="#292c30" stroke="#5d6878" stroke-width="4"/>
+  <g fill="#fafafa" font-family="Segoe UI, Arial, sans-serif" text-anchor="middle">
+    <text x="171" y="105" font-size="40" font-weight="400">Mod 1</text>
+    <text x="484" y="105" font-size="40" font-weight="400">Mod 2</text>
+    <text x="797" y="105" font-size="40" font-weight="400">Mod 3</text>
+    <text x="1109" y="105" font-size="40" font-weight="400">Mod 4</text>
+    <text x="640" y="303" font-size="46" font-weight="600">TrollheimAPI</text>
+    <text x="640" y="367" font-size="38" font-weight="400">Shared native hook and event buffer</text>
+    <text x="640" y="624" font-size="43" font-weight="600">Trollheim: Gnomes</text>
+  </g>
+</svg>
