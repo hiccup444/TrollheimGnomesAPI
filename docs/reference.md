@@ -75,6 +75,12 @@ python -m pip install lupa
 python tools/test_kit.py
 ```
 
+To check editor completion and Go to Definition, pass the path to your local Lua Language Server. The fixture opens the current kit and a separate mod workspace. Add `--kit path\to\Developer-Kit.zip` to check a release archive.
+
+```bat
+python tools/test_lua_editor.py C:\Tools\LuaLS\bin\lua-language-server.exe
+```
+
 To run the native checks on Windows, open a Visual Studio developer prompt and use the commands below. These targets build without the Unreal submodule.
 
 ```bat
